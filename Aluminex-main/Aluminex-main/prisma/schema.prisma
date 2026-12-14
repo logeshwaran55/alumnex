@@ -1,0 +1,324 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum AlumniDomain {
+  DeepTech_AI                   @map("DeepTech / AI")
+  Enterprise_SaaS               @map("Enterprise SaaS")
+  Core_Engineering_Automotive   @map("Core Engineering & Automotive")
+  FinTech                       @map("FinTech")
+  Semiconductors                @map("Semiconductors")
+  Aerospace                     @map("Aerospace")
+}
+
+enum EventType {
+  Reunion                       @map("Reunion")
+  Tech_Talk_Webinar             @map("Tech Talk / Webinar")
+  City_Meet                     @map("City Meet")
+}
+
+enum NewsCategory {
+  Placement                     @map("Placement")
+  Endowment                     @map("Endowment")
+  Accreditation                 @map("Accreditation")
+  Innovation                    @map("Innovation")
+  Campus_Life                   @map("Campus Life")
+}
+
+enum JobType {
+  Full_time                     @map("Full-time")
+  Remote                        @map("Remote")
+  Hybrid                        @map("Hybrid")
+}
+
+enum ApprovalStatus {
+  approved                      @map("approved")
+  pending                       @map("pending")
+  rejected                      @map("rejected")
+}
+
+model College {
+  id               String          @id @db.VarChar(32)
+  name             String          @db.VarChar(120)
+  shortName        String          @map("short_name") @db.VarChar(64)
+  founded          Int
+  campus           String
+  badgeBg          String?         @default("bg-[#67B99A]/15") @map("badge_bg") @db.VarChar(64)
+  badgeBorder      String?         @default("border-[#4F9D80]/30") @map("badge_border") @db.VarChar(64)
+  badgeText        String?         @default("text-[#356F5A]") @map("badge_text") @db.VarChar(64)
+  alumniCount      String?         @default("12,500+") @map("alumni_count") @db.VarChar(32)
+  verifiedRankings Int?            @default(48) @map("verified_rankings")
+  createdAt        DateTime?       @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime?       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+  alumni           AlumniProfile[]
+
+  @@map("colleges")
+}
+
+model AlumniProfile {
+  id                 String              @id @default(uuid())
+  rank               Int                 @default(999)
+  name               String              @db.VarChar(120)
+  avatarUrl          String              @map("avatar_url")
+  fallbackInitials   String              @map("fallback_initials") @db.VarChar(4)
+  collegeId          String              @map("college_id") @db.VarChar(32)
+  collegeName        String              @default("PPG Institute of Technology") @map("college_name") @db.VarChar(120)
+  collegeShort       String?             @default("PPGIT") @map("college_short") @db.VarChar(64)
+  degree             String              @db.VarChar(120)
+  batchYear          String              @map("batch_year") @db.VarChar(32)
+  currentRole        String              @map("current_role") @db.VarChar(120)
+  company            String              @db.VarChar(120)
+  location           String?             @default("India") @db.VarChar(120)
+  domain             String              @db.VarChar(64)
+  overallScore       Int                 @default(90) @map("overall_score")
+  starRating         Decimal?            @default(0.0) @map("star_rating") @db.Decimal(3, 1)
+  participatedEvents Json?               @default("[]") @map("participated_events")
+  bio                String?
+  mentorshipAvailable Boolean            @default(true) @map("mentorship_available")
+  mentorshipAreas    String[]            @default(["Career Guidance"]) @map("mentorship_areas")
+  featured           Boolean             @default(true)
+  linkedinUrl        String?             @map("linkedin_url")
+  approvalStatus     ApprovalStatus      @default(pending) @map("approval_status")
+  submittedAt        DateTime?           @default(now()) @map("submitted_at") @db.Timestamptz()
+  createdAt          DateTime?           @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime?           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  college            College             @relation(fields: [collegeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  scorecard          Scorecard?
+  endorsement        CollegeEndorsement?
+  careerMilestones   CareerMilestone[]
+
+  @@map("alumni_profiles")
+}
+
+model Scorecard {
+  id                     String        @id @default(uuid())
+  alumniId               String        @unique @map("alumni_id")
+  leadershipInnovation   Int           @default(25) @map("leadership_innovation")
+  mentorshipContribution Int           @default(20) @map("mentorship_contribution")
+  industryImpact         Int           @default(20) @map("industry_impact")
+  almaMaterSupport       Int           @default(15) @map("alma_mater_support")
+  createdAt              DateTime?     @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt              DateTime?     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  alumni                 AlumniProfile @relation(fields: [alumniId], references: [id], onDelete: Cascade)
+
+  @@map("scorecards")
+}
+
+model CollegeEndorsement {
+  id          String        @id @default(uuid())
+  alumniId    String        @unique @map("alumni_id")
+  quote       String
+  endorsedBy  String        @map("endorsed_by") @db.VarChar(120)
+  designation String        @db.VarChar(120)
+  date        String        @db.VarChar(64)
+  createdAt   DateTime?     @default(now()) @map("created_at") @db.Timestamptz()
+
+  alumni      AlumniProfile @relation(fields: [alumniId], references: [id], onDelete: Cascade)
+
+  @@map("college_endorsements")
+}
+
+model CareerMilestone {
+  id          String        @id @default(uuid())
+  alumniId    String        @map("alumni_id")
+  year        String        @db.VarChar(32)
+  title       String        @db.VarChar(120)
+  company     String        @db.VarChar(120)
+  description String
+  createdAt   DateTime?     @default(now()) @map("created_at") @db.Timestamptz()
+
+  alumni      AlumniProfile @relation(fields: [alumniId], references: [id], onDelete: Cascade)
+
+  @@map("career_milestones")
+}
+
+model StaffTribute {
+  id                String         @id @default(uuid())
+  professorName     String         @map("professor_name") @db.VarChar(120)
+  professorTitle    String         @default("Professor & Mentor") @map("professor_title") @db.VarChar(120)
+  department        String         @db.VarChar(120)
+  collegeId         String         @default("ppgit") @map("college_id") @db.VarChar(32)
+  collegeName       String         @default("PPG Institute of Technology") @map("college_name") @db.VarChar(120)
+  authorName        String         @map("author_name") @db.VarChar(120)
+  authorBatch       String         @map("author_batch") @db.VarChar(32)
+  authorDegree      String         @map("author_degree") @db.VarChar(120)
+  authorCompany     String         @map("author_company") @db.VarChar(120)
+  authorAvatar      String?        @map("author_avatar")
+  authorInitials    String         @default("AL") @map("author_initials") @db.VarChar(4)
+  tributeStory      String         @map("tribute_story")
+  throwbackPhotoUrl String?        @map("throwback_photo_url")
+  celebrationCount  Int            @default(0) @map("celebration_count")
+  tags              String[]       @default(["PPGITPride"])
+  approvalStatus    ApprovalStatus @default(approved) @map("approval_status")
+  date              String         @default("Today") @db.VarChar(64)
+  createdAt         DateTime?      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime?      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("staff_tributes")
+}
+
+model JobReferral {
+  id            String    @id @default(uuid())
+  title         String    @db.VarChar(120)
+  company       String    @db.VarChar(120)
+  location      String    @db.VarChar(120)
+  experience    String    @db.VarChar(64)
+  alumniName    String    @map("alumni_name") @db.VarChar(120)
+  alumniCollege String    @default("PPGIT") @map("alumni_college") @db.VarChar(64)
+  alumniBatch   String    @map("alumni_batch") @db.VarChar(32)
+  alumniRole    String    @map("alumni_role") @db.VarChar(120)
+  domain        String    @db.VarChar(64)
+  type          JobType   @default(Full_time)
+  postedDate    String    @default("Today") @map("posted_date") @db.VarChar(64)
+  createdAt     DateTime? @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("job_referrals")
+}
+
+model Event {
+  id             String      @id @default(uuid())
+  title          String      @db.VarChar(180)
+  type           EventType   @default(Reunion)
+  eventDate      String      @map("event_date") @db.VarChar(64)
+  time           String      @db.VarChar(64)
+  location       String      @db.VarChar(180)
+  organizer      String      @db.VarChar(120)
+  attendeesCount Int         @default(0) @map("attendees_count")
+  featuredGuest  String      @map("featured_guest") @db.VarChar(180)
+  description    String
+  createdAt      DateTime?   @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime?   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+  rsvps          EventRsvp[]
+
+  @@map("events")
+}
+
+model EventRsvp {
+  id         String    @id @default(uuid())
+  eventId    String    @map("event_id")
+  alumniName String    @map("alumni_name") @db.VarChar(120)
+  email      String    @db.VarChar(160)
+  batchYear  String?   @map("batch_year") @db.VarChar(32)
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamptz()
+
+  event      Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_rsvps")
+}
+
+model NewsItem {
+  id        String       @id @default(uuid())
+  title     String       @db.VarChar(180)
+  category  NewsCategory @default(Placement)
+  date      String       @db.VarChar(64)
+  summary   String
+  imageUrl  String       @map("image_url")
+  featured  Boolean      @default(false)
+  createdAt DateTime?    @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("news_items")
+}
+
+model AlumniArticle {
+  id             String         @id @default(uuid())
+  title          String         @db.VarChar(180)
+  abstract       String
+  content        String?
+  authorName     String         @map("author_name") @db.VarChar(120)
+  authorRole     String         @map("author_role") @db.VarChar(120)
+  authorBatch    String         @map("author_batch") @db.VarChar(32)
+  authorAvatar   String         @map("author_avatar")
+  domain         String         @db.VarChar(64)
+  publishedDate  String         @map("published_date") @db.VarChar(64)
+  readTime       String         @map("read_time") @db.VarChar(32)
+  downloadsCount Int            @default(0) @map("downloads_count")
+  tags           String[]       @default(["Engineering"])
+  approvalStatus ApprovalStatus @default(approved) @map("approval_status")
+  createdAt      DateTime?      @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("alumni_articles")
+}
+
+model PlatformNotification {
+  id        String    @id @default(uuid())
+  title     String    @db.VarChar(120)
+  message   String
+  timeAgo   String    @map("time_ago") @db.VarChar(64)
+  type      String    @db.VarChar(32)
+  read      Boolean   @default(false)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("platform_notifications")
+}
+
+model AdminSecurity {
+  id                 String    @id @default("primary_config")
+  masterPasswordHash String    @map("master_password_hash")
+  updatedAt          DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("admin_security")
+}
+
+model Footer {
+  id                String    @id @default("default")
+  heritageNote      String?   @map("heritage_note")
+  verificationBadge String?   @map("verification_badge")
+  corridorNote      String?   @map("corridor_note")
+  brandTitle        String?   @map("brand_title") @db.VarChar(120)
+  brandDescription  String?   @map("brand_description")
+  logoText          String?   @map("logo_text") @db.VarChar(120)
+  logoSubtext       String?   @map("logo_subtext") @db.VarChar(120)
+  logoImageUrl      String?   @map("logo_image_url")
+  campusAddress     String?   @map("campus_address")
+  email             String?   @db.VarChar(160)
+  phone             String?   @db.VarChar(64)
+  departments       Json?     @default("[]")
+  chapters          Json?     @default("[]")
+  initiatives       Json?     @default("[]")
+  legalLinks        Json?     @default("[]") @map("legal_links")
+  copyrightText     String?   @map("copyright_text")
+  updatedAt         DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("footer")
+}
+
+model Hero {
+  id                 String    @id @default("default")
+  topBadgeText       String?   @map("top_badge_text")
+  topBadgeIcon       String?   @map("top_badge_icon")
+  headingLine1       String?   @map("heading_line_1")
+  headingLine2       String?   @map("heading_line_2")
+  headingHighlight   String?   @map("heading_highlight")
+  description        String?
+  primaryCtaLabel    String?   @map("primary_cta_label")
+  primaryCtaHref     String?   @map("primary_cta_href")
+  primaryCtaIcon     String?   @map("primary_cta_icon")
+  secondaryCtaLabel  String?   @map("secondary_cta_label")
+  secondaryCtaHref   String?   @map("secondary_cta_href")
+  secondaryCtaIcon   String?   @map("secondary_cta_icon")
+  tertiaryCtaLabel   String?   @map("tertiary_cta_label")
+  tertiaryCtaHref    String?   @map("tertiary_cta_href")
+  tertiaryCtaIcon    String?   @map("tertiary_cta_icon")
+  slides             Json?     @default("[]")
+  metricCards        Json?     @default("[]") @map("metric_cards")
+  leadershipTitle    String?   @map("leadership_title")
+  leadershipSubtitle String?   @map("leadership_subtitle")
+  leadershipCtaText  String?   @map("leadership_cta_text")
+  institutionName    String?   @map("institution_name")
+  institutionBadge   String?   @map("institution_badge")
+  institutionSubtext String?   @map("institution_subtext")
+  institutionTag1    String?   @map("institution_tag_1")
+  institutionTag2    String?   @map("institution_tag_2")
+  timeline           Json?     @default("[]")
+  updatedAt         DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("hero")
+}
+

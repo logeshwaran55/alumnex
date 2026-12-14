@@ -1,0 +1,1 @@
+ALTER TABLE "hero" ADD COLUMN IF NOT EXISTS "timeline" JSONB DEFAULT '[]'::jsonb;

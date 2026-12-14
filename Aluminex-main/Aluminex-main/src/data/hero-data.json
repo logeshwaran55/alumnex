@@ -1,0 +1,91 @@
+{
+  "id": "default",
+  "topBadgeText": "Executive Collegiate Alumni Ledger • 256-Bit Authenticated",
+  "topBadgeIcon": "ShieldCheck",
+  "headingLine1": "Where Campus Legacy",
+  "headingLine2": "Sparks Lifelong",
+  "headingHighlight": "Institutional Networks",
+  "description": "Bridge the gap between worldwide graduates and current students. Request 1-on-1 mentorship, explore senior research papers, verify employment referrals, and celebrate 10-star reunions.",
+  "primaryCta": {
+    "label": "Explore 6x4 Alumni Directory",
+    "href": "#showcase",
+    "icon": "Compass"
+  },
+  "secondaryCta": {
+    "label": "Top Rated Mentors",
+    "href": "/directory",
+    "icon": "Zap"
+  },
+  "tertiaryCta": {
+    "label": "Rate Events (10.0 ★) →",
+    "href": "#events",
+    "icon": "Star"
+  },
+  "slides": [
+    {
+      "id": "hero-campus-quad",
+      "url": "/images/hero-campus-2.jpg",
+      "title": "PPG Engineering & Innovation Quadrangle",
+      "subtitle": "Contemporary Institute Facade at Twilight",
+      "collegeTag": "PPG Institute of Technology",
+      "accentBadge": "Innovation Quad",
+      "alt": "Modern university engineering building with illuminated glass library at dusk"
+    }
+  ],
+  "metricCards": [
+    {
+      "id": "metric-1",
+      "icon": "Users",
+      "badge": "Live",
+      "badgeColor": "emerald",
+      "value": "12,50199999",
+      "label": "Verified PPG Alumni",
+      "supportingText": "Top 5",
+      "supportingIcon": "TrendingUp",
+      "showAvatars": true
+    },
+    {
+      "id": "metric-2",
+      "icon": "Building2",
+      "badge": "Anna Univ.",
+      "badgeColor": "amber",
+      "value": "9 Departments",
+      "label": "PPG Institute of Technology (PPGIT)",
+      "supportingText": "CSE • AI&DS • ECE • Mech • BME • IT",
+      "supportingIcon": "Building2",
+      "showAvatars": false
+    },
+    {
+      "id": "metric-3",
+      "icon": "Briefcase",
+      "badge": "Verified",
+      "badgeColor": "emerald",
+      "value": "4+",
+      "label": "PPG Referrals Generated",
+      "supportingText": "NVIDIA • Google • Siemens",
+      "supportingIcon": "Briefcase",
+      "showAvatars": false
+    },
+    {
+      "id": "metric-4",
+      "icon": "Sparkles",
+      "badge": "Endowed",
+      "badgeColor": "amber",
+      "value": "₹85 Lakh+",
+      "label": "Student Grants & Mentorship",
+      "supportingText": "PPG Innovation Fund",
+      "supportingIcon": "Award",
+      "showAvatars": false
+    }
+  ],
+  "leadershipTitle": "Verified PPG Alumni Leadership",
+  "leadershipSubtitle": "Click any avatar to inspect verified credentials, institutional scorecards & research grants",
+  "leadershipCtaText": "Explore All PPG Alumni",
+  "institutionName": "PPG Institute of Technology (PPGIT)",
+  "institutionBadge": "Official Alumni Portal",
+  "institutionSubtext": "Approved by AICTE New Delhi • Affiliated to Anna University, Chennai • Saravanampatti, Coimbatore",
+  "institutionTag1": "12,500+ Verified Engineers",
+  "institutionTag2": "Est. 2008",
+  "timeline": [],
+  "updatedAt": "2026-11-02 10:44:35"
+}

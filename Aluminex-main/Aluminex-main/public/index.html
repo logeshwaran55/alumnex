@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alumnex — PPG Edition | PPG Group of Institutions Alumni Portal</title>
+  <meta name="description" content="Official Alumni & Institutional Heritage Portal for PPG Group of Institutions (PPG Institute of Technology & PPG College of Arts and Science), Saravanampatti, Coimbatore. Connect with 12,500+ verified alumni." />
+
+  <!-- Google Fonts: Cormorant Garamond (Serif) & Plus Jakarta Sans (Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ppg: {
+              primary: '#0B2545',     // Deep collegiate navy
+              secondary: '#134074',   // Royal indigo
+              dark: '#051329',        // Deep midnight
+              surface: '#8DA9C4',     // Soft collegiate slate
+              soft: '#EEF4F8',        // Clean light background tint
+              gold: '#D4AF37',        // Regal gold/amber
+              goldHover: '#C29B27',
+              goldLight: '#FEF9E7',
+              accent: '#10B981',      // Emerald verification
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'glass': '0 8px 32px 0 rgba(11, 37, 69, 0.12)',
+            'glass-dark': '0 8px 32px 0 rgba(5, 19, 41, 0.45)',
+            'gold-glow': '0 0 25px rgba(212, 175, 55, 0.35)',
+            'card-hover': '0 20px 35px -10px rgba(11, 37, 69, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Glassmorphism Classes */
+    .glass-nav {
+      background: rgba(11, 37, 69, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .glass-card-dark {
+      background: rgba(11, 37, 69, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    /* Hero Carousel Crossfade Slider */
+    .slide-item {
+      transition: opacity 1.2s ease-in-out, transform 6s ease-out;
+    }
+    .slide-active {
+      opacity: 1 !important;
+      transform: scale(1.03);
+    }
+    .slide-inactive {
+      opacity: 0 !important;
+      transform: scale(1);
+    }
+
+    /* Gold Shimmer Text */
+    @keyframes goldShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .gold-shimmer-text {
+      background: linear-gradient(90deg, #D4AF37 0%, #FFF3B0 50%, #D4AF37 100%);
+      background-size: 200% auto;
+      color: transparent;
+      -webkit-background-clip: text;
+      animation: goldShimmer 5s linear infinite;
+    }
+
+    /* Marquee Track */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 32s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body class="font-sans bg-slate-50 text-slate-900 selection:bg-ppg-gold selection:text-ppg-primary antialiased">
+
+  <!-- ========================================================================= -->
+  <!-- TOP DISPATCH TICKER                                                       -->
+  <!-- ========================================================================= -->
+  <div class="bg-ppg-dark text-slate-300 text-xs py-2 px-4 border-b border-ppg-gold/20 overflow-hidden relative z-50">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-ppg-gold/20 text-ppg-gold border border-ppg-gold/40">
+          SARAVANAMPATTI CORRIDOR
+        </span>
+        <div class="overflow-hidden w-[240px] sm:w-[480px] md:w-[720px]">
+          <div class="marquee-track flex gap-8 whitespace-nowrap text-xs">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-ppg-gold"></i>
+              PPGIT CSE 2021 Alumnus secures Senior SDE at Zoho Corporation (Est. ₹24 LPA)
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Annual PPG Saravanampatti Alumni Conclave 2026 Scheduled for Dec 19th
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="heart" class="w-3.5 h-3.5 text-amber-300"></i>
+              Guru Vandhanam: Over 500+ tributes registered for PPG Professors & Mentors
+            </span>
+            <!-- Marquee duplicate for infinite seamless loop -->
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-ppg-gold"></i>
+              PPGIT CSE 2021 Alumnus secures Senior SDE at Zoho Corporation (Est. ₹24 LPA)
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Annual PPG Saravanampatti Alumni Conclave 2026 Scheduled for Dec 19th
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="hidden lg:flex items-center gap-4 text-slate-400 text-xs">
+        <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-ppg-gold"></i> NH-209 Sathy Road, Covai</span>
+        <span>•</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> AICTE & Anna Univ. Affiliated</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- A. STICKY GLASSMORPHIC HEADER & NAVIGATION                                -->
+  <!-- ========================================================================= -->
+  <header class="sticky top-0 z-40 glass-nav shadow-lg transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Left: Brand Emblem & Titles -->
+        <a href="#hero" class="flex items-center gap-3.5 group">
+          <!-- Institutional Shield Emblem -->
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-ppg-gold via-amber-400 to-amber-600 p-[2px] shadow-md group-hover:scale-105 transition-transform duration-300">
+            <div class="w-full h-full bg-ppg-dark rounded-[10px] flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-ppg-gold/10"></div>
+              <span class="font-serif font-bold text-xl text-ppg-gold tracking-tighter">PPG</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span class="font-serif text-2xl font-bold tracking-wider text-white">ALUMNEX</span>
+              <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-ppg-gold/30 to-amber-500/20 text-ppg-gold border border-ppg-gold/40 rounded-full">
+                PPG EDITION
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 font-medium tracking-wide">
+              PPG Group of Institutions • <span class="text-ppg-gold/90 font-semibold">Saravanampatti, Covai</span>
+            </p>
+          </div>
+        </a>
+
+        <!-- Center: Jump Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-200">
+          <a href="#showcase" class="hover:text-ppg-gold transition-colors duration-200 py-1 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 text-ppg-gold/80"></i>
+            Alumni Showcase
+          </a>
+          <a href="#tribute" class="hover:text-ppg-gold transition-colors duration-200 py-1 flex items-center gap-1.5">
+            <i data-lucide="heart" class="w-4 h-4 text-ppg-gold/80"></i>
+            Guru Vandhanam
+          </a>
+          <a href="#referrals" class="hover:text-ppg-gold transition-colors duration-200 py-1 flex items-center gap-1.5">
+            <i data-lucide="briefcase" class="w-4 h-4 text-ppg-gold/80"></i>
+            Careers & Referrals
+          </a>
+          <a href="#nostalgia" class="hover:text-ppg-gold transition-colors duration-200 py-1 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4 text-ppg-gold/80"></i>
+            Campus Nostalgia
+          </a>
+        </nav>
+
+        <!-- Right Actions: Spotlight Search & Join Network CTA -->
+        <div class="flex items-center gap-3">
+          <!-- Spotlight Search Trigger -->
+          <button 
+            onclick="openSearchModal()" 
+            class="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-xs font-medium transition-all duration-200 hover:border-ppg-gold/40 shadow-inner group"
+            title="Search Alumni, Skills, Companies"
+          >
+            <i data-lucide="search" class="w-4 h-4 text-ppg-gold group-hover:scale-110 transition-transform"></i>
+            <span class="hidden lg:inline text-slate-300">Quick Search</span>
+            <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-ppg-dark/80 text-ppg-gold border border-ppg-gold/30 rounded shadow-sm">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <!-- Join Network CTA Button -->
+          <button 
+            onclick="openJoinModal()" 
+            class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-ppg-gold via-amber-400 to-amber-500 hover:from-amber-400 hover:to-ppg-gold text-ppg-dark shadow-md hover:shadow-gold-glow hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-1.5"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Join Network
+          </button>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button 
+            onclick="toggleMobileMenu()" 
+            class="md:hidden p-2 rounded-lg bg-white/10 text-slate-200 hover:text-white"
+            aria-label="Toggle menu"
+          >
+            <i data-lucide="menu" id="mobileMenuIcon" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden md:hidden bg-ppg-primary border-t border-ppg-gold/20 px-4 pt-3 pb-5 space-y-3">
+      <a href="#showcase" onclick="toggleMobileMenu()" class="block py-2 text-sm text-slate-200 hover:text-ppg-gold font-medium border-b border-white/5">
+        🏛️ Distinguished Alumni Showcase
+      </a>
+      <a href="#tribute" onclick="toggleMobileMenu()" class="block py-2 text-sm text-slate-200 hover:text-ppg-gold font-medium border-b border-white/5">
+        🙏 Guru Vandhanam (Staff Tributes)
+      </a>
+      <a href="#referrals" onclick="toggleMobileMenu()" class="block py-2 text-sm text-slate-200 hover:text-ppg-gold font-medium border-b border-white/5">
+        💼 PPG Career & Insider Referrals
+      </a>
+      <a href="#nostalgia" onclick="toggleMobileMenu()" class="block py-2 text-sm text-slate-200 hover:text-ppg-gold font-medium">
+        ☕ Saravanampatti Campus Nostalgia
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- B. DYNAMIC 3-IMAGE AUTO-SLIDE HERO SECTION (STRICT 5-SECOND INTERVAL)     -->
+  <!-- ========================================================================= -->
+  <section id="hero" class="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-ppg-dark text-white">
+    
+    <!-- Background Carousel Imagery (Crossfades strictly every 5000ms between the 3 PPG photos) -->
+    <div class="absolute inset-0 z-0">
+      <!-- Slide 0: PPG Institute of Technology Panoramic Campus -->
+      <div 
+        id="hero-slide-0" 
+        class="slide-item slide-active absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style="background-image: url('ppg-tech-campus.jpg');"
+      ></div>
+
+      <!-- Slide 1: PPGIT Main Architectural Entrance & Crest -->
+      <div 
+        id="hero-slide-1" 
+        class="slide-item slide-inactive absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style="background-image: url('ppg-tech-entrance.jpg');"
+      ></div>
+
+      <!-- Slide 2: PPG College of Arts & Science Student & Faculty Assembly -->
+      <div 
+        id="hero-slide-2" 
+        class="slide-item slide-inactive absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style="background-image: url('ppg-arts-group.jpg');"
+      ></div>
+
+      <!-- Light Dim Overlay ("image lite yaa dem colour") for crisp text readability -->
+      <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-ppg-dark via-black/20 to-black/35 pointer-events-none"></div>
+    </div>
+
+    <!-- Hero Content Overlay -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center flex flex-col items-center">
+      
+      <!-- Location & Roots Heritage Pill -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-ppg-primary/90 border border-ppg-gold/40 backdrop-blur-md text-xs font-semibold text-ppg-gold shadow-lg mb-6 animate-pulse">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>Est. 2008 • Saravanampatti, NH-209 Tech Corridor, Coimbatore</span>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white max-w-4xl leading-[1.1] mb-6 drop-shadow-md">
+        Rooted in <span class="gold-shimmer-text">Saravanampatti</span>,<br class="hidden sm:block" />
+        Leading the Tech World.
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="text-base sm:text-lg md:text-xl text-slate-200 font-normal max-w-3xl leading-relaxed mb-10 drop-shadow">
+        The official digital nexus connecting <strong class="text-white font-semibold">PPG Group of Institutions</strong> engineers, innovators, and leaders worldwide. Elevate your career with direct senior referrals, re-live hostel nostalgia, and honor beloved faculty.
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-4 mb-16">
+        <a 
+          href="#showcase" 
+          class="px-8 py-4 rounded-xl text-sm font-bold uppercase tracking-wider bg-gradient-to-r from-ppg-gold via-amber-400 to-amber-500 hover:from-amber-400 hover:to-ppg-gold text-ppg-dark shadow-xl hover:shadow-gold-glow hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2"
+        >
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          Explore PPG Alumni
+        </a>
+        <button 
+          onclick="openTributeModal()" 
+          class="px-8 py-4 rounded-xl text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 hover:border-ppg-gold/60 backdrop-blur-md transition-all duration-300 flex items-center gap-2"
+        >
+          <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+          Write Guru Tribute
+        </button>
+      </div>
+
+      <!-- 4 Live Metric Counter Cards -->
+      <div class="w-full grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-5xl">
+        <div class="glass-card-dark rounded-2xl p-5 text-center border-t-2 border-t-ppg-gold hover:scale-105 transition-transform duration-300">
+          <div class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-ppg-gold mb-1">16+</div>
+          <div class="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider">Years Legacy</div>
+          <p class="text-[11px] text-slate-400 mt-1">Est. 2008 Campus Roots</p>
+        </div>
+
+        <div class="glass-card-dark rounded-2xl p-5 text-center border-t-2 border-t-ppg-gold hover:scale-105 transition-transform duration-300">
+          <div class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-ppg-gold mb-1">12,500+</div>
+          <div class="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider">Global Alumni</div>
+          <p class="text-[11px] text-slate-400 mt-1">Spanning 24 Countries</p>
+        </div>
+
+        <div class="glass-card-dark rounded-2xl p-5 text-center border-t-2 border-t-ppg-gold hover:scale-105 transition-transform duration-300">
+          <div class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-ppg-gold mb-1">850+</div>
+          <div class="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider">Priority Referrals</div>
+          <p class="text-[11px] text-slate-400 mt-1">Zoho, CTS, Tesla & more</p>
+        </div>
+
+        <div class="glass-card-dark rounded-2xl p-5 text-center border-t-2 border-t-ppg-gold hover:scale-105 transition-transform duration-300">
+          <div class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-emerald-400 mb-1">100%</div>
+          <div class="text-xs sm:text-sm font-semibold text-white uppercase tracking-wider">Verified Profiles</div>
+          <p class="text-[11px] text-slate-400 mt-1">Exam Cell & Council Vetted</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3-Slide Indicator Dots (Strict 5s Cycle) -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-2 rounded-full bg-ppg-dark/80 backdrop-blur-md border border-white/15 shadow-xl">
+      <button onclick="setHeroSlide(0)" class="w-8 h-2 rounded-full transition-all duration-300 bg-ppg-gold shadow-sm cursor-pointer" id="hero-dot-0" aria-label="PPGIT Campus View"></button>
+      <button onclick="setHeroSlide(1)" class="w-2.5 h-2 rounded-full transition-all duration-300 bg-white/40 hover:bg-white/70 cursor-pointer" id="hero-dot-1" aria-label="PPGIT Entrance View"></button>
+      <button onclick="setHeroSlide(2)" class="w-2.5 h-2 rounded-full transition-all duration-300 bg-white/40 hover:bg-white/70 cursor-pointer" id="hero-dot-2" aria-label="PPG Arts & Science View"></button>
+      <span class="text-[10px] text-slate-400 font-mono ml-2 border-l border-white/20 pl-2">5s Loop</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- C. TOP ALUMNI SHOWCASE & INTERACTIVE DEPARTMENT FILTER                    -->
+  <!-- ========================================================================= -->
+  <section id="showcase" class="py-24 bg-slate-50 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ppg-primary/10 text-ppg-primary text-xs font-bold uppercase tracking-wider mb-3">
+            <i data-lucide="award" class="w-4 h-4 text-ppg-gold"></i>
+            Global Footprint
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ppg-primary">
+            Pillars of Excellence — <span class="text-ppg-secondary italic">Distinguished PPG Alumni</span>
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+            Meet the engineers, architects, founders, and scientists graduated from our Saravanampatti campus who are shaping world-class technology hubs.
+          </p>
+        </div>
+
+        <div class="mt-6 md:mt-0 flex items-center gap-3">
+          <span class="text-xs text-slate-500 font-medium" id="alumniCountBadge">Showing 10 Leaders</span>
+        </div>
+      </div>
+
+      <!-- Department Filter Pills: All Streams, CSE, IT, AI & DS, ECE, Mech, Mechatronics, BME, MBA -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-10 no-scrollbar" id="deptFilterContainer">
+        <button 
+          onclick="filterAlumni('All')" 
+          class="dept-pill active px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-ppg-primary text-white shadow-sm"
+          data-dept="All"
+        >
+          All Streams
+        </button>
+        <button 
+          onclick="filterAlumni('CSE')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="CSE"
+        >
+          CSE
+        </button>
+        <button 
+          onclick="filterAlumni('IT')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="IT"
+        >
+          IT
+        </button>
+        <button 
+          onclick="filterAlumni('AI & DS')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="AI & DS"
+        >
+          AI & DS
+        </button>
+        <button 
+          onclick="filterAlumni('ECE')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="ECE"
+        >
+          ECE
+        </button>
+        <button 
+          onclick="filterAlumni('Mech')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="Mech"
+        >
+          Mechanical
+        </button>
+        <button 
+          onclick="filterAlumni('Mechatronics')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="Mechatronics"
+        >
+          Mechatronics
+        </button>
+        <button 
+          onclick="filterAlumni('BME')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="BME"
+        >
+          Biomedical (BME)
+        </button>
+        <button 
+          onclick="filterAlumni('MBA')" 
+          class="dept-pill px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 bg-white text-slate-700 hover:bg-slate-200/70 border border-slate-200"
+          data-dept="MBA"
+        >
+          MBA
+        </button>
+      </div>
+
+      <!-- Dynamic Alumni Cards Grid -->
+      <div id="alumniGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Injected via JavaScript -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- D. FACULTY REVERENCE ("GURU VANDHANAM") & STAFF TRIBUTE FEED               -->
+  <!-- ========================================================================= -->
+  <section id="tribute" class="py-24 bg-gradient-to-b from-ppg-primary via-[#0B2545] to-ppg-dark text-white relative overflow-hidden">
+    
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-ppg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-ppg-secondary/30 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ppg-gold/20 border border-ppg-gold/40 text-ppg-gold text-xs font-bold uppercase tracking-wider mb-3">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+            Sacred Mentorship
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
+            Guru Vandhanam — <span class="gold-shimmer-text">Faculty Reverence Feed</span>
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+            Honoring the revered professors, lab instructors, and HODs across PPG Institute of Technology & Allied Institutions who sculpted thousands of engineering careers.
+          </p>
+        </div>
+
+        <div class="mt-6 md:mt-0">
+          <button 
+            onclick="openTributeModal()" 
+            class="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-ppg-gold via-amber-400 to-amber-500 hover:from-amber-400 hover:to-ppg-gold text-ppg-dark shadow-lg hover:shadow-gold-glow hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2"
+          >
+            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+            Write a Tribute
+          </button>
+        </div>
+      </div>
+
+      <!-- Tributes Grid -->
+      <div id="tributeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered by JavaScript with Live Confetti Respects -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- E. PPG INSIDER CAREER & REFERRAL BOARD                                   -->
+  <!-- ========================================================================= -->
+  <section id="referrals" class="py-24 bg-slate-100 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-ppg-secondary text-xs font-bold uppercase tracking-wider mb-3">
+            <i data-lucide="briefcase" class="w-4 h-4 text-ppg-gold"></i>
+            Inner-Circle Advantage
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ppg-primary">
+            PPG Insider <span class="text-ppg-secondary italic">Careers & Referral Board</span>
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+            Direct priority internal employee referrals posted by verified senior alumni across Saravanampatti IT Park, Tidel Park Covai, Bengaluru, and Silicon Valley.
+          </p>
+        </div>
+
+        <div class="mt-6 md:mt-0 flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200">
+          <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+          Active Vetted Openings Only
+        </div>
+      </div>
+
+      <!-- Job Referral Cards Grid -->
+      <div id="referralsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Injected via JavaScript -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- F. CAMPUS NOSTALGIA & HERITAGE SECTION                                    -->
+  <!-- ========================================================================= -->
+  <section id="nostalgia" class="py-24 bg-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold uppercase tracking-wider mb-3">
+          <i data-lucide="coffee" class="w-4 h-4 text-ppg-gold"></i>
+          Saravanampatti Memories
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ppg-primary">
+          Echoes of NH-209 — <span class="italic text-ppg-secondary">The Campus We Called Home</span>
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+          From the mechanical workshops and late-night symposium code jams to quick roadside tea breaks along Sathy Road, relive the golden collegiate years.
+        </p>
+      </div>
+
+      <!-- Nostalgia Memories Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Memory Card 1 -->
+        <div class="rounded-2xl overflow-hidden shadow-card-hover border border-slate-200 bg-slate-50 group hover:-translate-y-1 transition-all duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img 
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" 
+              alt="Project submissions and lab hackathons" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ppg-dark/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-3 left-3 text-xs font-semibold px-2.5 py-1 rounded bg-ppg-gold text-ppg-dark font-mono">
+              LABS & HACKATHONS
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-serif text-xl font-bold text-ppg-primary mb-2">
+              Midnight Debugging & Project Reviews
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Remember the panic before the Anna University external lab viva? Running last-minute MATLAB simulations, breadboard solderings, and debugging C++ code in the Central Computing facility.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">Block A & B Labs</span>
+              <span class="text-ppg-gold font-semibold">Memories #01</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Memory Card 2 -->
+        <div class="rounded-2xl overflow-hidden shadow-card-hover border border-slate-200 bg-slate-50 group hover:-translate-y-1 transition-all duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img 
+              src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80" 
+              alt="Symposium & Cultural Fest" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ppg-dark/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-3 left-3 text-xs font-semibold px-2.5 py-1 rounded bg-ppg-gold text-ppg-dark font-mono">
+              YOUTH FEST & SYMPOSIUMS
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-serif text-xl font-bold text-ppg-primary mb-2">
+              National Symposiums & PPG Techfest
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Hosting hundreds of participants from colleges across Tamil Nadu for Roborace, paper presentations, code golf, and energetic cultural dance nights under the Coimbatore sky.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">Main Auditorium</span>
+              <span class="text-ppg-gold font-semibold">Memories #02</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Memory Card 3 -->
+        <div class="rounded-2xl overflow-hidden shadow-card-hover border border-slate-200 bg-slate-50 group hover:-translate-y-1 transition-all duration-300">
+          <div class="h-48 overflow-hidden relative">
+            <img 
+              src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80" 
+              alt="Sathy road tea stalls and bus stops" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ppg-dark/80 via-transparent to-transparent"></div>
+            <span class="absolute bottom-3 left-3 text-xs font-semibold px-2.5 py-1 rounded bg-ppg-gold text-ppg-dark font-mono">
+              CAMPUS CULTURE
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-serif text-xl font-bold text-ppg-primary mb-2">
+              Sathy Road Bus Rides & Kallukuzhi Tea
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Catching the yellow PPG college buses or Route 45B towards Gandhipuram, hot ginger tea with parippu vada opposite the Saravanampatti checkpost, and lifelong friend circles.
+            </p>
+            <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <span class="font-medium">Saravanampatti Junction</span>
+              <span class="text-ppg-gold font-semibold">Memories #03</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reunion Notice Callout -->
+      <div class="mt-14 rounded-3xl bg-gradient-to-r from-ppg-dark via-ppg-primary to-ppg-secondary p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl border border-ppg-gold/30">
+        <div class="space-y-2 text-center md:text-left">
+          <span class="text-xs font-bold uppercase tracking-widest text-ppg-gold">Reunion Notice</span>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold">Planning a Batch Reunion at the Campus?</h3>
+          <p class="text-slate-300 text-sm max-w-xl">
+            The PPG Alumni Cell facilitates campus access, auditorium bookings, and faculty guest invitations for all alumni batches (2008–2025).
+          </p>
+        </div>
+        <button 
+          onclick="openReunionPrompt()" 
+          class="px-8 py-4 rounded-xl text-xs font-bold uppercase tracking-wider bg-ppg-gold hover:bg-amber-400 text-ppg-dark shadow-lg transition-all duration-200 whitespace-nowrap hover:scale-105"
+        >
+          Book Batch Reunion
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER                                                                    -->
+  <!-- ========================================================================= -->
+  <footer class="bg-ppg-dark text-slate-300 border-t border-ppg-gold/20 pt-16 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
+        
+        <!-- Col 1 & 2: Institutional Heritage -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-ppg-gold flex items-center justify-center font-serif font-bold text-lg text-ppg-dark">
+              PPG
+            </div>
+            <div>
+              <span class="font-serif text-xl font-bold text-white tracking-wider">ALUMNEX — PPG</span>
+              <p class="text-xs text-ppg-gold font-medium">PPG Group of Institutions</p>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
+            Dedicated to nurturing technical innovation, ethical engineering, and lifelong kinship among the alumni of PPG Group of Institutions (PPGIT & PPG CAS), Saravanampatti, Coimbatore.
+          </p>
+
+          <div class="text-xs text-slate-400 space-y-1.5 pt-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-ppg-gold shrink-0"></i>
+              <span>NH-209, Sathy Road, Saravanampatti, Coimbatore, Tamil Nadu 641035</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="mail" class="w-4 h-4 text-ppg-gold shrink-0"></i>
+              <span>alumni@ppg.edu.in • principal@ppgit.in</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="phone" class="w-4 h-4 text-ppg-gold shrink-0"></i>
+              <span>+91 422 2369111 / 2369222</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 3: Participating Streams -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-ppg-gold">
+            Participating Streams
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li>Computer Science (CSE)</li>
+            <li>Information Technology (IT)</li>
+            <li>AI & Data Science (AI & DS)</li>
+            <li>Electronics & Comm (ECE)</li>
+            <li>Mechanical Engineering</li>
+            <li>Mechatronics Engineering</li>
+            <li>Biomedical Engineering (BME)</li>
+            <li>Management Studies (MBA)</li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Quick Portals -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-ppg-gold">
+            Alumni Hub
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#showcase" class="hover:text-white transition-colors">Distinguished Alumni</a></li>
+            <li><a href="#tribute" class="hover:text-white transition-colors">Guru Vandhanam</a></li>
+            <li><a href="#referrals" class="hover:text-white transition-colors">Insider Referral Board</a></li>
+            <li><a href="#nostalgia" class="hover:text-white transition-colors">Saravanampatti Memories</a></li>
+            <li><button onclick="openJoinModal()" class="hover:text-white transition-colors">Alumni Registration</button></li>
+            <li><button onclick="openSearchModal()" class="hover:text-white transition-colors">Spotlight Directory</button></li>
+          </ul>
+        </div>
+
+        <!-- Col 5: Accreditation & Legacy -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-ppg-gold">
+            Campus Recognition
+          </h4>
+          <div class="space-y-2 text-xs text-slate-400">
+            <p class="leading-relaxed">
+              Approved by AICTE, New Delhi & Affiliated to Anna University, Chennai.
+            </p>
+            <div class="p-3 rounded-lg bg-white/5 border border-white/10 space-y-1">
+              <span class="text-ppg-gold font-semibold block">Campus Motto</span>
+              <span class="italic text-[11px] text-slate-300">Empowering Technical Minds with Values</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div>
+          © 2008–2026 PPG Group of Institutions (PPGIT & PPG CAS). All rights reserved.
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="#" class="hover:text-slate-300">Alumni Constitution</a>
+          <a href="#" class="hover:text-slate-300">Privacy Policy</a>
+          <a href="#" class="hover:text-slate-300">Saravanampatti Chapter</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: SPOTLIGHT SEARCH (Ctrl + K / ⌘K)                                 -->
+  <!-- ========================================================================= -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Input bar -->
+      <div class="p-4 border-b border-slate-200 flex items-center gap-3 bg-slate-50">
+        <i data-lucide="search" class="w-5 h-5 text-ppg-primary"></i>
+        <input 
+          id="spotlightInput" 
+          type="text" 
+          placeholder="Search alumni by name, skill (e.g., React, VLSI, Robotics), company (Zoho, Tesla), or batch..." 
+          class="w-full bg-transparent text-sm sm:text-base text-slate-900 focus:outline-none placeholder:text-slate-400 font-medium"
+          oninput="handleSpotlightSearch(this.value)"
+        />
+        <kbd class="text-[10px] bg-slate-200 text-slate-700 px-2 py-1 rounded font-mono">ESC</kbd>
+        <button onclick="closeSearchModal()" class="text-slate-400 hover:text-slate-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Quick filters -->
+      <div class="px-4 py-2.5 bg-slate-100/70 border-b border-slate-200 flex items-center gap-2 overflow-x-auto text-[11px] text-slate-600">
+        <span class="font-semibold text-slate-500">Popular:</span>
+        <button onclick="setSearchFilter('Zoho')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-50 font-medium">Zoho</button>
+        <button onclick="setSearchFilter('Cognizant')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-50 font-medium">Cognizant</button>
+        <button onclick="setSearchFilter('Tesla')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-50 font-medium">Tesla</button>
+        <button onclick="setSearchFilter('CSE')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-50 font-medium">CSE</button>
+        <button onclick="setSearchFilter('Saravanampatti')" class="px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-50 font-medium">Saravanampatti</button>
+      </div>
+
+      <!-- Search Results Area -->
+      <div id="searchResults" class="max-h-96 overflow-y-auto p-4 divide-y divide-slate-100">
+        <!-- Injected by JavaScript -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex items-center justify-between">
+        <span>Instant PPG Alumni Index • 12,500+ records</span>
+        <span class="text-[11px]">Use <kbd class="font-mono bg-white px-1 border rounded">ESC</kbd> to exit</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: JOIN NETWORK & ALUMNI VERIFICATION                               -->
+  <!-- ========================================================================= -->
+  <div id="joinModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+      
+      <div class="bg-ppg-primary text-white p-6 relative">
+        <button onclick="closeJoinModal()" class="absolute top-5 right-5 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ppg-gold mb-1">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          Official Verification Portal
+        </div>
+        <h3 class="font-serif text-2xl font-bold">Register as a Verified PPG Alumnus</h3>
+        <p class="text-xs text-slate-300 mt-1">
+          Join the exclusive alumni directory, unlock company referrals, and mentor juniors.
+        </p>
+      </div>
+
+      <form id="joinForm" onsubmit="handleJoinSubmit(event)" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Full Legal Name *</label>
+          <input 
+            type="text" 
+            required 
+            placeholder="e.g. Karthikeyan S" 
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Graduation Batch *</label>
+            <select required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800">
+              <option value="">Select Year</option>
+              <option value="2025">Class of 2025</option>
+              <option value="2024">Class of 2024</option>
+              <option value="2023">Class of 2023</option>
+              <option value="2022">Class of 2022</option>
+              <option value="2021">Class of 2021</option>
+              <option value="2020">Class of 2020</option>
+              <option value="2019">Class of 2019</option>
+              <option value="2018">Class of 2018</option>
+              <option value="2017">Class of 2017</option>
+              <option value="2016">Class of 2016</option>
+              <option value="2015">Class of 2015</option>
+              <option value="2014">Class of 2014</option>
+              <option value="2013">Class of 2013</option>
+              <option value="2012">Class of 2012 (Founding)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Department *</label>
+            <select required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800">
+              <option value="CSE">Computer Science (CSE)</option>
+              <option value="IT">Information Tech (IT)</option>
+              <option value="AI & DS">AI & Data Science</option>
+              <option value="ECE">Electronics (ECE)</option>
+              <option value="Mech">Mechanical Engg</option>
+              <option value="Mechatronics">Mechatronics Engg</option>
+              <option value="BME">Biomedical Engg (BME)</option>
+              <option value="MBA">Management (MBA)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Current Designation & Organization *</label>
+          <input 
+            type="text" 
+            required 
+            placeholder="e.g. Senior Software Engineer @ Zoho Corporation" 
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800"
+          />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Work Email / LinkedIn URL *</label>
+          <input 
+            type="text" 
+            required 
+            placeholder="https://linkedin.com/in/username or corporate email" 
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800"
+          />
+          <p class="text-[10px] text-slate-500 mt-1">Cross-verified against PPG Exam Cell archives within 24-48 hours.</p>
+        </div>
+
+        <div class="pt-2">
+          <button 
+            type="submit" 
+            class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-ppg-primary hover:bg-ppg-secondary text-white shadow-lg transition-all duration-200"
+          >
+            Submit for Alumni Verification
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: WRITE A GURU TRIBUTE                                             -->
+  <!-- ========================================================================= -->
+  <div id="tributeModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+      
+      <div class="bg-gradient-to-r from-ppg-dark to-ppg-primary text-white p-6 relative">
+        <button onclick="closeTributeModal()" class="absolute top-5 right-5 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ppg-gold mb-1">
+          <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+          Guru Vandhanam
+        </div>
+        <h3 class="font-serif text-2xl font-bold">Write a Faculty Tribute</h3>
+        <p class="text-xs text-slate-300 mt-1">
+          Dedicate a lasting note of appreciation to your memorable PPG professors.
+        </p>
+      </div>
+
+      <form id="tributeForm" onsubmit="handleTributeSubmit(event)" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Professor / Mentor Name *</label>
+          <input 
+            type="text" 
+            id="tributeProfessor" 
+            required 
+            placeholder="e.g. Dr. R. Prakasam, HOD - CSE" 
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Department *</label>
+            <select id="tributeDept" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800">
+              <option value="CSE">Computer Science</option>
+              <option value="IT">Information Tech</option>
+              <option value="AI & DS">AI & Data Science</option>
+              <option value="ECE">Electronics (ECE)</option>
+              <option value="Mech">Mechanical Engg</option>
+              <option value="Mechatronics">Mechatronics Engg</option>
+              <option value="BME">Biomedical Engg</option>
+              <option value="MBA">Management (MBA)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Your Batch *</label>
+            <input 
+              type="text" 
+              id="tributeBatch" 
+              required 
+              placeholder="e.g. 2018–2022" 
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Your Name & Current Role *</label>
+          <input 
+            type="text" 
+            id="tributeAuthor" 
+            required 
+            placeholder="e.g. Vigneshwar M, SDE @ Zoho" 
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800"
+          />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Your Heartfelt Memory or Message *</label>
+          <textarea 
+            id="tributeMessage" 
+            rows="4" 
+            required 
+            placeholder="Share how sir/madam guided your final year project, guided during lab tests, or motivated you..." 
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none text-slate-800 leading-relaxed"
+          ></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button 
+            type="submit" 
+            class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-ppg-gold hover:bg-amber-400 text-ppg-dark shadow-lg transition-all duration-200"
+          >
+            Publish Tribute to Live Feed
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 4: REQUEST REFERRAL MODAL                                           -->
+  <!-- ========================================================================= -->
+  <div id="referralModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+      
+      <div class="bg-ppg-primary text-white p-6 relative">
+        <button onclick="closeReferralModal()" class="absolute top-5 right-5 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-ppg-gold">Insider Career Request</span>
+        <h3 id="referralJobTitle" class="font-serif text-2xl font-bold mt-1">Request Employee Referral</h3>
+        <p id="referralSeniorInfo" class="text-xs text-slate-300 mt-0.5">Connecting with Senior Alumnus</p>
+      </div>
+
+      <form onsubmit="handleReferralSubmit(event)" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Your Full Name *</label>
+          <input type="text" required placeholder="e.g. Ananya R" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Your Batch & Dept *</label>
+            <input type="text" required placeholder="e.g. 2024 CSE" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Experience Level *</label>
+            <select class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none">
+              <option>Fresher / Final Year</option>
+              <option>1–3 Years Experience</option>
+              <option>3–6 Years Experience</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Resume Link (Google Drive / Dropbox) *</label>
+          <input type="url" required placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Brief Pitch to Senior Alumnus</label>
+          <textarea rows="3" placeholder="Highlight why you fit this role and your key projects..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-ppg-primary focus:outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-ppg-primary hover:bg-ppg-secondary text-white shadow-lg transition-all duration-200">
+          Transmit Referral Application
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TOAST NOTIFICATION CONTAINER                                              -->
+  <!-- ========================================================================= -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT LOGICAL ENGINE                                                 -->
+  <!-- ========================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. DATA REPOSITORIES (PPG SPECIFIC ALUMNI, TRIBUTES & REFERRALS)
+    // =========================================================================
+
+    const ALUMNI_DATA = [
+      {
+        id: 1,
+        name: "Karthik Subramanian",
+        initials: "KS",
+        batch: "Batch of 2016",
+        dept: "CSE",
+        role: "Senior Staff Software Engineer",
+        company: "Zoho Corporation",
+        location: "Estancia & Saravanampatti Campus",
+        achievements: "Core architect of Zoho Mail's enterprise spam filter engine. Mentored 40+ PPG juniors.",
+        skills: ["Java", "Distributed Systems", "Zoho Cloud"],
+        avatarBg: "bg-blue-600"
+      },
+      {
+        id: 2,
+        name: "Nandhini Palaniswamy",
+        initials: "NP",
+        batch: "Batch of 2018",
+        dept: "BME",
+        role: "Senior Biomedical Research Engineer",
+        company: "Philips Healthcare",
+        location: "Bengaluru Innovation Campus",
+        achievements: "Filed 2 patents in ECG signal denoising using Edge-AI sensors for ICU ventilators.",
+        skills: ["Biomedical Sensors", "MATLAB", "FDA Regulatory"],
+        avatarBg: "bg-emerald-600"
+      },
+      {
+        id: 3,
+        name: "Arun Kumar Velusamy",
+        initials: "AV",
+        batch: "Batch of 2015",
+        dept: "Mech",
+        role: "Lead Powertrain Simulation Engineer",
+        company: "Tesla Inc.",
+        location: "Berlin Gigafactory (Ex-Saravanampatti)",
+        achievements: "Engineered thermal cooling loops for Model Y drive units. Captained PPG SAE Baja team in 2015.",
+        skills: ["Ansys Fluent", "CAD/CAM", "EV Battery Pack"],
+        avatarBg: "bg-rose-600"
+      },
+      {
+        id: 4,
+        name: "Priyanka Rangaraj",
+        initials: "PR",
+        batch: "Batch of 2019",
+        dept: "IT",
+        role: "Cloud Solutions Architect",
+        company: "Cognizant Technology Solutions",
+        location: "CHIL SEZ, Saravanampatti",
+        achievements: "Spearheaded cloud migration for UK banking conglomerates saving $1.2M in annual hosting.",
+        skills: ["AWS", "Kubernetes", "DevOps"],
+        avatarBg: "bg-indigo-600"
+      },
+      {
+        id: 5,
+        name: "Muthu Vignesh S",
+        initials: "MV",
+        batch: "Batch of 2020",
+        dept: "Mechatronics",
+        role: "Robotics Automation Specialist",
+        company: "Robert Bosch Engineering",
+        location: "Coimbatore Tidel Park",
+        achievements: "Automated assembly line testing using PLC and Computer Vision inspection routines.",
+        skills: ["PLC Automation", "Robotics", "ROS 2"],
+        avatarBg: "bg-amber-600"
+      },
+      {
+        id: 6,
+        name: "Divya Bharathi",
+        initials: "DB",
+        batch: "Batch of 2021",
+        dept: "AI & DS",
+        role: "Machine Learning Researcher",
+        company: "Fractal Analytics",
+        location: "Bengaluru",
+        achievements: "Published paper on generative customer personalization; First graduating batch of PPG AI&DS.",
+        skills: ["PyTorch", "LLMs", "NLP"],
+        avatarBg: "bg-purple-600"
+      },
+      {
+        id: 7,
+        name: "Dinesh Balakrishnan",
+        initials: "DB",
+        batch: "Batch of 2017",
+        dept: "ECE",
+        role: "Principal Embedded Systems Lead",
+        company: "Texas Instruments",
+        location: "Bengaluru & Dallas",
+        achievements: "Designed ultra-low-power microcontrollers for industrial wireless sensor nodes.",
+        skills: ["VLSI Design", "Embedded C", "ARM Cortex"],
+        avatarBg: "bg-teal-600"
+      },
+      {
+        id: 8,
+        name: "Sowmya Murugan",
+        initials: "SM",
+        batch: "Batch of 2018",
+        dept: "MBA",
+        role: "Director of Product Operations",
+        company: "Freshworks Inc.",
+        location: "Chennai / Global",
+        achievements: "Scaled customer success teams from 20 to 180 members across APAC & EMEA markets.",
+        skills: ["Product Strategy", "B2B SaaS", "Operations"],
+        avatarBg: "bg-violet-600"
+      },
+      {
+        id: 9,
+        name: "Gowtham Soundararajan",
+        initials: "GS",
+        batch: "Batch of 2022",
+        dept: "CSE",
+        role: "Full Stack Engineer",
+        company: "Postman",
+        location: "Remote / Coimbatore",
+        achievements: "Open source contributor to API testing SDKs; founded PPG Developer Student Circle.",
+        skills: ["TypeScript", "Next.js", "GraphQL"],
+        avatarBg: "bg-blue-700"
+      },
+      {
+        id: 10,
+        name: "Sathish Natarajan",
+        initials: "SN",
+        batch: "Batch of 2014",
+        dept: "Mech",
+        role: "General Manager — Manufacturing",
+        company: "Larsen & Toubro (L&T)",
+        location: "Coimbatore Precision Unit",
+        achievements: "Supervises aerospace component machining for ISRO satellite payloads.",
+        skills: ["Six Sigma", "Precision Machining", "Aerospace"],
+        avatarBg: "bg-slate-700"
+      }
+    ];
+
+    const TRIBUTES_DATA = [
+      {
+        id: 1,
+        professor: "Dr. R. Prakasam",
+        dept: "CSE Department",
+        author: "Siddharthan K (Batch 2017)",
+        authorRole: "Senior Engineer @ Amazon",
+        message: "Sir's Algorithms & Data Structures classes in Block A were the absolute bedrock of my coding journey. He used to stay back till 6 PM to debug our pointer segmentation faults. Forever indebted!",
+        respects: 142
+      },
+      {
+        id: 2,
+        professor: "Prof. K. Selvaraj",
+        dept: "Mechanical Engineering",
+        author: "Manikandan R (Batch 2016)",
+        authorRole: "Plant Lead @ Roots Industries",
+        message: "When we were fabricating our all-terrain buggy for SAE Baja, Selvaraj sir gave us workshop access all night, bought us tea on Sathy road, and welded with his own hands. Legend of PPG!",
+        respects: 118
+      },
+      {
+        id: 3,
+        professor: "Dr. S. Gayathri",
+        dept: "Biomedical Engineering (BME)",
+        author: "Deepika V (Batch 2020)",
+        authorRole: "Clinical Specialist @ GE HealthCare",
+        message: "Her guidance in Biosensors and clinical instrumentation shaped my master's thesis and career. She always pushed us to apply for international IEEE conferences without fear.",
+        respects: 96
+      },
+      {
+        id: 4,
+        professor: "Prof. M. Vignesh",
+        dept: "Mechatronics & Robotics",
+        author: "Prasanna Kumar (Batch 2021)",
+        authorRole: "Automation Engineer @ Bosch",
+        message: "The PLC automation and pneumatic circuits lab sessions were pure practical magic. He never let us leave the lab until our ladder logic program executed flawlessly on the hardware test bench!",
+        respects: 85
+      }
+    ];
+
+    const REFERRALS_DATA = [
+      {
+        id: 1,
+        company: "Zoho Corporation",
+        role: "Software Development Engineer (Backend)",
+        exp: "0–2 Years (2024/25 Batch Eligible)",
+        location: "Saravanampatti / Chennai Campus",
+        postedBy: "Karthik Subramanian (2016 CSE)",
+        deptTarget: "CSE / IT / AI & DS",
+        logoColor: "bg-red-600"
+      },
+      {
+        id: 2,
+        company: "Cognizant (CTS)",
+        role: "Programmer Analyst Trainee (GenC Next)",
+        exp: "Freshers / 2024 Batch",
+        location: "CHIL SEZ, Saravanampatti, Covai",
+        postedBy: "Priyanka Rangaraj (2019 IT)",
+        deptTarget: "All Engineering Streams",
+        logoColor: "bg-blue-600"
+      },
+      {
+        id: 3,
+        company: "Tesla",
+        role: "Thermal & Mechanical Simulation Trainee",
+        exp: "1–3 Years",
+        location: "Bengaluru R&D Center",
+        postedBy: "Arun Kumar Velusamy (2015 Mech)",
+        deptTarget: "Mech / Mechatronics",
+        logoColor: "bg-rose-700"
+      },
+      {
+        id: 4,
+        company: "Texas Instruments",
+        role: "Digital Design & Verification Engineer",
+        exp: "2–4 Years",
+        location: "Bengaluru",
+        postedBy: "Dinesh Balakrishnan (2017 ECE)",
+        deptTarget: "ECE / EEE",
+        logoColor: "bg-amber-600"
+      },
+      {
+        id: 5,
+        company: "Philips Healthcare",
+        role: "Junior Biomedical Systems Engineer",
+        exp: "0–2 Years",
+        location: "Bengaluru",
+        postedBy: "Nandhini Palaniswamy (2018 BME)",
+        deptTarget: "Biomedical (BME) / ECE",
+        logoColor: "bg-emerald-600"
+      },
+      {
+        id: 6,
+        company: "Bosch Engineering",
+        role: "Industrial Automation & Robotics Associate",
+        exp: "1–3 Years",
+        location: "Coimbatore Tidel Park",
+        postedBy: "Muthu Vignesh (2020 Mechatronics)",
+        deptTarget: "Mechatronics / Mech / ECE",
+        logoColor: "bg-sky-600"
+      }
+    ];
+
+    // =========================================================================
+    // 2. DYNAMIC 3-IMAGE HERO AUTO-SLIDER (STRICT 5-SECOND INTERVAL)
+    // =========================================================================
+
+    let currentSlide = 0;
+    const totalSlides = 3;
+    let heroTimer = null;
+
+    function setHeroSlide(index) {
+      currentSlide = index;
+      for (let i = 0; i < totalSlides; i++) {
+        const slideEl = document.getElementById(`hero-slide-${i}`);
+        const dotEl = document.getElementById(`hero-dot-${i}`);
+        if (slideEl && dotEl) {
+          if (i === currentSlide) {
+            slideEl.classList.remove('slide-inactive');
+            slideEl.classList.add('slide-active');
+            dotEl.classList.add('w-8', 'bg-ppg-gold');
+            dotEl.classList.remove('w-2.5', 'bg-white/40');
+          } else {
+            slideEl.classList.add('slide-inactive');
+            slideEl.classList.remove('slide-active');
+            dotEl.classList.remove('w-8', 'bg-ppg-gold');
+            dotEl.classList.add('w-2.5', 'bg-white/40');
+          }
+        }
+      }
+    }
+
+    function startHeroCarousel() {
+      if (heroTimer) clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        setHeroSlide(currentSlide);
+      }, 5000); // 5000ms strictly (5 seconds)
+    }
+
+    // =========================================================================
+    // 3. ALUMNI SHOWCASE & DYNAMIC DEPARTMENT FILTER
+    // =========================================================================
+
+    let currentFilter = "All";
+
+    function renderAlumni(filter = "All") {
+      const grid = document.getElementById("alumniGrid");
+      const badge = document.getElementById("alumniCountBadge");
+      if (!grid) return;
+
+      const filtered = (filter === "All") 
+        ? ALUMNI_DATA 
+        : ALUMNI_DATA.filter(a => a.dept.toLowerCase() === filter.toLowerCase());
+
+      if (badge) {
+        badge.textContent = `Showing ${filtered.length} Leader${filtered.length === 1 ? '' : 's'}`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <p class="text-slate-500 text-sm">No alumni currently listed under ${filter}. Submit your profile to be featured!</p>
+            <button onclick="openJoinModal()" class="mt-4 px-4 py-2 bg-ppg-primary text-white text-xs font-bold rounded-lg">Join as First ${filter} Leader</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => `
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-6 shadow-sm hover:shadow-card-hover transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+          <div>
+            <!-- Top Card Meta -->
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl ${a.avatarBg} text-white flex items-center justify-center font-bold text-sm shadow-md group-hover:scale-105 transition-transform">
+                  ${a.initials}
+                </div>
+                <div>
+                  <h3 class="font-bold text-base text-ppg-primary group-hover:text-ppg-secondary transition-colors">${a.name}</h3>
+                  <p class="text-xs text-slate-500 font-medium">${a.batch} • <span class="text-ppg-primary font-semibold">${a.dept}</span></p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase">
+                ${a.dept}
+              </span>
+            </div>
+
+            <!-- Role & Organization -->
+            <div class="mb-3">
+              <div class="text-xs font-bold text-slate-900">${a.role}</div>
+              <div class="text-xs text-ppg-secondary font-semibold flex items-center gap-1 mt-0.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                ${a.company}
+              </div>
+              <div class="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                <i data-lucide="map-pin" class="w-3 h-3 text-ppg-gold"></i>
+                ${a.location}
+              </div>
+            </div>
+
+            <!-- Notable Achievements -->
+            <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
+              "${a.achievements}"
+            </p>
+
+            <!-- Skill Badges -->
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              ${a.skills.map(s => `
+                <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">
+                  ${s}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Contact Action -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Verified PPG Alumnus
+            </span>
+            <button 
+              onclick="promptContactSenior('${a.name}', '${a.company}')" 
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-ppg-primary/5 hover:bg-ppg-primary text-ppg-primary hover:text-white transition-colors flex items-center gap-1"
+            >
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              Contact Senior
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function filterAlumni(dept) {
+      currentFilter = dept;
+      document.querySelectorAll(".dept-pill").forEach(pill => {
+        if (pill.getAttribute("data-dept") === dept) {
+          pill.classList.add("bg-ppg-primary", "text-white");
+          pill.classList.remove("bg-white", "text-slate-700");
+        } else {
+          pill.classList.remove("bg-ppg-primary", "text-white");
+          pill.classList.add("bg-white", "text-slate-700");
+        }
+      });
+      renderAlumni(dept);
+    }
+
+    // =========================================================================
+    // 4. GURU VANDHANAM FEED & INTERACTIVE CONFETTI RESPECTS
+    // =========================================================================
+
+    function renderTributes() {
+      const grid = document.getElementById("tributeGrid");
+      if (!grid) return;
+
+      grid.innerHTML = TRIBUTES_DATA.map(t => `
+        <div class="glass-card-dark rounded-2xl p-6 flex flex-col justify-between border border-ppg-gold/25 hover:border-ppg-gold/60 transition-all duration-300">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-white">${t.professor}</h3>
+                <span class="text-xs text-ppg-gold font-medium">${t.dept}</span>
+              </div>
+              <span class="p-2 rounded-full bg-white/5 text-amber-300">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed italic mb-5">
+              "${t.message}"
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${t.author}</div>
+              <div class="text-[11px] text-slate-400">${t.authorRole}</div>
+            </div>
+
+            <!-- Confetti Respects Button -->
+            <button 
+              onclick="triggerConfettiRespect(${t.id}, this)" 
+              class="px-3 py-1.5 rounded-lg bg-ppg-gold/20 hover:bg-ppg-gold/30 text-ppg-gold border border-ppg-gold/40 text-xs font-bold flex items-center gap-1.5 transition-transform active:scale-95"
+            >
+              <i data-lucide="heart" class="w-3.5 h-3.5 fill-ppg-gold"></i>
+              <span id="respect-count-${t.id}">${t.respects}</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function triggerConfettiRespect(id, buttonEl) {
+      const tribute = TRIBUTES_DATA.find(t => t.id === id);
+      if (tribute) {
+        tribute.respects += 1;
+        const countEl = document.getElementById(`respect-count-${id}`);
+        if (countEl) countEl.textContent = tribute.respects;
+      }
+
+      // Trigger Confetti Explosion
+      if (typeof confetti === 'function') {
+        const rect = buttonEl.getBoundingClientRect();
+        const x = (rect.left + rect.width / 2) / window.innerWidth;
+        const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+        confetti({
+          particleCount: 55,
+          spread: 65,
+          origin: { x: x, y: y },
+          colors: ['#D4AF37', '#FFF3B0', '#10B981', '#134074']
+        });
+      }
+
+      showToast("Respect registered! Thank you for honoring your guru.");
+    }
+
+    // =========================================================================
+    // 5. REFERRAL BOARD RENDER
+    // =========================================================================
+
+    function renderReferrals() {
+      const grid = document.getElementById("referralsGrid");
+      if (!grid) return;
+
+      grid.innerHTML = REFERRALS_DATA.map(r => `
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm hover:shadow-card-hover transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg ${r.logoColor} text-white font-bold flex items-center justify-center text-xs shadow-sm">
+                  ${r.company.substring(0, 2).toUpperCase()}
+                </div>
+                <span class="font-bold text-sm text-ppg-primary">${r.company}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Active Opening
+              </span>
+            </div>
+
+            <h3 class="font-bold text-base text-slate-900 mb-1 group-hover:text-ppg-secondary transition-colors">
+              ${r.role}
+            </h3>
+
+            <div class="space-y-1.5 text-xs text-slate-500 mb-5">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>Experience: ${r.exp}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-ppg-gold"></i>
+                <span>${r.location}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-ppg-primary font-medium">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-ppg-secondary"></i>
+                <span>Preferred: ${r.deptTarget}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div class="text-[11px] text-slate-500">
+              Senior: <span class="font-semibold text-slate-700">${r.postedBy}</span>
+            </div>
+            <button 
+              onclick="openReferralPrompt('${r.role}', '${r.company}', '${r.postedBy}')" 
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-ppg-primary text-white hover:bg-ppg-secondary transition-colors"
+            >
+              Request
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. SPOTLIGHT SEARCH (Ctrl + K / ⌘K)
+    // =========================================================================
+
+    function openSearchModal() {
+      const modal = document.getElementById('searchModal');
+      modal.classList.remove('hidden');
+      const input = document.getElementById('spotlightInput');
+      setTimeout(() => input.focus(), 100);
+      handleSpotlightSearch(input.value);
+    }
+
+    function closeSearchModal() {
+      document.getElementById('searchModal').classList.add('hidden');
+    }
+
+    function setSearchFilter(query) {
+      const input = document.getElementById('spotlightInput');
+      input.value = query;
+      handleSpotlightSearch(query);
+    }
+
+    function handleSpotlightSearch(query) {
+      const container = document.getElementById('searchResults');
+      if (!container) return;
+
+      const q = (query || "").trim().toLowerCase();
+      let results = ALUMNI_DATA;
+
+      if (q) {
+        results = ALUMNI_DATA.filter(a => 
+          a.name.toLowerCase().includes(q) ||
+          a.company.toLowerCase().includes(q) ||
+          a.dept.toLowerCase().includes(q) ||
+          a.location.toLowerCase().includes(q) ||
+          a.role.toLowerCase().includes(q) ||
+          a.skills.some(s => s.toLowerCase().includes(q))
+        );
+      }
+
+      if (results.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-500 text-xs">
+            No alumni matched "${query}". Try searching "Zoho", "Tesla", "CSE", or "Biomedical".
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = results.map(a => `
+        <div class="py-3 px-2 hover:bg-slate-50 rounded-xl cursor-pointer flex items-center justify-between gap-3 group" onclick="selectAlumniFromSearch('${a.name}')">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg ${a.avatarBg} text-white font-bold flex items-center justify-center text-xs">
+              ${a.initials}
+            </div>
+            <div>
+              <div class="font-bold text-sm text-slate-900 group-hover:text-ppg-secondary">${a.name}</div>
+              <div class="text-xs text-slate-500">${a.role} • <span class="font-medium text-ppg-primary">${a.company}</span></div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-ppg-primary/10 text-ppg-primary uppercase">${a.dept}</span>
+            <div class="text-[10px] text-slate-400 mt-0.5">${a.batch}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectAlumniFromSearch(name) {
+      closeSearchModal();
+      showToast(`Selected ${name}. Filtering showcase...`);
+      const found = ALUMNI_DATA.find(a => a.name === name);
+      if (found) {
+        filterAlumni(found.dept);
+        const el = document.getElementById("showcase");
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Keyboard shortcut for Ctrl+K / Cmd+K and ESC
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      }
+      if (e.key === 'Escape') {
+        closeSearchModal();
+        closeJoinModal();
+        closeTributeModal();
+        closeReferralModal();
+      }
+    });
+
+    // =========================================================================
+    // 7. MODALS & FORMS HANDLERS
+    // =========================================================================
+
+    function openJoinModal() {
+      document.getElementById('joinModal').classList.remove('hidden');
+    }
+    function closeJoinModal() {
+      document.getElementById('joinModal').classList.add('hidden');
+    }
+
+    function handleJoinSubmit(e) {
+      e.preventDefault();
+      closeJoinModal();
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+      showToast("Verification application received! Exam cell will verify within 48 hours.");
+    }
+
+    function openTributeModal() {
+      document.getElementById('tributeModal').classList.remove('hidden');
+    }
+    function closeTributeModal() {
+      document.getElementById('tributeModal').classList.add('hidden');
+    }
+
+    function handleTributeSubmit(e) {
+      e.preventDefault();
+      const prof = document.getElementById('tributeProfessor').value;
+      const dept = document.getElementById('tributeDept').value;
+      const batch = document.getElementById('tributeBatch').value;
+      const author = document.getElementById('tributeAuthor').value;
+      const msg = document.getElementById('tributeMessage').value;
+
+      const newTribute = {
+        id: Date.now(),
+        professor: prof,
+        dept: `${dept} Department`,
+        author: `${author} (${batch})`,
+        authorRole: "Verified Alumnus",
+        message: msg,
+        respects: 1
+      };
+
+      TRIBUTES_DATA.unshift(newTribute);
+      renderTributes();
+      closeTributeModal();
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 100,
+          spread: 80,
+          origin: { y: 0.5 }
+        });
+      }
+
+      showToast("Tribute published successfully to Guru Vandhanam!");
+      const el = document.getElementById('tribute');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openReferralPrompt(role, company, senior) {
+      document.getElementById('referralJobTitle').textContent = `${role} — ${company}`;
+      document.getElementById('referralSeniorInfo').textContent = `Referring Senior: ${senior}`;
+      document.getElementById('referralModal').classList.remove('hidden');
+    }
+    function closeReferralModal() {
+      document.getElementById('referralModal').classList.add('hidden');
+    }
+
+    function handleReferralSubmit(e) {
+      e.preventDefault();
+      closeReferralModal();
+      showToast("Application transmitted directly to Senior Alumnus inbox!");
+    }
+
+    function promptContactSenior(name, company) {
+      showToast(`Forwarded connection request to ${name} at ${company}!`);
+    }
+
+    function openReunionPrompt() {
+      showToast("PPG Alumni Secretariat contact: alumni@ppg.edu.in / +91 422 2369111");
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 8. TOAST NOTIFICATION SYSTEM
+    // =========================================================================
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = "pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-ppg-primary text-white text-xs font-semibold shadow-2xl border border-ppg-gold/40 animate-in slide-in-from-bottom-5 duration-300";
+      toast.innerHTML = `
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.5s';
+        setTimeout(() => toast.remove(), 500);
+      }, 4000);
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      startHeroCarousel();
+      renderAlumni("All");
+      renderTributes();
+      renderReferrals();
+    });
+  </script>
+</body>
+</html>

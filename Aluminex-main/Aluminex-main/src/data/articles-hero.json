@@ -1,0 +1,27 @@
+{
+  "isVisible": true,
+  "eyebrowBadge": "PPG Alumni Research Transactions • Peer-Reviewed Technical Papers",
+  "headingPrefix": "Pioneering Research From",
+  "headingHighlight": "PPG Engineers Shaping",
+  "headingSuffix": "Global Frontiers.",
+  "description": "From edge-compute quantization at NVIDIA to sub-microsecond algorithmic engines in Rust, explore foundational research, engineering patents, and production architectures published by PPG alumni.",
+  "searchPlaceholder": "Search technical papers, topics, or alumni authors...",
+  "primaryCtaText": "Submit Technical Article / White Paper",
+  "primaryCtaHref": "/articles#submit",
+  "secondaryCtaText": "Browse All",
+  "secondaryCtaHref": "#publications",
+  "stat1Value": "3+ Papers",
+  "stat1Label": "Published Monographs",
+  "stat2Value": "14,800+",
+  "stat2Label": "Citations & Downloads",
+  "stat3Value": "100%",
+  "stat3Label": "Peer-Reviewed",
+  "directorateBadgeText": "PPGIT Research Directorate Verified",
+  "issnArchiveText": "ISSN 2008-2026 Archive",
+  "featuredArticleIds": [
+    "art-2",
+    "art-1",
+    "art-3"
+  ]
+}
+

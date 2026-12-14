@@ -1,0 +1,124 @@
+{
+  "id": "default",
+  "heritageNote": "Dedicated exclusively to PPG Institute of Technology (PPGIT)'s legacy of engineering innovation, AI, robotics, and research excellence in Saravanampatti, Coimbatore.",
+  "verificationBadge": "Verified PPG Academic Network",
+  "corridorNote": "Saravanampatti IT Corridor",
+  "brandTitle": "Alumnex — PPG Edition",
+  "brandDescription": "Alumnex — PPG Edition bridges generations of graduates from PPG Institute of Technology, PPG College of Arts & Science, and Allied Institutions. Built to foster mentorship, honor beloved faculty, and empower global alumni fellowship.",
+  "logoText": "PPGIT ALUMNEX",
+  "logoSubtext": "Decennial Heritage • Est. 2008",
+  "logoImageUrl": null,
+  "campusAddress": "Campus: NH-209, Sathy Road, Saravanampatti, Coimbatore 641035",
+  "email": "alumni@gmail.com",
+  "phone": "+91 8098422206",
+  "departments": [
+    {
+      "id": "dept-1",
+      "href": "#showcase",
+      "label": "Computer Science & Engineering (CSE)"
+    },
+    {
+      "id": "dept-2",
+      "href": "#showcase",
+      "label": "Artificial Intelligence & Data Science (AI&DS)"
+    },
+    {
+      "id": "dept-3",
+      "href": "#showcase",
+      "label": "Electronics & Communication (ECE)"
+    },
+    {
+      "id": "dept-4",
+      "href": "#showcase",
+      "label": "Mechanical & Mechatronics Engineering"
+    },
+    {
+      "id": "dept-5",
+      "href": "#showcase",
+      "label": "Biomedical Engineering (BME)"
+    },
+    {
+      "id": "dept-6",
+      "href": "#showcase",
+      "label": "Information Technology (IT)"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "chap-1",
+      "href": "#city-chapters",
+      "badge": "HQ",
+      "label": "PPG Saravanampatti Campus"
+    },
+    {
+      "id": "chap-2",
+      "href": "#city-chapters",
+      "label": "Chennai & OMR Chapter"
+    },
+    {
+      "id": "chap-3",
+      "href": "#city-chapters",
+      "label": "Bengaluru Tech Circle"
+    },
+    {
+      "id": "chap-4",
+      "href": "#city-chapters",
+      "label": "Singapore & ASEAN Circle"
+    },
+    {
+      "id": "chap-5",
+      "href": "#city-chapters",
+      "label": "San Jose & Bay Area, CA"
+    },
+    {
+      "id": "chap-6",
+      "href": "#city-chapters",
+      "label": "London & Europe Network"
+    }
+  ],
+  "initiatives": [
+    {
+      "id": "init-1",
+      "href": "#tributes",
+      "label": "Staff Tributes Blog",
+      "iconName": "Heart"
+    },
+    {
+      "id": "init-2",
+      "href": "#showcase",
+      "label": "Top Ranked PPG Alumni",
+      "iconName": "Award"
+    },
+    {
+      "id": "init-3",
+      "href": "#careers",
+      "label": "PPG Referral Board",
+      "iconName": "Building2"
+    },
+    {
+      "id": "init-4",
+      "href": "#events",
+      "label": "PPG Annual Homecoming",
+      "iconName": "Calendar"
+    },
+    {
+      "id": "init-5",
+      "href": "#privacy",
+      "label": "Alumni Privacy Protection",
+      "iconName": "ShieldCheck"
+    }
+  ],
+  "legalLinks": [
+    {
+      "id": "leg-1",
+      "href": "#privacy",
+      "label": "Privacy Charter"
+    },
+    {
+      "id": "leg-3",
+      "href": "#terms",
+      "label": "Terms of Service"
+    }
+  ],
+  "copyrightText": "© {year} Alumnex — PPG Institute of Technology (PPGIT). All rights reserved."
+}
