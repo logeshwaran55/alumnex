@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/layout/Header";
+import { withBasePath } from "@/lib/basePath";
 import { Footer } from "@/components/layout/Footer";
 import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
@@ -43,7 +45,9 @@ import {
 export default function Home() {
   // Live data states with instant SSR-safe defaults
   const [news, setNews] = useState<NewsItem[]>(DEFAULT_PPGIT_NEWS);
+  const [allAlumni, setAllAlumni] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES);
   const [alumni, setAlumni] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES.slice(0, 3));
+  const [failedCarouselAvatars, setFailedCarouselAvatars] = useState<Record<string, boolean>>({});
   const [events, setEvents] = useState<EventItem[]>(DEFAULT_PPGIT_EVENTS.slice(0, 3));
   const [tributes, setTributes] = useState<StaffTributePost[]>(
     STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(0, 3)
@@ -86,7 +90,10 @@ export default function Home() {
     if (cachedNews.length > 0) setNews(cachedNews);
 
     const cachedAlumni = getAllAlumniProfiles();
-    if (cachedAlumni.length > 0) setAlumni(cachedAlumni.slice(0, 3));
+    if (cachedAlumni.length > 0) {
+      setAllAlumni(cachedAlumni);
+      setAlumni(cachedAlumni.slice(0, 3));
+    }
 
     const cachedEvents = getStoredEvents();
     if (cachedEvents.length > 0) setEvents(cachedEvents.slice(0, 3));
@@ -109,7 +116,10 @@ export default function Home() {
     }).catch(() => {});
 
     fetchAlumniFromSupabase().then((live) => {
-      if (live && live.length > 0) setAlumni(live.slice(0, 3));
+      if (live && live.length > 0) {
+        setAllAlumni(live);
+        setAlumni(live.slice(0, 3));
+      }
     }).catch(() => {});
 
     fetchEventsFromSupabase().then((live) => {
@@ -131,6 +141,7 @@ export default function Home() {
 
   const topStory = news[0] || DEFAULT_PPGIT_NEWS[0];
   const gazetteItems = news.slice(1, 5);
+  const carouselAlumni = allAlumni.filter((a) => Boolean(a.avatarUrl));
 
   const handleTributeUpdated = (updated: StaffTributePost) => {
     setSelectedTribute(updated);
@@ -195,6 +206,65 @@ export default function Home() {
           </aside>
         </div>
 
+        {/* Continuous Seamless Alumni Photo Carousel */}
+        {carouselAlumni.length > 0 && (
+          <div className="bg-white border border-[#DDE2EA] rounded-xl p-4 sm:p-5 overflow-hidden">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#A8570A]">
+                Verified Alumni Showcase
+              </span>
+              <Link href="/directory" className="text-xs font-bold text-[#14213D] hover:underline">
+                Explore directory →
+              </Link>
+            </div>
+            <div
+              className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]"
+              aria-label="Continuous alumni photo carousel"
+            >
+              <div className="animate-alumni-carousel items-center">
+                {[0, 1].map((dupIndex) => (
+                  <div
+                    key={dupIndex}
+                    aria-hidden={dupIndex === 1}
+                    className="flex items-center gap-4 sm:gap-5 pr-4 sm:pr-5 shrink-0"
+                  >
+                    {carouselAlumni.map((alum) => {
+                      const showImg = alum.avatarUrl && !failedCarouselAvatars[alum.id];
+                      return (
+                        <Link
+                          key={`${dupIndex}-${alum.id}`}
+                          href={`/directory/${encodeURIComponent(alum.id)}`}
+                          tabIndex={dupIndex === 1 ? -1 : undefined}
+                          title={`${alum.name} — ${alum.currentRole}`}
+                          className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-[#DDE2EA] hover:border-[#FCA311] bg-[#14213D] text-white overflow-hidden shrink-0 shadow-xs transition-transform duration-200 hover:scale-105 flex items-center justify-center font-bold text-sm"
+                        >
+                          {showImg ? (
+                            <Image
+                              src={withBasePath(alum.avatarUrl)}
+                              alt={dupIndex === 1 ? "" : alum.name}
+                              fill
+                              sizes="64px"
+                              unoptimized
+                              className="object-cover"
+                              onError={() =>
+                                setFailedCarouselAvatars((prev) => ({ ...prev, [alum.id]: true }))
+                              }
+                            />
+                          ) : (
+                            <span>
+                              {alum.fallbackInitials || alum.name.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* 2. Four-Figure Stats Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 bg-white border border-[#DDE2EA] rounded-xl p-6 text-center">
           <div>
@@ -242,13 +312,12 @@ export default function Home() {
                 <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
                   {alum.currentRole}{alum.company ? `, ${alum.company}` : ""}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedAlumni(alum)}
-                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                <Link
+                  href={`/directory/${encodeURIComponent(alum.id)}`}
+                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline"
                 >
                   View profile →
-                </button>
+                </Link>
               </article>
             ))}
           </div>

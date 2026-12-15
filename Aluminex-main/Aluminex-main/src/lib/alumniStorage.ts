@@ -471,18 +471,17 @@ export function getAllAlumniProfiles(includePending: boolean = false): AlumniPro
       if (personKey) seenPersonKeys.add(personKey);
 
       const uniqueEvents = deduplicateParticipations(profile.participatedEvents);
-      // Synchronized Algorithm: 1 event = half star (0.5 ★). 0 events = 0.0 ★
-      const computedRating = calculateAlumniStarRating(uniqueEvents);
+      const commentCount = getLocalTributeCommentCountForAlumnus(
+        profile.id,
+        profile.email,
+        profile.name
+      );
+      const computedRating = calculateAlumniStarRating(uniqueEvents, commentCount);
 
       sanitizedList.push({
         ...profile,
         participatedEvents: uniqueEvents,
-        starRating:
-          typeof profile.starRating === "number" && !isNaN(profile.starRating)
-            ? Math.min(10.0, Math.max(0.0, profile.starRating))
-            : uniqueEvents.length > 0
-            ? computedRating
-            : 0.0,
+        starRating: computedRating,
       });
     }
 
@@ -497,4 +496,96 @@ export function getAllAlumniProfiles(includePending: boolean = false): AlumniPro
   } catch {
     return [];
   }
+}
+
+export interface LocalTributeComment {
+  id: string;
+  tributeId: string;
+  alumniId?: string | null;
+  authorName: string;
+  authorEmail?: string | null;
+  commentText: string;
+  createdAt: string;
+}
+
+const TRIBUTE_COMMENTS_KEY = "alumnex_tribute_comments";
+
+export function getLocalTributeComments(tributeId?: string): LocalTributeComment[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(TRIBUTE_COMMENTS_KEY);
+    const list: LocalTributeComment[] = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    return tributeId ? list.filter((c) => c.tributeId === tributeId) : list;
+  } catch {
+    return [];
+  }
+}
+
+export function addLocalTributeComment(params: {
+  tributeId: string;
+  alumniId?: string | null;
+  authorName: string;
+  authorEmail?: string | null;
+  commentText: string;
+}): { comment: LocalTributeComment; duplicate: boolean } {
+  const all = getLocalTributeComments();
+  const normText = params.commentText.trim().toLowerCase().replace(/\s+/g, " ");
+  const authorKey = (
+    params.alumniId ||
+    params.authorEmail ||
+    params.authorName
+  )
+    .trim()
+    .toLowerCase();
+
+  const existing = all.find(
+    (c) =>
+      c.tributeId === params.tributeId &&
+      c.commentText.trim().toLowerCase().replace(/\s+/g, " ") === normText &&
+      (c.alumniId || c.authorEmail || c.authorName).trim().toLowerCase() === authorKey
+  );
+  if (existing) {
+    return { comment: existing, duplicate: true };
+  }
+
+  const entry: LocalTributeComment = {
+    id: `tcom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    tributeId: params.tributeId,
+    alumniId: params.alumniId || null,
+    authorName: params.authorName.trim(),
+    authorEmail: params.authorEmail ? params.authorEmail.trim().toLowerCase() : null,
+    commentText: params.commentText.trim(),
+    createdAt: new Date().toISOString(),
+  };
+
+  try {
+    localStorage.setItem(TRIBUTE_COMMENTS_KEY, JSON.stringify([entry, ...all]));
+    window.dispatchEvent(new Event("alumnex_directory_updated"));
+    window.dispatchEvent(new Event("alumnex_data_sync"));
+  } catch {}
+
+  return { comment: entry, duplicate: false };
+}
+
+export function getLocalTributeCommentCountForAlumnus(
+  alumniId: string,
+  email?: string,
+  name?: string
+): number {
+  const all = getLocalTributeComments();
+  if (all.length === 0) return 0;
+  const normEmail = (email || "").trim().toLowerCase();
+  const normName = (name || "").trim().toLowerCase();
+  const seen = new Set<string>();
+  for (const c of all) {
+    const matchById = c.alumniId && c.alumniId === alumniId;
+    const matchByEmail = normEmail && (c.authorEmail || "").trim().toLowerCase() === normEmail;
+    const matchByName = normName && (c.authorName || "").trim().toLowerCase() === normName;
+    if (matchById || matchByEmail || matchByName) {
+      const key = `${c.tributeId}:${c.commentText.trim().toLowerCase().replace(/\s+/g, " ")}`;
+      seen.add(key);
+    }
+  }
+  return seen.size;
 }

@@ -3,6 +3,7 @@ import { turso } from "@/lib/turso";
 import { applyEventApproval, EVENT_ATTENDANCE_STAR_BONUS } from "@/lib/algorithms/scorecardAlgorithm";
 import { namesMatch } from "@/lib/serverAttendanceMatch";
 import { safeJsonParse } from "@/lib/turso";
+import { recomputeAlumniStarRating } from "@/lib/serverRatingSync";
 
 /**
  * Server-side event attendance reward (+0.5 ★), shared by every approval path (Turso).
@@ -199,10 +200,11 @@ export async function awardEventAttendance(params: {
         ],
       });
       if ((upd.rowsAffected || 0) > 0) {
+        const recomputed = await recomputeAlumniStarRating(alumniId).catch(() => null);
         return {
           ok: true,
           awarded: true,
-          rating: result.rating,
+          rating: recomputed ? recomputed.rating : result.rating,
           participatedEvents: result.participations,
           alumnusName: row.name || "",
         };
@@ -226,6 +228,7 @@ export async function removeEventReward(alumniId: string, eventName: string): Pr
       sql: "DELETE FROM event_attendance_rewards WHERE alumni_id = ? AND event_name_normalized = ?",
       args: [alumniId, normalizeEventName(eventName)],
     });
+    await recomputeAlumniStarRating(alumniId);
   } catch {
     // best effort
   }

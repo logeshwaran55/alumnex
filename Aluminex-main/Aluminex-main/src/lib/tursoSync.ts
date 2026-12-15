@@ -1,6 +1,7 @@
 import { turso, safeJsonParse, safeJsonStringify } from "./turso";
 import { AlumniProfile, StaffTributePost, FooterData, HeroData } from "@/types/alumnex";
 import { calculateAlumniStarRating, deduplicateParticipations } from "./algorithms/scorecardAlgorithm";
+import { getTributeCommentCountsMap } from "./serverRatingSync";
 
 // 1. Alumni Profiles
 export async function tursoGetAlumni(collegeId?: string, status: string = "approved"): Promise<AlumniProfile[]> {
@@ -28,12 +29,19 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
 
   sql += " ORDER BY a.rank ASC";
 
-  const { rows } = await turso.execute({ sql, args });
+  const [{ rows }, commentCounts] = await Promise.all([
+    turso.execute({ sql, args }),
+    getTributeCommentCountsMap(),
+  ]);
 
   return rows.map((r: any) => {
     const rawEvents = safeJsonParse(r.participated_events, []);
     const uniqueEvents = deduplicateParticipations(Array.isArray(rawEvents) ? rawEvents : []);
-    const computedRating = calculateAlumniStarRating(uniqueEvents);
+    const emailNorm = String(r.email || "").trim().toLowerCase();
+    const commentCount =
+      (commentCounts.byAlumniId.get(String(r.id)) || 0) +
+      (emailNorm ? commentCounts.byEmail.get(emailNorm) || 0 : 0);
+    const computedRating = calculateAlumniStarRating(uniqueEvents, commentCount);
 
     return {
       id: r.id,
@@ -51,13 +59,8 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
       location: r.location || "Coimbatore, India",
       domain: r.domain || "DeepTech / AI",
       email: r.email || undefined,
-      overallScore: Number(r.overall_score) || 0,
-      starRating:
-        r.star_rating !== null && r.star_rating !== undefined && !isNaN(Number(r.star_rating))
-          ? Number(r.star_rating)
-          : uniqueEvents.length > 0
-          ? computedRating
-          : 0.0,
+      overallScore: Math.round(computedRating * 10),
+      starRating: computedRating,
       participatedEvents: uniqueEvents,
       scorecard: {
         leadershipInnovation: Number(r.leadership_innovation) || 25,

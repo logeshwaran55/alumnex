@@ -1,11 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
-import { tursoGetTributes, tursoToggleCelebration } from "@/lib/tursoSync";
-import { tursoUpsertRow } from "@/lib/tursoSync";
+import { tursoGetTributes, tursoToggleCelebration, tursoUpsertRow } from "@/lib/tursoSync";
 import { isTursoConfigured } from "@/lib/turso";
+import { getAuthedUser } from "@/lib/serverUserAuth";
+import {
+  getCommentsForTribute,
+  addTributeCommentAndUpdateRating,
+} from "@/lib/serverRatingSync";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
+    const action = searchParams.get("action");
+    const tributeId = searchParams.get("tributeId");
+
+    if (action === "comments" && tributeId) {
+      if (!isTursoConfigured) {
+        return NextResponse.json({ success: true, comments: [], source: "local" });
+      }
+      const comments = await getCommentsForTribute(tributeId);
+      return NextResponse.json({ success: true, comments, source: "turso" });
+    }
+
     const status = searchParams.get("status") || "approved";
     const collegeId = searchParams.get("collegeId") || undefined;
 
@@ -23,6 +38,24 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { action, tributeId, tribute } = body;
+
+    if (action === "comment") {
+      if (!isTursoConfigured) {
+        return NextResponse.json({ success: false, error: "Turso database is not configured." }, { status: 503 });
+      }
+      const user = await getAuthedUser(req).catch(() => null);
+      const result = await addTributeCommentAndUpdateRating({
+        tributeId: String(tributeId || ""),
+        authorName: String(body.authorName || user?.name || "").trim(),
+        authorEmail: String(body.authorEmail || user?.email || "").trim(),
+        ownerId: user?.id,
+        commentText: String(body.commentText || "").trim(),
+      });
+      if (!result.ok) {
+        return NextResponse.json({ success: false, error: result.error }, { status: 400 });
+      }
+      return NextResponse.json({ success: true, ...result });
+    }
 
     if (action === "celebrate" || action === "uncelebrate" || action === "toggleCelebrate") {
       const isIncrement = action === "celebrate" ? true : action === "uncelebrate" ? false : Boolean(body.celebrated);

@@ -117,21 +117,31 @@ export function deduplicateParticipations(events?: AlumniEventParticipation[]): 
  * - N events participated = N * 0.5 ★ (or sum of verified event bonuses, in 0.5 increments)
  * - Maximum scale: 0.0 to 10.0 ★
  */
-export function calculateAlumniStarRating(participations?: AlumniEventParticipation[]): number {
-  const unique = deduplicateParticipations(participations);
-  if (!unique || unique.length === 0) return 0.0;
+/**
+ * Calculates dynamic star rating based on verified participation:
+ * Rating = (Events Attended × 0.5) + (Faculty Tribute Comments × 0.1)
+ * Maximum rating = 10.0 / 10.
+ */
+export const TRIBUTE_COMMENT_STAR_BONUS = 0.1;
 
-  // 1 event = half star (0.5 ★). If custom starBonus is defined, accumulate it, otherwise default 0.5 per event.
-  const totalBonus = unique.reduce((sum, item) => {
-    const bonus = typeof item.starBonus === "number" && !isNaN(item.starBonus) && item.starBonus > 0
-      ? item.starBonus
-      : 0.5;
-    return sum + bonus;
-  }, 0);
-
-  // Round to nearest 0.5 half-step
-  const rounded = Math.round(totalBonus * 2) / 2;
+export function calculateParticipationStarRating(
+  eventsAttended: number = 0,
+  tributeCommentsCount: number = 0
+): number {
+  const events = Math.max(0, Number(eventsAttended) || 0);
+  const comments = Math.max(0, Number(tributeCommentsCount) || 0);
+  const raw = events * EVENT_ATTENDANCE_STAR_BONUS + comments * TRIBUTE_COMMENT_STAR_BONUS;
+  const rounded = Math.round(raw * 10) / 10;
   return Math.min(10.0, Math.max(0.0, rounded));
+}
+
+export function calculateAlumniStarRating(
+  participations?: AlumniEventParticipation[],
+  tributeCommentsCount: number = 0
+): number {
+  const unique = deduplicateParticipations(participations);
+  const eventsCount = unique ? unique.length : 0;
+  return calculateParticipationStarRating(eventsCount, tributeCommentsCount);
 }
 
 /**

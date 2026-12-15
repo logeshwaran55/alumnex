@@ -91,6 +91,7 @@ export interface AlumniProfile {
   originalRating?: number; // Base rating before event attendance rewards (default 7.0)
   email?: string;
   participatedEvents?: AlumniEventParticipation[];
+  tributeCommentsCount?: number;
   scorecard: ScorecardBreakdown;
   endorsement: CollegeEndorsement;
   bio: string;

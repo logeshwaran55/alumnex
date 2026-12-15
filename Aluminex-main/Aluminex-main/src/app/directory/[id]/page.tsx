@@ -28,7 +28,12 @@ import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { StarRatingBar } from "@/components/showcase/StarRatingBar";
-import { getAllAlumniProfiles, deduplicateParticipations, calculateAlumniStarRating } from "@/lib/alumniStorage";
+import {
+  getAllAlumniProfiles,
+  deduplicateParticipations,
+  calculateAlumniStarRating,
+  getLocalTributeCommentCountForAlumnus,
+} from "@/lib/alumniStorage";
 import { TOP_ALUMNI_PROFILES } from "@/data/mockData";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 import { AlumniProfile } from "@/types/alumnex";
@@ -67,20 +72,32 @@ export default function AlumniIndividualProfilePage() {
     if (found) {
       setAlumni(found);
       setLoading(false);
-    } else {
-      // 3. Try fetching from Supabase
-      fetchAlumniFromSupabase()
-        .then((live) => {
-          if (live && Array.isArray(live)) {
-            const liveFound = live.find((a: AlumniProfile) => a.id === alumnusId);
-            if (liveFound) {
-              setAlumni(liveFound);
-            }
-          }
-          setLoading(false);
-        })
-        .catch(() => setLoading(false));
     }
+
+    // Always sync with live API so Turso event + tribute comment ratings are up to date
+    fetchAlumniFromSupabase()
+      .then((live) => {
+        if (live && Array.isArray(live)) {
+          const liveFound = live.find((a: AlumniProfile) => a.id === alumnusId);
+          if (liveFound) {
+            setAlumni(liveFound);
+          }
+        }
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+
+    const handleSync = () => {
+      const updatedAll = getAllAlumniProfiles();
+      const updated = updatedAll.find((a: AlumniProfile) => a.id === alumnusId);
+      if (updated) setAlumni(updated);
+    };
+    window.addEventListener("alumnex_directory_updated", handleSync);
+    window.addEventListener("alumnex_data_sync", handleSync);
+    return () => {
+      window.removeEventListener("alumnex_directory_updated", handleSync);
+      window.removeEventListener("alumnex_data_sync", handleSync);
+    };
   }, [alumnusId]);
 
   if (loading) {
@@ -122,12 +139,20 @@ export default function AlumniIndividualProfilePage() {
     );
   }
 
-  // Calculate star rating
+  // Calculate dynamic participation star rating:
+  // Rating = (Events Attended × 0.5) + (Faculty Tribute Comments × 0.1), max 10.0
   const uniqueEvents = deduplicateParticipations(alumni.participatedEvents);
-  const effectiveRating = typeof alumni.starRating === "number" && !isNaN(alumni.starRating)
-    ? alumni.starRating
-    : calculateAlumniStarRating(uniqueEvents);
-  const participationCount = uniqueEvents.length > 0 ? uniqueEvents.length : Math.round(effectiveRating / 0.5);
+  const localComments = getLocalTributeCommentCountForAlumnus(
+    alumni.id,
+    alumni.email,
+    alumni.name
+  );
+  const participationCount = uniqueEvents.length;
+  const computedLocalRating = calculateAlumniStarRating(uniqueEvents, localComments);
+  const effectiveRating =
+    typeof alumni.starRating === "number" && !isNaN(alumni.starRating)
+      ? Math.max(computedLocalRating, Math.min(10.0, alumni.starRating))
+      : computedLocalRating;
   
 
   return (
