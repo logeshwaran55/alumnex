@@ -6,13 +6,13 @@
 
 @theme {
   --color-brand-primary: #14213D;
-  --color-brand-secondary: #3157A4;
-  --color-brand-accent: #16A6A0;
-  --color-brand-dark: #0D1629;
-  --color-brand-surface: #F7F9FC;
+  --color-brand-secondary: #FCA311;
+  --color-brand-accent: #A8570A;
+  --color-brand-dark: #14213D;
+  --color-brand-surface: #F5F6F8;
   --color-brand-card: #FFFFFF;
-  --color-brand-ink: #202938;
-  --color-brand-muted: #718096;
+  --color-brand-ink: #14213D;
+  --color-brand-muted: #4A5568;
 
   --color-slate-950: #0D1629;
   --color-slate-900: #14213D;
@@ -47,12 +47,12 @@
 
 :root {
   color-scheme: light;
-  --background: #F7F9FC;
-  --foreground: #202938;
+  --background: #F5F6F8;
+  --foreground: #14213D;
   --primary-accent: #14213D;
-  --secondary-accent: #3157A4;
-  --brand-accent: #16A6A0;
-  --brand-muted: #718096;
+  --secondary-accent: #FCA311;
+  --brand-accent: #A8570A;
+  --brand-muted: #4A5568;
   --font-body: var(--font-poppins), var(--font-raleway), "Raleway", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -61,8 +61,8 @@ html {
 }
 
 body {
-  background-color: #F7F9FC;
-  color: #202938;
+  background-color: #F5F6F8;
+  color: #14213D;
   font-family: var(--font-body) !important;
   overflow-x: clip;
   letter-spacing: -0.011em;

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -12,12 +13,12 @@ import {
   Search,
   Award,
   Menu,
+  X,
 } from "lucide-react";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
 import { UserLoginModal, ActiveUser } from "@/components/modals/UserLoginModal";
 import { clearUserToken, OPEN_LOGIN_EVENT } from "@/lib/userContent";
 import { EventAttendanceSubmissionModal } from "@/components/modals/EventAttendanceSubmissionModal";
-import { TOGGLE_SIDEBAR_EVENT } from "@/components/layout/LeftSidebar";
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -27,30 +28,14 @@ interface HeaderProps {
   onNavigateSection?: (sectionId: string) => void;
 }
 
-function getPageTitle(pathname: string): { title: string; subtitle: string } {
-  if (pathname.startsWith("/directory/create")) {
-    return { title: "Join Directory", subtitle: "Submit & verify your alumni profile" };
-  }
-  if (pathname.startsWith("/directory/")) {
-    return { title: "Alumni Profile", subtitle: "Verified graduate credentials & scorecard" };
-  }
-  if (pathname.startsWith("/directory")) {
-    return { title: "Alumni Directory", subtitle: "Verified graduates, mentors & leaders" };
-  }
-  if (pathname.startsWith("/events")) {
-    return { title: "Events & Reunions", subtitle: "Conclaves, campus meets & webinars" };
-  }
-  if (pathname.startsWith("/tributes")) {
-    return { title: "Faculty Tributes", subtitle: "Honoring professors & mentors" };
-  }
-  if (pathname.startsWith("/articles")) {
-    return { title: "Alumni Articles", subtitle: "Whitepapers & technical insights" };
-  }
-  if (pathname.startsWith("/news")) {
-    return { title: "Campus News", subtitle: "Official PPG Campus Gazette" };
-  }
-  return { title: "Alumni Portal", subtitle: "PPG Institute of Technology" };
-}
+export const ALUMNI_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Alumni Directory", href: "/directory" },
+  { label: "Events & Reunions", href: "/events" },
+  { label: "Faculty Tributes", href: "/tributes" },
+  { label: "Alumni Articles", href: "/articles" },
+  { label: "Campus News", href: "/news" },
+];
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
@@ -64,8 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [activeUser, setActiveUser] = useState<ActiveUser | null>(null);
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
-
-  const pageMeta = getPageTitle(pathname);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Read auth session from storage
   useEffect(() => {
@@ -136,91 +120,67 @@ export const Header: React.FC<HeaderProps> = ({
       }
       if (e.key === "Escape") {
         setIsProfileMenuOpen(false);
+        setIsMobileNavOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onOpenSearch]);
 
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/" || pathname === "/alumnex";
+    return pathname.startsWith(href);
+  };
+
   return (
     <>
-      <header className="sticky top-0 w-full z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_3px_rgba(20,33,61,0.04)] font-sans">
-        <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          {/* LEFT: Mobile Sidebar Toggle + Current Page Context */}
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event(TOGGLE_SIDEBAR_EVENT))}
-              aria-label="Open Navigation Menu"
-              className="lg:hidden p-2 rounded-xl bg-[#F7F9FC] hover:bg-slate-200/70 text-[#14213D] border border-slate-200 transition-colors cursor-pointer shrink-0"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-[#14213D] tracking-tight truncate">
-                  {pageMeta.title}
-                </h2>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#16A6A0]/10 text-[#16A6A0] border border-[#16A6A0]/20 shrink-0">
-                  PPGIT Verified
-                </span>
-              </div>
-              <p className="hidden sm:block text-[11px] text-[#718096] truncate">
-                {pageMeta.subtitle}
-              </p>
+      {/* White Top Brand & Action Header (Matches AlumNex Design) */}
+      <header className="w-full bg-white border-b border-[#DDE2EA] z-40">
+        <div className="max-w-[1152px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+          <Link href="/" className="focus:outline-none">
+            <div className="text-[28px] sm:text-[30px] font-bold tracking-tight text-[#14213D] leading-none">
+              Alum<span className="text-[#A8570A]">nex</span>
             </div>
-          </div>
+            <div className="text-[12.5px] sm:text-[13px] text-[#4A5568] mt-1">
+              PPG Institute of Technology · Where journeys connect
+            </div>
+          </Link>
 
-          {/* RIGHT: Essential Actions Only (Search, Notifications, Login/Profile) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Global Search */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Quick Search Icon Button */}
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Search Alumni Directory"
-              className="flex items-center gap-2 px-3.5 py-2 sm:min-w-[12rem] rounded-xl bg-[#F7F9FC] hover:bg-slate-100 text-[#202938] text-xs font-medium transition-colors cursor-pointer border border-slate-200/90"
+              title="Search (Ctrl+K)"
+              className="h-11 w-11 rounded-lg border border-[#DDE2EA] bg-white hover:bg-[#F5F6F8] text-[#14213D] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5 text-[#3157A4] shrink-0" />
-              <span className="hidden sm:inline text-[#718096]">Search portal...</span>
-              <kbd className="hidden md:inline ml-auto text-[10px] font-mono px-1.5 py-0.5 bg-white rounded border border-slate-200 text-[#718096]">
-                Ctrl K
-              </kbd>
+              <Search className="w-4 h-4" />
             </button>
 
-            {/* Notification Bell Dropdown */}
-            <div className="shrink-0">
-              <NotificationDropdown
-                onSelectTribute={() => router.push("/tributes")}
-                onSelectReferral={() => router.push("/directory")}
-              />
-            </div>
+            {/* Notifications */}
+            <NotificationDropdown
+              onSelectTribute={() => router.push("/tributes")}
+              onSelectReferral={() => router.push("/directory")}
+            />
 
-            {/* Auth Login / User Profile */}
+            {/* Log in / User Profile */}
             {!isAuthChecked ? (
-              <div className="invisible px-3 py-1.5 text-xs font-bold shrink-0" aria-hidden="true">
-                Log In
+              <div className="h-11 px-5 invisible" aria-hidden="true">
+                Log in
               </div>
             ) : isLoggedIn ? (
-              <div className="relative shrink-0">
+              <div className="relative">
                 <button
                   type="button"
                   onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                  className="flex items-center gap-2 p-1 pr-2.5 rounded-xl border border-slate-200 hover:border-[#3157A4]/40 bg-white transition-all cursor-pointer shadow-2xs select-none"
-                  aria-label="User Profile"
+                  className="h-11 flex items-center gap-2 px-3 rounded-lg border border-[#14213D] bg-white text-[#14213D] text-xs font-bold cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#14213D] to-[#3157A4] flex items-center justify-center text-white font-bold text-xs shadow-xs shrink-0">
+                  <span className="w-7 h-7 rounded-md bg-[#14213D] text-white flex items-center justify-center text-xs font-bold">
                     {userInitials}
-                  </div>
-                  <div className="hidden md:flex flex-col text-left">
-                    <span className="text-xs font-bold text-[#202938] leading-none">
-                      {userDisplayName}
-                    </span>
-                    <span className="text-[10px] text-[#3157A4] font-semibold leading-tight mt-0.5">
-                      {userDisplayBatch}
-                    </span>
-                  </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#718096] shrink-0" />
+                  </span>
+                  <span className="hidden sm:inline">{userDisplayName}</span>
+                  <ChevronDown className="w-3.5 h-3.5" />
                 </button>
 
                 <AnimatePresence>
@@ -231,29 +191,28 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={() => setIsProfileMenuOpen(false)}
                       />
                       <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ type: "spring", stiffness: 450, damping: 28 }}
-                        className="absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-200 py-1.5 z-50 origin-top-right text-[#202938]"
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 mt-2 w-56 rounded-xl bg-white shadow-xl border border-[#DDE2EA] py-1.5 z-50 text-[#14213D]"
                       >
                         <div className="px-4 py-2.5 border-b border-slate-100">
-                          <p className="text-xs font-bold text-[#14213D]">{userDisplayName}</p>
-                          <p className="text-[11px] text-[#718096]">{userDisplayEmail}</p>
-                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-[#16A6A0]/10 text-[#16A6A0] border border-[#16A6A0]/20">
-                            PPG Verified Alumni
+                          <p className="text-xs font-bold">{userDisplayName}</p>
+                          <p className="text-[11px] text-[#4A5568]">{userDisplayEmail}</p>
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#F5F6F8] text-[#A8570A]">
+                            {userDisplayBatch} · Verified
                           </span>
                         </div>
-
                         <div className="py-1">
                           <button
                             onClick={() => {
                               setIsProfileMenuOpen(false);
                               alert(`Logged in as ${userDisplayName}`);
                             }}
-                            className="w-full px-4 py-2 text-left text-xs text-[#202938] hover:bg-[#F7F9FC] flex items-center gap-2.5 cursor-pointer"
+                            className="w-full px-4 py-2 text-left text-xs hover:bg-[#F5F6F8] flex items-center gap-2.5 cursor-pointer"
                           >
-                            <User className="w-3.5 h-3.5 text-[#3157A4]" />
+                            <User className="w-3.5 h-3.5 text-[#14213D]" />
                             My Profile
                           </button>
                           <button
@@ -261,24 +220,22 @@ export const Header: React.FC<HeaderProps> = ({
                               setIsProfileMenuOpen(false);
                               setIsAttendanceModalOpen(true);
                             }}
-                            className="w-full px-4 py-2 text-left text-xs text-[#202938] hover:bg-[#F7F9FC] flex items-center justify-between cursor-pointer"
+                            className="w-full px-4 py-2 text-left text-xs hover:bg-[#F5F6F8] flex items-center justify-between cursor-pointer"
                           >
                             <span className="flex items-center gap-2.5">
-                              <Award className="w-3.5 h-3.5 text-[#16A6A0]" />
-                              Attendance Requests
+                              <Award className="w-3.5 h-3.5 text-[#A8570A]" />
+                              Attendance Request
                             </span>
-                            <span className="text-[10px] font-mono font-bold text-[#16A6A0] bg-[#16A6A0]/10 px-1.5 py-0.5 rounded">
-                              +0.5★
-                            </span>
+                            <span className="text-[10px] font-bold text-[#A8570A]">+0.5★</span>
                           </button>
                           <button
                             onClick={() => {
                               setIsProfileMenuOpen(false);
                               onOpenWriteTribute?.();
                             }}
-                            className="w-full px-4 py-2 text-left text-xs text-[#202938] hover:bg-[#F7F9FC] flex items-center gap-2.5 cursor-pointer"
+                            className="w-full px-4 py-2 text-left text-xs hover:bg-[#F5F6F8] flex items-center gap-2.5 cursor-pointer"
                           >
-                            <FileText className="w-3.5 h-3.5 text-[#3157A4]" />
+                            <FileText className="w-3.5 h-3.5 text-[#14213D]" />
                             My Drafts &amp; Tributes
                           </button>
                           <button
@@ -286,13 +243,12 @@ export const Header: React.FC<HeaderProps> = ({
                               setIsProfileMenuOpen(false);
                               router.push("/directory");
                             }}
-                            className="w-full px-4 py-2 text-left text-xs text-[#202938] hover:bg-[#F7F9FC] flex items-center gap-2.5 cursor-pointer"
+                            className="w-full px-4 py-2 text-left text-xs hover:bg-[#F5F6F8] flex items-center gap-2.5 cursor-pointer"
                           >
-                            <Bookmark className="w-3.5 h-3.5 text-[#3157A4]" />
+                            <Bookmark className="w-3.5 h-3.5 text-[#14213D]" />
                             Saved Referrals
                           </button>
                         </div>
-
                         <div className="pt-1 border-t border-slate-100">
                           <button
                             onClick={handleLogout}
@@ -312,13 +268,92 @@ export const Header: React.FC<HeaderProps> = ({
                 id="header-login-btn"
                 type="button"
                 onClick={() => setIsLoginModalOpen(true)}
-                className="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#14213D] to-[#3157A4] hover:brightness-110 rounded-xl transition-all duration-200 shadow-xs cursor-pointer flex items-center justify-center shrink-0 whitespace-nowrap"
+                className="h-11 px-5 border border-[#14213D] bg-white hover:bg-[#F5F6F8] text-[#14213D] rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
-                Log In
+                Log in
               </button>
             )}
+
+            {/* Join Directory Gold CTA */}
+            <Link
+              href="/directory/create"
+              className="hidden sm:inline-flex items-center justify-center h-11 px-5 bg-[#FCA311] hover:bg-[#e5920e] text-[#14213D] rounded-lg text-sm font-bold transition-colors whitespace-nowrap"
+            >
+              Join directory
+            </Link>
+
+            {/* Mobile Nav Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              className="md:hidden h-11 w-11 rounded-lg border border-[#DDE2EA] bg-white text-[#14213D] flex items-center justify-center cursor-pointer"
+            >
+              {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Horizontal Midnight Navy Navigation Bar */}
+        <nav aria-label="Primary Navigation" className="bg-[#14213D] text-white">
+          <div className="max-w-[1152px] mx-auto px-4 sm:px-6 hidden md:flex flex-wrap items-center gap-8">
+            {ALUMNI_NAV_LINKS.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`py-3.5 text-sm font-medium transition-colors border-b-2 ${
+                    active
+                      ? "text-[#FCA311] border-[#FCA311] font-bold"
+                      : "text-white/90 hover:text-white border-transparent"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Mobile Collapsible Nav */}
+          <AnimatePresence>
+            {isMobileNavOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="md:hidden overflow-hidden border-t border-white/10"
+              >
+                <div className="px-4 py-3 flex flex-col gap-1">
+                  {ALUMNI_NAV_LINKS.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsMobileNavOpen(false)}
+                        className={`px-3 py-2.5 rounded-lg text-sm font-semibold ${
+                          active
+                            ? "bg-white/10 text-[#FCA311]"
+                            : "text-white/90 hover:bg-white/5"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                  <Link
+                    href="/directory/create"
+                    onClick={() => setIsMobileNavOpen(false)}
+                    className="mt-2 py-2.5 text-center rounded-lg bg-[#FCA311] text-[#14213D] text-sm font-bold"
+                  >
+                    Join directory
+                  </Link>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
       </header>
 
       {/* User Login Modal */}

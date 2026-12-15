@@ -1,32 +1,68 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
-import { HeroSection } from "@/components/hero/HeroSection";
-import { HomeDirectorySection } from "@/components/home/HomeDirectorySection";
-import { HomeArticlesSection } from "@/components/home/HomeArticlesSection";
-import { HomeNewsSection } from "@/components/home/HomeNewsSection";
-import { HomeEventsSection } from "@/components/home/HomeEventsSection";
-import { HomeTributesSection } from "@/components/home/HomeTributesSection";
-import { HomeLegacyTimeline } from "@/components/home/HomeLegacyTimeline";
 import { Footer } from "@/components/layout/Footer";
 import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
-import { EventAttendanceSubmissionModal } from "@/components/modals/EventAttendanceSubmissionModal";
-import { AlumniProfile } from "@/types/alumnex";
+import { NewsArticleModal } from "@/components/news/NewsArticleModal";
+import { EventRsvpModal } from "@/components/modals/EventRsvpModal";
+import { TributeDetailModal } from "@/components/modals/TributeDetailModal";
+import { ArticleReaderModal } from "@/components/modals/ArticleReaderModal";
+import { AlumniProfile, StaffTributePost } from "@/types/alumnex";
+import {
+  NewsItem,
+  EventItem,
+  AlumniArticle,
+  InstitutionalMetrics,
+  DEFAULT_PPGIT_NEWS,
+  DEFAULT_PPGIT_EVENTS,
+  DEFAULT_PPGIT_ARTICLES,
+  DEFAULT_INSTITUTIONAL_METRICS,
+  getStoredNews,
+  getStoredEvents,
+  getStoredTributes,
+  saveStoredTributes,
+  getStoredArticles,
+  getStoredMetrics,
+} from "@/lib/adminDataStore";
+import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
+import { STAFF_TRIBUTES } from "@/data/mockData";
+import { getAllAlumniProfiles } from "@/lib/alumniStorage";
+import {
+  fetchAlumniFromSupabase,
+  fetchNewsFromSupabase,
+  fetchEventsFromSupabase,
+  fetchTributesFromSupabase,
+  fetchArticlesFromSupabase,
+  fetchHeroMetrics,
+} from "@/services/supabaseSync";
 
 export default function Home() {
-  // Global state for college filtering
-  const [selectedCollege, setSelectedCollege] = useState<string>("all");
+  // Live data states with instant SSR-safe defaults
+  const [news, setNews] = useState<NewsItem[]>(DEFAULT_PPGIT_NEWS);
+  const [alumni, setAlumni] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES.slice(0, 3));
+  const [events, setEvents] = useState<EventItem[]>(DEFAULT_PPGIT_EVENTS.slice(0, 3));
+  const [tributes, setTributes] = useState<StaffTributePost[]>(
+    STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(0, 3)
+  );
+  const [articles, setArticles] = useState<AlumniArticle[]>(
+    DEFAULT_PPGIT_ARTICLES.filter((a) => !a.approvalStatus || a.approvalStatus === "approved").slice(0, 3)
+  );
+  const [metrics, setMetrics] = useState<InstitutionalMetrics>(DEFAULT_INSTITUTIONAL_METRICS);
 
-  // Modals & popup menu state
-  const [selectedAlumniForModal, setSelectedAlumniForModal] = useState<AlumniProfile | null>(null);
+  // Interactive modals state
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
+  const [selectedAlumni, setSelectedAlumni] = useState<AlumniProfile | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [selectedTribute, setSelectedTribute] = useState<StaffTributePost | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<AlumniArticle | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
 
-  // Deep-link check for CampusNova Admin launcher (?admin=true, ?view=admin, etc.)
+  // Deep-link check for Admin Portal
   useEffect(() => {
     if (typeof window === "undefined") return;
     const urlParams = new URLSearchParams(window.location.search);
@@ -44,84 +80,329 @@ export default function Home() {
     }
   }, []);
 
+  // Hydrate cached + live data
+  useEffect(() => {
+    const cachedNews = getStoredNews();
+    if (cachedNews.length > 0) setNews(cachedNews);
+
+    const cachedAlumni = getAllAlumniProfiles();
+    if (cachedAlumni.length > 0) setAlumni(cachedAlumni.slice(0, 3));
+
+    const cachedEvents = getStoredEvents();
+    if (cachedEvents.length > 0) setEvents(cachedEvents.slice(0, 3));
+
+    const cachedTributes = getStoredTributes().filter(
+      (t) => !t.approvalStatus || t.approvalStatus === "approved"
+    );
+    if (cachedTributes.length > 0) setTributes(cachedTributes.slice(0, 3));
+
+    const cachedArticles = getStoredArticles().filter(
+      (a) => !a.approvalStatus || a.approvalStatus === "approved"
+    );
+    if (cachedArticles.length > 0) setArticles(cachedArticles.slice(0, 3));
+
+    const cachedMetrics = getStoredMetrics();
+    if (cachedMetrics) setMetrics(cachedMetrics);
+
+    fetchNewsFromSupabase().then((live) => {
+      if (live && live.length > 0) setNews(live);
+    }).catch(() => {});
+
+    fetchAlumniFromSupabase().then((live) => {
+      if (live && live.length > 0) setAlumni(live.slice(0, 3));
+    }).catch(() => {});
+
+    fetchEventsFromSupabase().then((live) => {
+      if (live && live.length > 0) setEvents(live.slice(0, 3));
+    }).catch(() => {});
+
+    fetchTributesFromSupabase(undefined, "approved").then((live) => {
+      if (live && live.length > 0) setTributes(live.slice(0, 3));
+    }).catch(() => {});
+
+    fetchArticlesFromSupabase(undefined, "approved").then((live) => {
+      if (live && live.length > 0) setArticles(live.slice(0, 3));
+    }).catch(() => {});
+
+    fetchHeroMetrics().then((live) => {
+      if (live) setMetrics((prev) => ({ ...prev, ...live }));
+    }).catch(() => {});
+  }, []);
+
+  const topStory = news[0] || DEFAULT_PPGIT_NEWS[0];
+  const gazetteItems = news.slice(1, 5);
+
+  const handleTributeUpdated = (updated: StaffTributePost) => {
+    setSelectedTribute(updated);
+    setTributes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    const all = getStoredTributes();
+    saveStoredTributes(all.map((t) => (t.id === updated.id ? updated : t)));
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938] font-sans selection:bg-[#3157A4] selection:text-white transition-colors duration-200">
-      
-      {/* Collegiate Alumni Header Navigation */}
+    <div className="min-h-screen flex flex-col bg-[#F5F6F8] text-[#14213D] font-sans">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => {}}
         onOpenJoinModal={() => setIsJoinModalOpen(true)}
-        onFilterCollege={(colId) => setSelectedCollege(colId)}
       />
 
-      {/* Main College Alumni Portal Flow */}
-      <main className="flex-1 w-full space-y-0">
-        
-        {/* 1. Executive Hero Section with First-Page Popup Menu & Live Network Snapshot */}
-        <HeroSection
-          selectedCollege={selectedCollege}
-          onOpenSearch={() => setIsSearchOpen(true)}
-          onOpenWriteTribute={() => {}}
-          onSelectAlumni={(alumni) => setSelectedAlumniForModal(alumni)}
-        />
+      <main className="flex-1 w-full max-w-[1152px] mx-auto px-4 sm:px-6 py-7 flex flex-col gap-9">
+        {/* 1. Top Story Hero + Campus Gazette Aside */}
+        <div className="flex flex-wrap gap-5">
+          <div className="flex-[2_1_520px] bg-[#14213D] text-white rounded-2xl p-7 sm:p-10 flex flex-col gap-4.5">
+            <span className="text-[13px] font-bold tracking-wide uppercase text-[#FCA311]">
+              TOP STORY · {topStory.date?.toUpperCase() || "MARCH 5, 2026"}
+            </span>
+            <h1 className="m-0 text-3xl sm:text-[40px] font-bold leading-[1.2] tracking-tight text-white">
+              {topStory.title}
+            </h1>
+            <p className="m-0 text-base sm:text-[17px] leading-[1.6] text-[#D5DBE8]">
+              {topStory.summary}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedNews(topStory)}
+              className="self-start bg-[#FCA311] hover:bg-[#e5920e] text-[#14213D] px-5.5 py-3.5 rounded-lg font-bold text-sm transition-colors cursor-pointer"
+            >
+              Read full story
+            </button>
+          </div>
 
-        {/* 2. PPG Alumni Directory Preview */}
-        <HomeDirectorySection
-          onSelectAlumni={(alumni) => setSelectedAlumniForModal(alumni)}
-        />
-
-        {/* 3. Upcoming Alumni Meets & Reunions */}
-        <HomeEventsSection
-          onOpenEventAttendance={() => setIsAttendanceModalOpen(true)}
-        />
-
-        {/* 4. Faculty Tributes (Honoring Professors) */}
-        <div id="tributes" className="scroll-mt-24">
-          <HomeTributesSection />
+          <aside className="flex-[1_1_280px] bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="m-0 text-[20px] font-bold text-[#14213D]">Campus Gazette</h2>
+              <Link
+                href="/news"
+                className="text-xs font-bold text-[#A8570A] hover:underline"
+              >
+                All news →
+              </Link>
+            </div>
+            <div className="flex flex-col gap-4">
+              {gazetteItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedNews(item)}
+                  className="text-left leading-snug text-[#14213D] hover:underline cursor-pointer"
+                >
+                  <span className="font-medium block">{item.title}</span>
+                  <span className="text-[13px] text-[#4A5568]">{item.date}</span>
+                </button>
+              ))}
+            </div>
+          </aside>
         </div>
 
-        {/* 5. Alumni Articles & Thought Leadership */}
-        <div id="articles" className="scroll-mt-24">
-          <HomeArticlesSection />
+        {/* 2. Four-Figure Stats Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 bg-white border border-[#DDE2EA] rounded-xl p-6 text-center">
+          <div>
+            <div className="text-[28px] sm:text-[30px] font-bold text-[#14213D]">
+              {(12500 + (metrics.alumniCount || 0)).toLocaleString()}+
+            </div>
+            <div className="text-sm text-[#4A5568]">Verified alumni</div>
+          </div>
+          <div>
+            <div className="text-[28px] sm:text-[30px] font-bold text-[#14213D]">38+</div>
+            <div className="text-sm text-[#4A5568]">Countries</div>
+          </div>
+          <div>
+            <div className="text-[28px] sm:text-[30px] font-bold text-[#14213D]">500+</div>
+            <div className="text-sm text-[#4A5568]">Companies</div>
+          </div>
+          <div>
+            <div className="text-[28px] sm:text-[30px] font-bold text-[#14213D]">
+              {metrics.endowmentAmount || "₹85 Lakh+"}
+            </div>
+            <div className="text-sm text-[#4A5568]">Grants &amp; mentorship</div>
+          </div>
         </div>
 
-        {/* 6. Campus News & Department Dispatches */}
-        <div id="news" className="scroll-mt-24">
-          <HomeNewsSection />
-        </div>
+        {/* 3. Alumni Leaders */}
+        <section id="directory" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
+            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Alumni leaders</h2>
+            <Link href="/directory" className="text-sm font-bold text-[#14213D] hover:underline">
+              View all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {alumni.map((alum) => (
+              <article
+                key={alum.id}
+                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
+              >
+                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                  {alum.domain || "ENGINEERING"} · CLASS OF {alum.batchYear}
+                </span>
+                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                  {alum.name}
+                </h3>
+                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
+                  {alum.currentRole}{alum.company ? `, ${alum.company}` : ""}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAlumni(alum)}
+                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                >
+                  View profile →
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
 
-        {/* 7. Our Legacy & Landmarks Timeline */}
-        <HomeLegacyTimeline />
+        {/* 4. Events & Meets */}
+        <section id="events" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
+            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
+            <Link href="/events" className="text-sm font-bold text-[#14213D] hover:underline">
+              All events →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {events.map((ev) => (
+              <article
+                key={ev.id}
+                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
+              >
+                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                  {ev.date} · {ev.type}
+                </span>
+                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                  {ev.title}
+                </h3>
+                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
+                  {ev.location}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(ev)}
+                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                >
+                  Event recap →
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
 
+        {/* 5. Faculty Tributes */}
+        <section id="tributes" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
+            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Faculty tributes</h2>
+            <Link href="/tributes" className="text-sm font-bold text-[#14213D] hover:underline">
+              All tributes →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {tributes.map((trib) => (
+              <article
+                key={trib.id}
+                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
+              >
+                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                  {trib.department}
+                </span>
+                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                  {trib.professorName}
+                </h3>
+                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
+                  {trib.professorTitle || `Remembered by ${trib.authorName}`}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTribute(trib)}
+                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                >
+                  Read tribute →
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. Alumni Articles */}
+        <section id="articles" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
+            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Alumni articles</h2>
+            <Link href="/articles" className="text-sm font-bold text-[#14213D] hover:underline">
+              All articles →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {articles.map((art) => (
+              <article
+                key={art.id}
+                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
+              >
+                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                  {(art.tags && art.tags[0]) || "RESEARCH"} · {art.readTime || "5 MIN"}
+                </span>
+                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                  {art.title}
+                </h3>
+                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
+                  {art.authorName}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedArticle(art)}
+                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                >
+                  Read article →
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
       </main>
 
-      {/* Collegiate Footer */}
       <Footer />
 
       {/* Interactive Modals */}
+      <NewsArticleModal
+        news={selectedNews}
+        isOpen={Boolean(selectedNews)}
+        onClose={() => setSelectedNews(null)}
+      />
+
       <AlumniDetailModal
-        alumni={selectedAlumniForModal}
-        onClose={() => setSelectedAlumniForModal(null)}
+        alumni={selectedAlumni}
+        onClose={() => setSelectedAlumni(null)}
+      />
+
+      <EventRsvpModal
+        event={selectedEvent}
+        isOpen={Boolean(selectedEvent)}
+        onClose={() => setSelectedEvent(null)}
+      />
+
+      <TributeDetailModal
+        tribute={selectedTribute}
+        isOpen={Boolean(selectedTribute)}
+        onClose={() => setSelectedTribute(null)}
+        onTributeUpdated={handleTributeUpdated}
+      />
+
+      <ArticleReaderModal
+        article={selectedArticle}
+        onClose={() => setSelectedArticle(null)}
       />
 
       <GlobalSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        onSelectAlumni={(alumni) => setSelectedAlumniForModal(alumni)}
-        onSelectCollege={(colId) => setSelectedCollege(colId)}
+        onSelectAlumni={(alum) => setSelectedAlumni(alum)}
+        onSelectCollege={() => {}}
       />
 
       <JoinAlumnexModal
         isOpen={isJoinModalOpen}
         onClose={() => setIsJoinModalOpen(false)}
       />
-
-      <EventAttendanceSubmissionModal
-        isOpen={isAttendanceModalOpen}
-        onClose={() => setIsAttendanceModalOpen(false)}
-      />
-
     </div>
   );
 }
