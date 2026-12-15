@@ -1,23 +1,20 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
-import { CategoryContentBar } from "@/components/common/CategoryContentBar";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { AlumniCard } from "@/components/showcase/AlumniCard";
-import { AlumniHeroSpotlight } from "@/components/showcase/AlumniHeroSpotlight";
 import { getAllAlumniProfiles, mergeMissingCustomAlumniProfiles } from "@/lib/alumniStorage";
 import { getStoredDirectoryDomains } from "@/lib/adminDataStore";
 import { COLLEGES_DATA } from "@/data/mockData";
-import { isAlumniFromCollege, isAlumniFromCategory, normalizeCollegeId, getCollegeNameById } from "@/lib/collegeUtils";
+import { isAlumniFromCollege, isAlumniFromCategory } from "@/lib/collegeUtils";
 import { AlumniProfile } from "@/types/alumnex";
 import { fetchAlumniFromSupabase, subscribeToTableUpdates } from "@/services/supabaseSync";
-import { Search, ShieldCheck, Users, Sparkles, UserPlus, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Users, ChevronLeft, ChevronRight } from "lucide-react";
 
 const DOMAINS = [
   "All Domains",
@@ -35,6 +32,8 @@ export default function DirectoryPage() {
   const [allProfiles, setAllProfiles] = useState<AlumniProfile[]>([]);
   const [availableDomains, setAvailableDomains] = useState<string[]>(DOMAINS);
   const [searchQuery, setSearchQuery] = useState("");
+  const [batchQuery, setBatchQuery] = useState("");
+  const [locationQuery, setLocationQuery] = useState("");
   const [selectedCollege, setSelectedCollege] = useState<string>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedDomain, setSelectedDomain] = useState<string>("All Domains");
@@ -142,13 +141,21 @@ export default function DirectoryPage() {
     }
 
     if (selectedDomain !== "All Domains") {
+      const domainQuery = selectedDomain.trim().toLowerCase();
       list = list.filter((a) => {
         if (!a.domain) return false;
-        return (
-          a.domain === selectedDomain ||
-          a.domain.toLowerCase().trim() === selectedDomain.toLowerCase().trim()
-        );
+        return a.domain.toLowerCase().includes(domainQuery);
       });
+    }
+
+    if (batchQuery.trim()) {
+      const batch = batchQuery.trim().toLowerCase();
+      list = list.filter((a) => String(a.batchYear || "").toLowerCase().includes(batch));
+    }
+
+    if (locationQuery.trim()) {
+      const location = locationQuery.trim().toLowerCase();
+      list = list.filter((a) => String(a.location || "").toLowerCase().includes(location));
     }
 
     if (searchQuery.trim()) {
@@ -156,12 +163,7 @@ export default function DirectoryPage() {
       list = list.filter(
         (a) =>
           (a.name && a.name.toLowerCase().includes(q)) ||
-          (a.company && a.company.toLowerCase().includes(q)) ||
-          (a.currentRole && a.currentRole.toLowerCase().includes(q)) ||
-          (a.degree && a.degree.toLowerCase().includes(q)) ||
-          (a.batchYear && String(a.batchYear).toLowerCase().includes(q)) ||
-          (a.domain && a.domain.toLowerCase().includes(q)) ||
-          (a.location && a.location.toLowerCase().includes(q))
+          (a.company && a.company.toLowerCase().includes(q))
       );
     }
 
@@ -174,12 +176,7 @@ export default function DirectoryPage() {
     }
 
     return list;
-  }, [allProfiles, selectedCollege, selectedCategory, selectedDomain, searchQuery, sortOrder]);
-
-  // Reset to page 1 whenever filters or search query change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCollege, selectedCategory, selectedDomain, searchQuery, sortOrder]);
+  }, [allProfiles, selectedCollege, selectedCategory, selectedDomain, searchQuery, batchQuery, locationQuery, sortOrder]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAlumni.length / PAGE_SIZE));
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -194,104 +191,163 @@ export default function DirectoryPage() {
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
         onOpenJoinModal={() => setIsJoinModalOpen(true)}
-        onFilterCollege={(colId) => setSelectedCollege(colId)}
+        onFilterCollege={(colId) => {
+          setSelectedCollege(colId);
+          setCurrentPage(1);
+        }}
       />
 
-      {/* Featured Alumni Hero Spotlight (Modeled on Reference Design) */}
-      <AlumniHeroSpotlight
-        alumniList={filteredAlumni}
-        onSelectAlumni={(alumni) => setSelectedAlumniForModal(alumni)}
-        selectedCollegeName={
-          selectedCollege !== "all"
-            ? COLLEGES_DATA.find((c) => c.id === selectedCollege)?.name
-            : undefined
-        }
-      />
-
-      {/* Directory Search & Filter Section */}
-      <section className="pt-8 pb-6 bg-[#F7F9FC] border-b border-slate-200/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <CategoryContentBar category="alumni" showAdd={false} className="mb-4" />
-
-          {/* Search & Filter Bar */}
-          <div className="mt-6 max-w-3xl mx-auto flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search alumni by name, company (NVIDIA, Google, Zoho), or role..."
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/20 text-sm shadow-xs"
-              />
-            </div>
-
-            <div className="flex flex-wrap sm:flex-nowrap gap-2">
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#14213D] shadow-xs cursor-pointer"
-                title="Filter by Institution Category"
-              >
-                <option value="all">All Types</option>
-                <option value="Institute">Institutes</option>
-                <option value="College">Colleges</option>
-              </select>
-
-              <select
-                value={selectedDomain}
-                onChange={(e) => setSelectedDomain(e.target.value)}
-                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#14213D] shadow-xs cursor-pointer"
-              >
-                {availableDomains.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as any)}
-                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#14213D] shadow-xs cursor-pointer"
-              >
-                <option value="rank">Sort: Rank</option>
-                <option value="stars">Sort: Star Rating</option>
-                <option value="batch">Sort: Batch</option>
-              </select>
-            </div>
+      <section className="border-b border-[#DDE2EA] bg-[#F5F6F8]">
+        <div className="mx-auto max-w-[1152px] px-4 py-9 sm:px-6 sm:py-12">
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold tracking-tight text-[#14213D] sm:text-4xl">
+              Alumni Directory
+            </h1>
+            <p className="mt-2 text-sm text-[#4A5568] sm:text-base">
+              Find graduates by domain, batch and city.
+            </p>
           </div>
 
-          {/* Institutional Badge */}
-          <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-[#CBD5E1] shadow-2xs">
-            <GraduationCap className="w-4 h-4 text-[#14213D]" />
-            <span className="text-xs font-bold text-[#202938]">
-              {selectedCollege !== "all"
-                ? `${COLLEGES_DATA.find((c) => c.id === selectedCollege)?.name || selectedCollege} • Official Alumni Roster`
-                : "PPG Group of Institutions • Official Alumni Roster"}
-            </span>
-            {selectedCollege !== "all" && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              setCurrentPage(1);
+            }}
+            className="rounded-xl border border-[#DDE2EA] bg-white p-4 shadow-sm sm:p-5"
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.25fr_1.1fr_0.8fr_1fr_auto] lg:items-end">
+              <label className="block text-sm font-medium text-[#14213D]">
+                Name or company
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => {
+                    setSearchQuery(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Name or company"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#14213D] outline-none transition focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/15"
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-[#14213D]">
+                Domain
+                <input
+                  type="search"
+                  list="alumni-directory-domains"
+                  value={selectedDomain === "All Domains" ? "" : selectedDomain}
+                  onChange={(event) => {
+                    setSelectedDomain(event.target.value || "All Domains");
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Any domain"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#14213D] outline-none transition focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/15"
+                />
+                <datalist id="alumni-directory-domains">
+                  {availableDomains.filter((domain) => domain !== "All Domains").map((domain) => (
+                    <option key={domain} value={domain} />
+                  ))}
+                </datalist>
+              </label>
+
+              <label className="block text-sm font-medium text-[#14213D]">
+                Batch
+                <input
+                  type="search"
+                  value={batchQuery}
+                  onChange={(event) => {
+                    setBatchQuery(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="e.g. 2014"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#14213D] outline-none transition focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/15"
+                />
+              </label>
+
+              <label className="block text-sm font-medium text-[#14213D]">
+                Location
+                <input
+                  type="search"
+                  value={locationQuery}
+                  onChange={(event) => {
+                    setLocationQuery(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="City or country"
+                  className="mt-1.5 h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#14213D] outline-none transition focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/15"
+                />
+              </label>
+
               <button
-                type="button"
-                onClick={() => setSelectedCollege("all")}
-                className="ml-2 text-[11px] font-bold text-[#14213D] hover:underline cursor-pointer"
+                type="submit"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#FCA311] px-5 text-sm font-bold text-[#14213D] transition-colors hover:bg-[#e5920e]"
               >
-                (View All)
+                <Search className="h-4 w-4" />
+                Search
               </button>
-            )}
-          </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#E8EBF0] pt-4">
+              <label className="text-xs font-semibold text-[#4A5568]">
+                Institution type
+                <select
+                  value={selectedCategory}
+                  onChange={(event) => {
+                    setSelectedCategory(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="ml-2 h-9 rounded-lg border border-[#DDE2EA] bg-white px-2.5 text-xs text-[#14213D]"
+                >
+                  <option value="all">All types</option>
+                  <option value="Institute">Institutes</option>
+                  <option value="College">Colleges</option>
+                </select>
+              </label>
+
+              <label className="text-xs font-semibold text-[#4A5568]">
+                Sort
+                <select
+                  value={sortOrder}
+                  onChange={(event) => {
+                    setSortOrder(event.target.value as "rank" | "stars" | "batch");
+                    setCurrentPage(1);
+                  }}
+                  className="ml-2 h-9 rounded-lg border border-[#DDE2EA] bg-white px-2.5 text-xs text-[#14213D]"
+                >
+                  <option value="rank">Rank</option>
+                  <option value="stars">Star rating</option>
+                  <option value="batch">Batch</option>
+                </select>
+              </label>
+
+              <span className="ml-auto text-xs text-[#4A5568]">
+                {selectedCollege !== "all"
+                  ? `${COLLEGES_DATA.find((college) => college.id === selectedCollege)?.name || selectedCollege} roster`
+                  : "PPG Group of Institutions"}
+              </span>
+            </div>
+          </form>
         </div>
       </section>
 
       {/* Grid of Alumni */}
-      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 w-full">
-        <div className="flex items-center justify-between mb-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 font-tech">
-            Showing {filteredAlumni.length} Verified Alumni Profiles
+      <section className="mx-auto w-full max-w-[1152px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-[#4A5568]">
+            {filteredAlumni.length} alumni {filteredAlumni.length === 1 ? "profile" : "profiles"}
           </p>
-          <span className="text-xs text-[#14213D] font-semibold flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#14213D]" /> All Profiles Evaluated by PPG Council
-          </span>
+          {selectedCollege !== "all" && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCollege("all");
+                setCurrentPage(1);
+              }}
+              className="text-sm font-semibold text-[#14213D] underline-offset-2 hover:underline"
+            >
+              View all institutions
+            </button>
+          )}
         </div>
 
         {filteredAlumni.length === 0 ? (
@@ -302,18 +358,21 @@ export default function DirectoryPage() {
             <button
               onClick={() => {
                 setSearchQuery("");
+                setBatchQuery("");
+                setLocationQuery("");
                 setSelectedCollege("all");
                 setSelectedCategory("all");
                 setSelectedDomain("All Domains");
+                setCurrentPage(1);
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-emerald-50 text-[#14213D] text-xs font-bold border border-[#CBD5E1]"
+              className="mt-4 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold text-[#14213D] hover:bg-[#F5F6F8]"
             >
               Reset Filters
             </button>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {paginatedAlumni.map((alumnus, index) => (
                 <AlumniCard
                   key={alumnus.id}
