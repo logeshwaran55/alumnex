@@ -172,7 +172,7 @@ export const SocialSharePopover: React.FC<SocialShareProps> = ({
                 className="w-full p-2.5 rounded-xl flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-[#892C30]/15 text-[#892C30] dark:text-rose-400 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-[#14213D]/15 text-[#14213D] dark:text-rose-400 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
                     <Share2 className="w-4 h-4" />
                   </div>
                   <div className="text-left">
@@ -263,7 +263,7 @@ export const SocialSharePopover: React.FC<SocialShareProps> = ({
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 shadow-xs ${
                   copiedStatus === "link"
                     ? "bg-emerald-600 text-white"
-                    : "bg-[#892C30] hover:bg-[#6E1E22] text-white"
+                    : "bg-[#14213D] hover:bg-[#3157A4] text-white"
                 }`}
               >
                 {copiedStatus === "link" ? (

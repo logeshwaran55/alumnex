@@ -287,16 +287,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <section
         id="hero"
         suppressHydrationWarning
-        className="relative overflow-hidden py-10 sm:py-14 lg:py-16 bg-gradient-to-br from-[#EFF6FF] via-[#F8FAFC] to-[#F0FDFA] text-[#111827] min-h-[580px] lg:min-h-[620px] flex flex-col justify-center border-b border-gray-200"
+        className="relative overflow-hidden py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-[#14213D] via-[#1B2F59] to-[#26437D] text-white min-h-[560px] lg:min-h-[600px] flex flex-col justify-center"
       >
-        {/* Subtle Grayscale Campus Background Texture */}
+        {/* Subtle Campus Photography Crossfade */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
           <AnimatePresence initial={false}>
             <motion.div
               key={activeSlide.id || safeSlideIndex}
               initial={{ opacity: 0, scale: safeSlideIndex % 2 === 0 ? 1 : 1.08 }}
               animate={{
-                opacity: 0.12,
+                opacity: 0.22,
                 scale: prefersReducedMotion ? 1 : safeSlideIndex % 2 === 0 ? 1.08 : 1,
                 transition: {
                   opacity: { duration: 0.9, ease: "easeInOut" },
@@ -314,24 +314,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 quality={100}
                 unoptimized
                 sizes="100vw"
-                className="object-cover object-center saturate-[0.8]"
+                className="object-cover object-center"
               />
             </motion.div>
           </AnimatePresence>
 
-          {/* Soft Navy, Blue & Teal Directional Wash */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-[#EFF6FF]/80 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#F0FDFA]/75 via-transparent to-white/80 pointer-events-none" />
+          {/* Midnight Navy & Royal Blue Directional Scrim */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#14213D]/95 via-[#14213D]/85 to-[#3157A4]/65 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D1629]/80 via-transparent to-[#14213D]/40 pointer-events-none" />
         </div>
 
-        {/* Subtle Architectural Grid Pattern */}
+        {/* Subtle Architectural Dot Grid & Teal Glow */}
         <div
-          className="absolute inset-0 z-0 opacity-40 pointer-events-none"
+          className="absolute inset-0 z-0 opacity-20 pointer-events-none"
           style={{
-            backgroundImage: `radial-gradient(rgba(15, 118, 110, 0.12) 1px, transparent 1px)`,
+            backgroundImage: `radial-gradient(rgba(22, 166, 160, 0.35) 1px, transparent 1px)`,
             backgroundSize: "30px 30px",
           }}
         />
+        <div className="absolute -top-24 right-10 w-96 h-96 rounded-full bg-[#16A6A0]/15 blur-3xl pointer-events-none" />
 
         <motion.div
           variants={containerVariants}
@@ -345,27 +346,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {/* Institutional Badge */}
               <motion.div
                 variants={itemVariants}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gray-100 border border-gray-200 text-xs font-semibold text-gray-700 mb-5"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-slate-100 mb-5"
               >
-                <span className="w-2 h-2 rounded-full bg-gray-900 shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[#16A6A0] shrink-0" />
                 <span>Official Verified Alumni Portal · Est. 2008</span>
               </motion.div>
 
               {/* Headline */}
               <motion.h1
                 variants={itemVariants}
-                className="font-sans text-3xl sm:text-5xl xl:text-[54px] font-extrabold tracking-tight text-gray-950 leading-[1.08]"
+                className="font-sans text-3xl sm:text-5xl xl:text-[52px] font-extrabold tracking-tight text-white leading-[1.08]"
               >
                 PPG Institute of Technology
-                <span className="block font-semibold text-gray-600 text-xl sm:text-3xl xl:text-[32px] mt-2.5 leading-snug">
-                  Alumni Association &amp; Global Directory
+                <span className="block font-semibold bg-gradient-to-r from-[#4ECDC4] via-sky-200 to-white bg-clip-text text-transparent text-xl sm:text-3xl xl:text-[30px] mt-2.5 leading-snug">
+                  Global Alumni Network &amp; Leadership
                 </span>
               </motion.h1>
 
               {/* Subheadline */}
               <motion.p
                 variants={itemVariants}
-                className="mt-5 text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl font-normal"
+                className="mt-5 text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-xl font-normal"
               >
                 {activeHeroData.description || DEFAULT_HERO_DATA.description}
               </motion.p>
@@ -381,55 +382,66 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   onClick={(e) => handleCtaClick(e, "#directory", "/directory")}
                   whileHover={prefersReducedMotion ? {} : { y: -2 }}
                   whileTap={{ scale: 0.98 }}
-                  className="px-6 py-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-gray-900 hover:bg-gray-800 border border-gray-900 shadow-sm transition-all flex items-center gap-2 cursor-pointer select-none group"
+                  className="px-6 py-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#16A6A0] hover:bg-[#13918C] shadow-lg shadow-[#16A6A0]/25 transition-all flex items-center gap-2 cursor-pointer select-none group"
                 >
-                  <Compass className="w-4 h-4 text-gray-200 group-hover:rotate-12 transition-transform duration-300" />
+                  <Compass className="w-4 h-4 text-white group-hover:rotate-12 transition-transform duration-300" />
                   <span>Explore Directory</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </motion.a>
+
+                {/* Secondary CTA: Join Network */}
+                <motion.a
+                  href="/directory/create"
+                  onClick={(e) => handleCtaClick(e, "/directory/create", "/directory/create")}
+                  whileHover={prefersReducedMotion ? {} : { y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-white/10 hover:bg-white/18 backdrop-blur-md border border-white/25 transition-all flex items-center gap-2 cursor-pointer select-none"
+                >
+                  <span>Join the Network</span>
                 </motion.a>
 
                 {/* Quick Search Trigger */}
                 <button
                   type="button"
                   onClick={onOpenSearch}
-                  className="px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm text-gray-700 bg-gray-100 hover:bg-gray-200/80 border border-gray-200 transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm text-slate-200 hover:text-white bg-transparent hover:bg-white/10 border border-white/15 transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <Search className="w-4 h-4 text-gray-600" />
-                  <span>Search Alumni</span>
+                  <Search className="w-4 h-4 text-[#4ECDC4]" />
+                  <span>Search</span>
                 </button>
               </motion.div>
 
               {/* Accreditation & Campus Trust Bar */}
               <motion.div
                 variants={itemVariants}
-                className="mt-8 pt-6 border-t border-gray-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs text-gray-600"
+                className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs text-slate-300"
               >
-                <span className="inline-flex items-center gap-1.5 font-semibold text-gray-900">
-                  <GraduationCap className="w-4 h-4 text-gray-700" />
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                  <GraduationCap className="w-4 h-4 text-[#16A6A0]" />
                   <span>{activeHeroData.institutionName || "PPG Institute of Technology (PPGIT)"}</span>
                 </span>
-                <span className="hidden sm:inline text-gray-300">•</span>
+                <span className="hidden sm:inline text-white/30">•</span>
                 <span>Approved by AICTE New Delhi</span>
-                <span className="hidden sm:inline text-gray-300">•</span>
+                <span className="hidden sm:inline text-white/30">•</span>
                 <span>Affiliated to Anna University, Chennai</span>
               </motion.div>
             </div>
 
-            {/* RIGHT COLUMN: Executive Live Network & Campus Card */}
+            {/* RIGHT COLUMN: Executive Live Network & Statistics Card */}
             <motion.div
               variants={itemVariants}
               className="lg:col-span-5"
             >
-              <div className="rounded-3xl bg-white border border-gray-200 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] p-5 sm:p-6 text-gray-900">
+              <div className="rounded-3xl bg-white border border-slate-200/80 shadow-[0_24px_60px_-15px_rgba(13,22,41,0.45)] p-5 sm:p-6 text-[#202938]">
                 {/* Active Campus Slide Header */}
-                <div className="flex items-center justify-between gap-2 pb-4 border-b border-gray-100">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-gray-900 animate-pulse shrink-0" />
-                    <span className="text-xs font-bold text-gray-900 truncate">
+                    <span className="w-2 h-2 rounded-full bg-[#16A6A0] animate-pulse shrink-0" />
+                    <span className="text-xs font-bold text-[#14213D] truncate">
                       {activeSlide.title}
                     </span>
                     {activeSlide.accentBadge && (
-                      <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200 shrink-0">
+                      <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3157A4]/10 text-[#3157A4] border border-[#3157A4]/20 shrink-0">
                         {activeSlide.accentBadge}
                       </span>
                     )}
@@ -442,8 +454,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         onClick={() => setCurrentSlideIndex(idx)}
                         className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                           idx === safeSlideIndex
-                            ? "w-5 bg-gray-900"
-                            : "w-2 bg-gray-300 hover:bg-gray-400"
+                            ? "w-5 bg-[#16A6A0]"
+                            : "w-2 bg-slate-300 hover:bg-slate-400"
                         }`}
                         aria-label={`Slide ${idx + 1}`}
                       />
@@ -451,9 +463,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
                 </div>
 
-                {/* 2x2 Clean Live Metric Grid */}
+                {/* 2x2 Refined Statistics Grid */}
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   {metricCards.slice(0, 4).map((card: HeroMetricCard, idx: number) => {
+                    const isTeal = idx === 0 || idx === 3;
                     let displayValue = card.value;
                     if (idx === 0 && alumniCount > 12500) {
                       displayValue = `${alumniCount.toLocaleString()}+`;
@@ -464,21 +477,33 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     return (
                       <div
                         key={card.id || idx}
-                        className="p-3.5 rounded-2xl bg-gray-50 border border-gray-200/80 hover:border-gray-400 transition-colors"
+                        className="p-3.5 rounded-2xl bg-gradient-to-br from-[#F7F9FC] to-white border border-slate-200/80 hover:border-[#3157A4]/35 hover:shadow-sm transition-all"
                       >
                         <div className="flex items-center justify-between gap-1.5">
-                          <div className="w-8 h-8 rounded-lg flex items-center justify-center border bg-white text-gray-800 border-gray-200 shrink-0">
+                          <div
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center border shrink-0 ${
+                              isTeal
+                                ? "bg-[#16A6A0]/10 text-[#16A6A0] border-[#16A6A0]/20"
+                                : "bg-[#3157A4]/10 text-[#3157A4] border-[#3157A4]/20"
+                            }`}
+                          >
                             {renderHeroIcon(card.icon, "w-4 h-4")}
                           </div>
-                          <span className="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border text-gray-700 bg-white border-gray-200 truncate">
+                          <span
+                            className={`text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border truncate ${
+                              isTeal
+                                ? "text-[#16A6A0] bg-[#16A6A0]/10 border-[#16A6A0]/20"
+                                : "text-[#3157A4] bg-[#3157A4]/10 border-[#3157A4]/20"
+                            }`}
+                          >
                             {card.badge}
                           </span>
                         </div>
                         <div className="mt-2.5">
-                          <p className="text-lg sm:text-xl font-black text-gray-950 tracking-tight leading-none">
+                          <p className="text-lg sm:text-xl font-black text-[#14213D] tracking-tight leading-none">
                             <AnimatedStatCounter value={displayValue} />
                           </p>
-                          <p className="text-[10.5px] font-semibold text-gray-500 mt-1 line-clamp-1">
+                          <p className="text-[10.5px] font-semibold text-[#718096] mt-1 line-clamp-1">
                             {card.label}
                           </p>
                         </div>
@@ -488,7 +513,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </div>
 
                 {/* Verified Alumni Leadership Strip */}
-                <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex items-center -space-x-2.5 shrink-0">
                       {spotlightAlumni.slice(0, 5).map((alumnus: AlumniProfile) => {
@@ -499,7 +524,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                             type="button"
                             onClick={() => onSelectAlumni?.(alumnus)}
                             title={`${alumnus.name} (${alumnus.collegeShort || "PPGIT"}) • View Scorecard`}
-                            className="relative w-9 h-9 rounded-full border-2 border-white shadow-xs overflow-hidden cursor-pointer hover:scale-110 hover:z-20 hover:border-gray-900 bg-gray-200 text-gray-800 flex items-center justify-center font-bold text-[10px] transition-all shrink-0"
+                            className="relative w-9 h-9 rounded-full border-2 border-white shadow-xs overflow-hidden cursor-pointer hover:scale-110 hover:z-20 hover:border-[#16A6A0] bg-[#F7F9FC] text-[#14213D] flex items-center justify-center font-bold text-[10px] transition-all shrink-0"
                           >
                             {showImage ? (
                               <Image
@@ -508,7 +533,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                                 fill
                                 sizes="36px"
                                 unoptimized
-                                className="object-cover grayscale"
+                                className="object-cover"
                                 onError={() =>
                                   setFailedAvatars((prev) => ({ ...prev, [alumnus.id]: true }))
                                 }
@@ -521,10 +546,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       })}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-gray-900 truncate">
+                      <p className="text-xs font-bold text-[#14213D] truncate">
                         {activeHeroData.leadershipTitle || "Verified Alumni Leadership"}
                       </p>
-                      <p className="text-[10.5px] text-gray-500 truncate">
+                      <p className="text-[10.5px] text-[#718096] truncate">
                         Tap a portrait to view scorecard
                       </p>
                     </div>
@@ -533,7 +558,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <button
                     type="button"
                     onClick={onOpenSearch}
-                    className="shrink-0 w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-900 text-gray-800 hover:text-white border border-gray-200 flex items-center justify-center transition-colors cursor-pointer"
+                    className="shrink-0 w-9 h-9 rounded-xl bg-[#F7F9FC] hover:bg-[#14213D] text-[#3157A4] hover:text-white border border-slate-200 flex items-center justify-center transition-colors cursor-pointer"
                     aria-label="Explore all alumni"
                     title="Explore All PPG Alumni"
                   >

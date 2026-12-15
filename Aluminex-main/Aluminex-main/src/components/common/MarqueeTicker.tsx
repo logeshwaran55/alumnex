@@ -120,14 +120,14 @@ export const MarqueeTicker: React.FC<MarqueeTickerProps> = ({ speedSeconds = 75 
                   }
                 }
               }}
-              className="flex items-center gap-3 shrink-0 text-xs font-medium text-slate-700 hover:text-[#892C30] transition-colors cursor-pointer group"
+              className="flex items-center gap-3 shrink-0 text-xs font-medium text-slate-700 hover:text-[#14213D] transition-colors cursor-pointer group"
               title="Click to view news story"
             >
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold font-tech uppercase tracking-wider bg-emerald-50 text-[#0F172A] border border-[#F2D5D6] group-hover:border-emerald-400 transition-colors">
-                <Icon className="w-2.5 h-2.5 text-[#892C30]" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold font-tech uppercase tracking-wider bg-emerald-50 text-[#202938] border border-[#CBD5E1] group-hover:border-emerald-400 transition-colors">
+                <Icon className="w-2.5 h-2.5 text-[#14213D]" />
                 {item.tag}
               </span>
-              <span className="text-slate-800 font-medium group-hover:text-[#892C30] transition-colors">
+              <span className="text-slate-800 font-medium group-hover:text-[#14213D] transition-colors">
                 {item.text}
               </span>
               <span className="text-slate-400 font-mono text-[11px]">

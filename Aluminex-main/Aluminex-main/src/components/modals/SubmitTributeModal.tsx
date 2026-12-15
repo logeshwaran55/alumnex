@@ -193,7 +193,7 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
               className="relative w-full max-w-2xl my-auto mx-auto max-h-[90vh] flex flex-col bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 text-left"
             >
               {/* Modal Header */}
-              <div className="px-6 py-5 bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#0F172A] text-white flex items-center justify-between shrink-0">
+              <div className="px-6 py-5 bg-gradient-to-r from-[#202938] via-[#202938] to-[#202938] text-white flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-[#FBBF24]">
                     <Heart className="w-5 h-5 fill-[#FBBF24]" />
@@ -220,14 +220,14 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
 
               {isSuccess ? (
                 <div className="p-8 text-center space-y-4 my-auto">
-                  <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-[#F2D5D6] text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-[#CBD5E1] text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
                     <CheckCircle2 className="w-8 h-8 text-emerald-600" />
                   </div>
                   <div className="space-y-2 max-w-md mx-auto">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                       <Clock className="w-3.5 h-3.5 text-amber-600" /> Pending Admin Review
                     </span>
-                    <h3 className="text-xl font-extrabold text-[#0F172A]">
+                    <h3 className="text-xl font-extrabold text-[#202938]">
                       Tribute Submitted Successfully!
                     </h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
@@ -268,7 +268,7 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
                     placeholder="e.g. Dr. V. Bindhu"
                     value={professorName}
                     onChange={(e) => setProfessorName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#892C30]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#14213D]"
                     required
                   />
                 </div>
@@ -345,7 +345,7 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
 
               {/* Author Details */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <span className="text-xs font-bold font-tech uppercase text-[#6E1E22] tracking-wider block">
+                <span className="text-xs font-bold font-tech uppercase text-[#3157A4] tracking-wider block">
                   Alumni Author Information
                 </span>
 
@@ -399,7 +399,7 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
                 </label>
                 
                 {throwbackPhotoUrl ? (
-                  <div className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50/50 border border-[#F2D5D6]">
+                  <div className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50/50 border border-[#CBD5E1]">
                     <div className="relative w-14 h-14 rounded-xl overflow-hidden border border-emerald-300/60 shrink-0 bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -412,7 +412,7 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
                       <p className="text-xs font-bold text-slate-800 truncate">
                         Photo Attached
                       </p>
-                      <p className="text-[11px] text-[#892C30] font-medium flex items-center gap-1 mt-0.5">
+                      <p className="text-[11px] text-[#14213D] font-medium flex items-center gap-1 mt-0.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Ready to submit with tribute
                       </p>
                     </div>
@@ -441,7 +441,7 @@ export const SubmitTributeModal: React.FC<SubmitTributeModalProps> = ({
                     />
                     <label
                       htmlFor="tribute-photo-file-upload"
-                      className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-[#0F172A] text-xs font-bold cursor-pointer transition-all group"
+                      className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-[#202938] text-xs font-bold cursor-pointer transition-all group"
                     >
                       <Upload className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
                       <span>Upload Photo from Device (JPG, PNG, WebP)</span>

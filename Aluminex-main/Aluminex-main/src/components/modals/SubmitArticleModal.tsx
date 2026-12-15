@@ -133,9 +133,9 @@ export const SubmitArticleModal: React.FC<SubmitArticleModalProps> = ({
               className="relative w-full max-w-2xl my-auto mx-auto max-h-[90vh] flex flex-col bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 text-left"
             >
               {/* Header */}
-              <div className="px-6 py-5 bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#0F172A] text-white flex items-center justify-between shrink-0">
+              <div className="px-6 py-5 bg-gradient-to-r from-[#202938] via-[#202938] to-[#202938] text-white flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-[#892C30]">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-[#14213D]">
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <div>
@@ -160,14 +160,14 @@ export const SubmitArticleModal: React.FC<SubmitArticleModalProps> = ({
 
               {isSuccess ? (
                 <div className="p-8 text-center space-y-4 my-auto">
-                  <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-[#F2D5D6] text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-[#CBD5E1] text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
                     <CheckCircle2 className="w-8 h-8 text-emerald-600" />
                   </div>
                   <div className="space-y-2 max-w-md mx-auto">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                       <Clock className="w-3.5 h-3.5 text-amber-600" /> Pending Admin Review
                     </span>
-                    <h3 className="text-xl font-extrabold text-[#0F172A]">
+                    <h3 className="text-xl font-extrabold text-[#202938]">
                       Article Submitted for Review!
                     </h3>
                     <p className="text-xs text-slate-600 leading-relaxed">

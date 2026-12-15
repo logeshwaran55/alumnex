@@ -234,9 +234,9 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             className="relative w-full max-w-xl my-auto mx-auto bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 text-left"
           >
             {/* Header */}
-            <div className="px-6 py-4 bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#0F172A] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-gradient-to-r from-[#202938] via-[#202938] to-[#202938] text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-[#892C30]">
+                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 text-[#14213D]">
                   <Sliders className="w-5 h-5" />
                 </div>
                 <div>
@@ -363,7 +363,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                         </div>
                       )}
                     </div>
-                    <span className="text-[10px] text-[#892C30] font-bold mt-1.5 bg-emerald-50 px-2 py-0.5 rounded-md border border-[#F2D5D6]">
+                    <span className="text-[10px] text-[#14213D] font-bold mt-1.5 bg-emerald-50 px-2 py-0.5 rounded-md border border-[#CBD5E1]">
                       400 × 400 HD
                     </span>
                   </div>
@@ -427,7 +427,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setZoom((z) => Math.max(1, +(z - 0.15).toFixed(2)))}
-                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#892C30] hover:border-emerald-400 transition-colors cursor-pointer shadow-2xs"
+                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#14213D] hover:border-emerald-400 transition-colors cursor-pointer shadow-2xs"
                     title="Zoom Out"
                   >
                     <ZoomOut className="w-4 h-4" />
@@ -436,7 +436,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                   <div className="flex-1 flex flex-col">
                     <div className="flex justify-between text-xs font-bold text-slate-700 mb-1 font-sans">
                       <span>Zoom / Scale Photo</span>
-                      <span className="font-tech text-[#892C30] font-bold bg-[#FDF4F4] px-2 py-0.5 rounded">
+                      <span className="font-tech text-[#14213D] font-bold bg-[#F7F9FC] px-2 py-0.5 rounded">
                         {Math.round(zoom * 100)}%
                       </span>
                     </div>
@@ -447,14 +447,14 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                       step={0.05}
                       value={zoom}
                       onChange={(e) => setZoom(parseFloat(e.target.value))}
-                      className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#892C30]"
+                      className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#14213D]"
                     />
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setZoom((z) => Math.min(3, +(z + 0.15).toFixed(2)))}
-                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#892C30] hover:border-emerald-400 transition-colors cursor-pointer shadow-2xs"
+                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#14213D] hover:border-emerald-400 transition-colors cursor-pointer shadow-2xs"
                     title="Zoom In"
                   >
                     <ZoomIn className="w-4 h-4" />

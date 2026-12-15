@@ -47,7 +47,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#EFF6FF] via-white to-[#F0FDFA] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border-b border-slate-200/90 dark:border-slate-800 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
       {/* Subtle Background Architectural Grid Pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(#892C30_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.03] dark:opacity-[0.06] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#14213D_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.03] dark:opacity-[0.06] pointer-events-none" />
 
       {/* Ambient Lighting Gradient Blooms */}
       <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#0F766E]/[0.06] rounded-full blur-3xl pointer-events-none" />
@@ -73,9 +73,9 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
             </div>
 
             {/* Editorial Creative Typography Headline */}
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-[1.08] mb-4">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#202938] dark:text-white leading-[1.08] mb-4">
               Where Campus Legacy{" "}
-              <span className="font-serif italic font-normal text-[#892C30] dark:text-rose-400">
+              <span className="font-serif italic font-normal text-[#14213D] dark:text-rose-400">
                 Rekindles Lifelong
               </span>{" "}
               Fellowship.
@@ -91,7 +91,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
             {/* ============================================================ */}
             <motion.div
               whileHover={{ scale: 1.01 }}
-              className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-rose-50/90 via-white to-amber-50/70 dark:from-rose-950/20 dark:via-slate-900 dark:to-amber-950/20 border border-[#F2D5D6] dark:border-rose-900/40 shadow-xs mb-6 relative overflow-hidden group"
+              className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-rose-50/90 via-white to-amber-50/70 dark:from-rose-950/20 dark:via-slate-900 dark:to-amber-950/20 border border-[#CBD5E1] dark:border-rose-900/40 shadow-xs mb-6 relative overflow-hidden group"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3.5">
@@ -100,10 +100,10 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-white leading-tight">
+                      <h4 className="text-xs sm:text-sm font-extrabold text-[#202938] dark:text-white leading-tight">
                         Attended a PPG Reunion or Conclave?
                       </h4>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#892C30] text-white shadow-2xs">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#14213D] text-white shadow-2xs">
                         +0.5★ Reward
                       </span>
                     </div>
@@ -116,7 +116,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAttendanceModal}
-                  className="px-4 py-2 rounded-xl bg-[#892C30] hover:bg-[#6E1E22] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 active:scale-95 group-hover:shadow-md"
+                  className="px-4 py-2 rounded-xl bg-[#14213D] hover:bg-[#3157A4] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 active:scale-95 group-hover:shadow-md"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>Claim +0.5★ Credit</span>
@@ -147,7 +147,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
             {/* Micro-Stats Proof Row */}
             <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-3 gap-4 text-left">
               <div>
-                <div className="text-lg sm:text-2xl font-black text-[#0F172A] dark:text-white font-mono">
+                <div className="text-lg sm:text-2xl font-black text-[#202938] dark:text-white font-mono">
                   3 Conclaves
                 </div>
                 <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -156,7 +156,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
               </div>
 
               <div>
-                <div className="text-lg sm:text-2xl font-black text-[#892C30] dark:text-rose-400 font-mono">
+                <div className="text-lg sm:text-2xl font-black text-[#14213D] dark:text-rose-400 font-mono">
                   1,845+
                 </div>
                 <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -184,7 +184,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
             {/* Top Selector Tabs */}
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1.5">
-                <Ticket className="w-4 h-4 text-[#892C30]" />
+                <Ticket className="w-4 h-4 text-[#14213D]" />
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 font-mono">
                   Featured Showcase
                 </span>
@@ -195,7 +195,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#892C30] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
+                  className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#14213D] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
                   aria-label="Previous event"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -206,7 +206,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#892C30] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
+                  className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#14213D] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
                   aria-label="Next event"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -240,7 +240,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
 
                   {/* Floating Top Badge */}
                   <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#892C30] text-white shadow-md">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#14213D] text-white shadow-md">
                       <Calendar className="w-3 h-3 text-amber-300" />
                       {currentEvent.type}
                     </span>
@@ -295,7 +295,7 @@ export const EventsHeroSection: React.FC<EventsHeroSectionProps> = ({
                             el?.scrollIntoView({ behavior: "smooth" });
                           }
                         }}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#E25822] to-[#892C30] hover:brightness-110 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95"
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#E25822] to-[#14213D] hover:brightness-110 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer active:scale-95"
                       >
                         <Ticket className="w-3.5 h-3.5" />
                         <span>Claim Pass</span>

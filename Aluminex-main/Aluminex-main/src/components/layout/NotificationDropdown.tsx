@@ -26,9 +26,9 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       case "tribute":
         return <Heart className="w-4 h-4 text-[#D97706]" />;
       case "referral":
-        return <Briefcase className="w-4 h-4 text-[#6E1E22]" />;
+        return <Briefcase className="w-4 h-4 text-[#3157A4]" />;
       case "event":
-        return <Calendar className="w-4 h-4 text-[#892C30]" />;
+        return <Calendar className="w-4 h-4 text-[#14213D]" />;
       case "ranking":
         return <Award className="w-4 h-4 text-[#B45309]" />;
     }
@@ -39,7 +39,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       <button
         id="notification-bell-btn"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-1.5 sm:p-2 rounded-xl text-[#475569] hover:text-[#6E1E22] hover:bg-emerald-50 transition-colors focus:outline-none cursor-pointer shrink-0"
+        className="relative p-1.5 sm:p-2 rounded-xl text-[#475569] hover:text-[#3157A4] hover:bg-emerald-50 transition-colors focus:outline-none cursor-pointer shrink-0"
         aria-label="View notifications"
       >
         <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -60,11 +60,11 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
 
           {/* Dropdown panel */}
           <div className="fixed top-20 left-3 right-3 sm:absolute sm:top-auto sm:left-auto sm:right-0 sm:mt-2 sm:w-96 max-w-sm mx-auto sm:mx-0 rounded-2xl bg-white shadow-2xl border border-emerald-900/10 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-            <div className="px-4 py-3 bg-[#F8FAFC] border-b border-slate-100 flex items-center justify-between">
+            <div className="px-4 py-3 bg-[#F7F9FC] border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-[#0F172A]">Notifications</span>
+                <span className="font-bold text-sm text-[#202938]">Notifications</span>
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#892C30]/15 text-[#6E1E22]">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#14213D]/15 text-[#3157A4]">
                     {unreadCount} new
                   </span>
                 )}
@@ -90,7 +90,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                     setIsOpen(false);
                   }}
                   className={`p-3.5 hover:bg-emerald-50/50 cursor-pointer transition-colors flex items-start gap-3 ${
-                    !notif.read ? "bg-[#F8FAFC]/60" : ""
+                    !notif.read ? "bg-[#F7F9FC]/60" : ""
                   }`}
                 >
                   <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0 mt-0.5">
@@ -98,7 +98,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <p className="text-xs font-semibold text-[#0F172A] truncate">
+                      <p className="text-xs font-semibold text-[#202938] truncate">
                         {notif.title}
                       </p>
                       <span className="text-[10px] text-slate-400 shrink-0">
@@ -116,8 +116,8 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
               ))}
             </div>
 
-            <div className="px-4 py-2.5 bg-[#F8FAFC] border-t border-slate-100 text-center">
-              <span className="text-xs text-[#6E1E22] font-semibold hover:underline cursor-pointer">
+            <div className="px-4 py-2.5 bg-[#F7F9FC] border-t border-slate-100 text-center">
+              <span className="text-xs text-[#3157A4] font-semibold hover:underline cursor-pointer">
                 View All PPG Network Activity →
               </span>
             </div>

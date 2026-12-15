@@ -70,8 +70,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
         const title = trimmed.replace(/^###\s*/, "");
         return (
           <div key={idx} className="mt-8 mb-4 pt-4 border-t border-slate-100 first:mt-0 first:pt-0 first:border-0">
-            <h3 className="font-display text-xl font-extrabold text-[#0F172A] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#892C30]" />
+            <h3 className="font-display text-xl font-extrabold text-[#202938] flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#14213D]" />
               {title}
             </h3>
           </div>
@@ -130,7 +130,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               const text = match ? match[2] : it;
               return (
                 <li key={i} className="flex items-start gap-3 text-sm sm:text-base text-slate-700 leading-relaxed">
-                  <span className="w-5 h-5 rounded-full bg-[#FDF4F4] text-[#892C30] text-xs font-bold font-tech flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#F7F9FC] text-[#14213D] text-xs font-bold font-tech flex items-center justify-center shrink-0 mt-0.5">
                     {num}
                   </span>
                   <span>{text}</span>
@@ -175,7 +175,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             {/* Top Navigation / Status Header */}
             <div className="sticky top-0 z-20 px-6 py-4 bg-white/95 backdrop-blur-md border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] sm:text-xs font-bold font-tech uppercase px-3 py-1 rounded-full bg-emerald-50 text-[#0F172A] border border-[#F2D5D6]">
+                <span className="text-[10px] sm:text-xs font-bold font-tech uppercase px-3 py-1 rounded-full bg-emerald-50 text-[#202938] border border-[#CBD5E1]">
                   {article.domain}
                 </span>
                 <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
@@ -228,7 +228,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               
               {/* Main Article Title */}
               <div>
-                <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0F172A] leading-tight">
+                <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#202938] leading-tight">
                   {article.title}
                 </h1>
 
@@ -246,7 +246,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               </div>
 
               {/* Author Attribution Card */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#F8FAFC] via-[#F8FAFC] to-white border border-[#CBD5E1] flex items-center justify-between gap-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#F7F9FC] via-[#F7F9FC] to-white border border-[#CBD5E1] flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-emerald-500/40 shadow-xs shrink-0">
                     <Image
@@ -260,7 +260,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-bold text-slate-900">{article.authorName}</p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#892C30] bg-[#FDF4F4]/90 px-2 py-0.5 rounded-full border border-[#F2D5D6]">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#14213D] bg-[#F7F9FC]/90 px-2 py-0.5 rounded-full border border-[#CBD5E1]">
                         <Award className="w-3 h-3 text-emerald-600" />
                         {article.authorBatch}
                       </span>
@@ -271,7 +271,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                   </div>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1 text-xs font-bold text-[#0F172A] bg-white px-3 py-1.5 rounded-xl border border-[#F2D5D6]/80 shadow-2xs">
+                <div className="hidden sm:flex items-center gap-1 text-xs font-bold text-[#202938] bg-white px-3 py-1.5 rounded-xl border border-[#CBD5E1]/80 shadow-2xs">
                   <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Peer Reviewed</span>
                 </div>
@@ -279,7 +279,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
               {/* Executive Abstract Box */}
               <div className="relative p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A] mb-2 font-tech uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#202938] mb-2 font-tech uppercase tracking-wider">
                   <Quote className="w-4 h-4 text-emerald-600" />
                   <span>Executive Abstract</span>
                 </div>

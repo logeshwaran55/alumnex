@@ -49,7 +49,7 @@ export const MobileBottomNav: React.FC = () => {
               href={item.href}
               className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[48px] py-1 px-2 rounded-2xl transition-all duration-200 cursor-pointer ${
                 isActive
-                  ? "text-[#892C30] font-bold"
+                  ? "text-[#14213D] font-bold"
                   : "text-slate-500 hover:text-slate-900 active:scale-95"
               }`}
             >
@@ -57,7 +57,7 @@ export const MobileBottomNav: React.FC = () => {
               {isActive && (
                 <motion.div
                   layoutId="mobileBottomNavActive"
-                  className="absolute inset-0 bg-[#FDF4F4] rounded-2xl -z-10 border border-[#F2D5D6]"
+                  className="absolute inset-0 bg-[#F7F9FC] rounded-2xl -z-10 border border-[#CBD5E1]"
                   transition={{ type: "spring", stiffness: 450, damping: 32 }}
                 />
               )}
@@ -65,17 +65,17 @@ export const MobileBottomNav: React.FC = () => {
               <div className="relative">
                 <Icon
                   className={`w-5 h-5 transition-transform duration-200 ${
-                    isActive ? "scale-110 text-[#892C30]" : "text-slate-500"
+                    isActive ? "scale-110 text-[#14213D]" : "text-slate-500"
                   }`}
                 />
                 {isActive && (
-                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#892C30]" />
+                  <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#14213D]" />
                 )}
               </div>
 
               <span
                 className={`text-[10px] mt-1 tracking-tight leading-none transition-all ${
-                  isActive ? "font-bold text-[#0F172A]" : "font-medium text-slate-500"
+                  isActive ? "font-bold text-[#202938]" : "font-medium text-slate-500"
                 }`}
               >
                 {item.label}

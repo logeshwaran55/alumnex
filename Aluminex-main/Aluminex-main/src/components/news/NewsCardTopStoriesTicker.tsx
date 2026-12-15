@@ -84,7 +84,7 @@ export const NewsCardTopStoriesTicker: React.FC<NewsCardTopStoriesTickerProps> =
                     className="object-cover group-hover/item:scale-110 transition-transform duration-300"
                   />
                 </div>
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover/item:text-[#892C30] dark:group-hover/item:text-amber-400 transition-colors line-clamp-1 max-w-[280px] sm:max-w-[420px] truncate">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover/item:text-[#14213D] dark:group-hover/item:text-amber-400 transition-colors line-clamp-1 max-w-[280px] sm:max-w-[420px] truncate">
                   {item.tickerText || item.title}
                 </span>
                 <span className="text-slate-400 text-xs select-none">/</span>

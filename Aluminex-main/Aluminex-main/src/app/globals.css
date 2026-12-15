@@ -5,35 +5,38 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand-primary: #0F766E;
-  --color-brand-dark: #111827;
-  --color-brand-accent: #64748B;
-  --color-brand-leaf: #64748B;
-  --color-brand-surface: #F8FAFC;
+  --color-brand-primary: #14213D;
+  --color-brand-secondary: #3157A4;
+  --color-brand-accent: #16A6A0;
+  --color-brand-dark: #0D1629;
+  --color-brand-surface: #F7F9FC;
+  --color-brand-card: #FFFFFF;
+  --color-brand-ink: #202938;
+  --color-brand-muted: #718096;
 
-  --color-slate-950: #020617;
-  --color-slate-900: #0F172A;
-  --color-slate-800: #1E293B;
+  --color-slate-950: #0D1629;
+  --color-slate-900: #14213D;
+  --color-slate-800: #202938;
   --color-slate-700: #334155;
-  --color-slate-600: #475569;
-  --color-slate-500: #64748B;
+  --color-slate-600: #4A5568;
+  --color-slate-500: #718096;
   --color-slate-400: #94A3B8;
   --color-slate-300: #CBD5E1;
   --color-slate-200: #E2E8F0;
   --color-slate-100: #F1F5F9;
-  --color-slate-50: #F8FAFC;
+  --color-slate-50: #F7F9FC;
 
-  --color-ppg-950: #042F2E;
-  --color-ppg-900: #134E4A;
-  --color-ppg-800: #115E59;
-  --color-ppg-700: #0F766E;
-  --color-ppg-600: #0F766E;
-  --color-ppg-500: #0D9488;
-  --color-ppg-400: #14B8A6;
-  --color-ppg-300: #5EEAD4;
-  --color-ppg-200: #99F6E4;
-  --color-ppg-100: #CCFBF1;
-  --color-ppg-50: #F0FDFA;
+  --color-ppg-950: #0D1629;
+  --color-ppg-900: #14213D;
+  --color-ppg-800: #1E335E;
+  --color-ppg-700: #26437D;
+  --color-ppg-600: #3157A4;
+  --color-ppg-500: #3D6BC4;
+  --color-ppg-400: #16A6A0;
+  --color-ppg-300: #4ECDC4;
+  --color-ppg-200: #B8D4F5;
+  --color-ppg-100: #E6EFFA;
+  --color-ppg-50: #F7F9FC;
 
   --font-sans: var(--font-poppins), var(--font-raleway), "Raleway", ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-sans);
@@ -44,11 +47,12 @@
 
 :root {
   color-scheme: light;
-  --background: #F8FAFC;
-  --foreground: #111827;
-  --primary-accent: #0F766E;
-  --secondary-accent: #64748B;
-  --brand-leaf: #64748B;
+  --background: #F7F9FC;
+  --foreground: #202938;
+  --primary-accent: #14213D;
+  --secondary-accent: #3157A4;
+  --brand-accent: #16A6A0;
+  --brand-muted: #718096;
   --font-body: var(--font-poppins), var(--font-raleway), "Raleway", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -57,8 +61,8 @@ html {
 }
 
 body {
-  background-color: #F8FAFC;
-  color: #111827;
+  background-color: #F7F9FC;
+  color: #202938;
   font-family: var(--font-body) !important;
   overflow-x: clip;
   letter-spacing: -0.011em;
@@ -115,8 +119,8 @@ h1, h2, h3 {
 }
 
 .card-hover:hover {
-  border-color: rgba(15, 118, 110, 0.32);
-  box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.22);
+  border-color: rgba(22, 166, 160, 0.38);
+  box-shadow: 0 12px 28px -12px rgba(20, 33, 61, 0.16);
 }
 
 /* Subtle MNC Background Grids & Radial Blurs */
@@ -140,7 +144,7 @@ h1, h2, h3 {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0F766E;
+  background: #3157A4;
 }
 
 /* Marquee infinite animation */

@@ -198,7 +198,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
               {filteredAlumni.slice(0, 4).map((a: AlumniProfile) => (
                 <div
                   key={a.id}
-                  className="w-9 h-9 rounded-full bg-[#892C30] text-white font-bold font-sans text-xs flex items-center justify-center border-2 border-white"
+                  className="w-9 h-9 rounded-full bg-[#14213D] text-white font-bold font-sans text-xs flex items-center justify-center border-2 border-white"
                 >
                   {a.fallbackInitials || a.name.slice(0, 2).toUpperCase()}
                 </div>
@@ -208,7 +208,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
               <p className="text-xs font-bold font-sans text-slate-900">
                 Showing {filteredAlumni.length} of {allProfiles.length} Ranked Alumni
               </p>
-              <p className="text-[11px] text-[#6E1E22] font-medium font-sans">
+              <p className="text-[11px] text-[#3157A4] font-medium font-sans">
                 {activeCollegeObj ? activeCollegeObj.name : "All Institutions"}
               </p>
             </div>
@@ -242,7 +242,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
                   {isSelected && (
                     <motion.div
                       layoutId="activeDomainTab"
-                      className="absolute inset-0 bg-[#892C30] rounded-xl z-0"
+                      className="absolute inset-0 bg-[#14213D] rounded-xl z-0"
                       transition={{ type: "spring", stiffness: 450, damping: 32 }}
                     />
                   )}
@@ -261,7 +261,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => handleScrollDomains("left")}
-                className="flex items-center justify-center w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0F172A] hover:border-emerald-400 active:scale-90 transition-all cursor-pointer"
+                className="flex items-center justify-center w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#202938] hover:border-emerald-400 active:scale-90 transition-all cursor-pointer"
                 aria-label="Scroll domain categories left"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -269,7 +269,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => handleScrollDomains("right")}
-                className="flex items-center justify-center w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0F172A] hover:border-emerald-400 active:scale-90 transition-all cursor-pointer"
+                className="flex items-center justify-center w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#202938] hover:border-emerald-400 active:scale-90 transition-all cursor-pointer"
                 aria-label="Scroll domain categories right"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -319,7 +319,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
                   onSelectCollege("all");
                   setSelectedDomain("All Domains");
                 }}
-                className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-[#892C30] hover:bg-[#892C30] text-white cursor-pointer"
+                className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-[#14213D] hover:bg-[#14213D] text-white cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -333,7 +333,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
           initial={{ opacity: 0, y: 20 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="mt-14 p-8 rounded-3xl bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#0F172A] text-white shadow-emerald-950/20 border border-emerald-700/30"
+          className="mt-14 p-8 rounded-3xl bg-gradient-to-r from-[#202938] via-[#202938] to-[#202938] text-white shadow-emerald-950/20 border border-emerald-700/30"
         >
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="max-w-2xl">

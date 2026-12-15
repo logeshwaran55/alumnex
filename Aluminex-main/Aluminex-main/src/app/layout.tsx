@@ -4,6 +4,7 @@ import "./globals.css";
 import { ScrollProgress } from "@/components/common/ScrollProgress";
 import { GlobalDataSyncProvider } from "@/components/common/GlobalDataSyncProvider";
 import { withBasePath } from "@/lib/basePath";
+import { PublicShell } from "@/components/layout/PublicShell";
 import { BackToTopButton } from "@/components/common/BackToTopButton";
 
 // Self-hosted (latin subset) fonts: no build-time fetch from Google Fonts, so builds are deterministic on Vercel.
@@ -66,7 +67,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "#111827",
+  themeColor: "#14213D",
   colorScheme: "light",
 };
 
@@ -85,11 +86,11 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="preconnect" href="https://fqgfc6snwj4fe1fw.public.blob.vercel-storage.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen bg-[#F8FAFC] text-[#111827] antialiased selection:bg-[#0F766E] selection:text-white font-[family-name:var(--font-body)] overflow-x-clip">
+      <body className="min-h-screen bg-[#F7F9FC] text-[#202938] antialiased selection:bg-[#3157A4] selection:text-white font-[family-name:var(--font-body)] overflow-x-clip">
         <span id="page-top" tabIndex={-1} className="block h-0 outline-none pointer-events-none" aria-hidden="true" />
         <GlobalDataSyncProvider />
         <ScrollProgress />
-        {children}
+        <PublicShell>{children}</PublicShell>
         <BackToTopButton />
       </body>
     </html>

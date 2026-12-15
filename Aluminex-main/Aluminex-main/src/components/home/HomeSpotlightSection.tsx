@@ -47,7 +47,7 @@ export const HomeSpotlightSection: React.FC<{ onSelectAlumni?: (a: AlumniProfile
             )}
           </div>
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#892C30] dark:text-emerald-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#14213D] dark:text-emerald-400">
               <span>{alumni.collegeShort}</span>
               <span className="text-slate-300 dark:text-slate-700">•</span>
               <span>Batch {alumni.batchYear}</span>
@@ -56,21 +56,21 @@ export const HomeSpotlightSection: React.FC<{ onSelectAlumni?: (a: AlumniProfile
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-gray-100 mt-2 leading-snug break-normal [overflow-wrap:break-word]" title={alumni.name}>{alumni.name}</h3>
-            <p className="text-xs sm:text-sm font-bold text-[#892C30] dark:text-emerald-400 mt-1">
+            <p className="text-xs sm:text-sm font-bold text-[#14213D] dark:text-emerald-400 mt-1">
               {alumni.currentRole} · {alumni.company}
             </p>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-3 leading-relaxed">{alumni.bio}</p>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-sans"><MapPin className="w-3.5 h-3.5 text-[#6E1E22]" />{alumni.location}</span>
+              <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-sans"><MapPin className="w-3.5 h-3.5 text-[#3157A4]" />{alumni.location}</span>
               <button
                 type="button"
                 onClick={() => onSelectAlumni?.(alumni)}
-                className="inline-flex items-center gap-1 font-black text-[#892C30] dark:text-emerald-400 hover:text-[#6E1E22] dark:hover:text-[#6E1E22] group cursor-pointer"
+                className="inline-flex items-center gap-1 font-black text-[#14213D] dark:text-emerald-400 hover:text-[#3157A4] dark:hover:text-[#3157A4] group cursor-pointer"
               >
                 <span>Read Profile</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </button>
-              <Link href="/directory" className="font-bold text-slate-500 hover:text-[#892C30] dark:hover:text-emerald-400 transition-colors">Browse mentors</Link>
+              <Link href="/directory" className="font-bold text-slate-500 hover:text-[#14213D] dark:hover:text-emerald-400 transition-colors">Browse mentors</Link>
             </div>
           </div>
         </motion.div>

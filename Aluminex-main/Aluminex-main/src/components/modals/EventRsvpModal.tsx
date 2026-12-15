@@ -82,7 +82,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
             className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-left"
           >
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 bg-gradient-to-r from-[#892C30] via-[#C93B32] to-[#F15E2F] text-white flex items-center justify-between">
+            <div className="p-5 sm:p-6 bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Ticket className="w-5 h-5 text-amber-200" />
                 <h3 className="font-display font-extrabold text-base sm:text-lg">
@@ -104,7 +104,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                 /* Step 1: RSVP Registration Form */
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700">
-                    <span className="text-[10px] font-mono font-bold uppercase text-[#892C30] dark:text-rose-400 block">
+                    <span className="text-[10px] font-mono font-bold uppercase text-[#14213D] dark:text-rose-400 block">
                       {event.type}
                     </span>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 line-clamp-1">
@@ -112,7 +112,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                     </h4>
                     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
                       <span className="flex items-center gap-1 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-[#892C30]" /> {event.date}
+                        <Calendar className="w-3.5 h-3.5 text-[#14213D]" /> {event.date}
                       </span>
                       <span className="flex items-center gap-1 font-medium">
                         <Clock className="w-3.5 h-3.5 text-amber-600" /> {event.time}
@@ -130,7 +130,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Vishnu Kumar / Saranya Natarajan"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#892C30]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#14213D]"
                     />
                   </div>
 
@@ -145,7 +145,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#892C30]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#14213D]"
                       />
                     </div>
 
@@ -156,7 +156,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                       <select
                         value={batch}
                         onChange={(e) => setBatch(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#892C30] cursor-pointer"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#14213D] cursor-pointer"
                       >
                         {Array.from({ length: 18 }, (_, i) => 2008 + i).map((yr) => (
                           <option key={yr} value={String(yr)}>
@@ -176,14 +176,14 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                       value={degree}
                       onChange={(e) => setDegree(e.target.value)}
                       placeholder="e.g. B.E. CSE / B.Tech AI&DS"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#892C30]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#14213D]"
                     />
                   </div>
 
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#892C30] via-[#C93B32] to-[#F15E2F] hover:from-[#6E1E22] hover:to-[#E04D1F] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#E04D1F] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4 text-amber-200" />
                       <span>Confirm & Generate Admission Pass</span>
@@ -194,10 +194,10 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                 /* Step 2: Instant Perforated Ticket Pass */
                 <div className="space-y-4">
                   {/* Digital Ticket Card */}
-                  <div className="rounded-2xl border-2 border-dashed border-[#892C30]/50 bg-gradient-to-b from-[#FDF4F4] to-white p-5 text-slate-900 relative shadow-sm">
+                  <div className="rounded-2xl border-2 border-dashed border-[#14213D]/50 bg-gradient-to-b from-[#F7F9FC] to-white p-5 text-slate-900 relative shadow-sm">
                     <div className="flex items-center justify-between border-b border-dashed border-slate-300 pb-3 mb-3">
                       <div>
-                        <span className="text-[10px] font-mono font-bold uppercase text-[#892C30] block">
+                        <span className="text-[10px] font-mono font-bold uppercase text-[#14213D] block">
                           PPG ALUMNI ADMISSION PASS
                         </span>
                         <h4 className="text-base font-extrabold font-display leading-tight">
@@ -214,7 +214,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
 
                     <div className="space-y-1.5 text-xs text-slate-700 mb-3">
                       <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#892C30]" />
+                        <Calendar className="w-3.5 h-3.5 text-[#14213D]" />
                         <strong>{event.date}</strong> at {event.time}
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -246,7 +246,7 @@ export const EventRsvpModal: React.FC<EventRsvpModalProps> = ({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="flex-1 py-2.5 rounded-xl bg-[#892C30] hover:bg-[#6E1E22] text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl bg-[#14213D] hover:bg-[#3157A4] text-white font-bold text-xs shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>Done</span>
                     </button>

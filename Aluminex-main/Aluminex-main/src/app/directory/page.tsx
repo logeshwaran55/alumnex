@@ -188,7 +188,7 @@ export default function DirectoryPage() {
   }, [filteredAlumni, safeCurrentPage]);
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
@@ -208,7 +208,7 @@ export default function DirectoryPage() {
       />
 
       {/* Directory Search & Filter Section */}
-      <section className="pt-8 pb-6 bg-[#F8FAFC] border-b border-slate-200/60">
+      <section className="pt-8 pb-6 bg-[#F7F9FC] border-b border-slate-200/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <CategoryContentBar category="alumni" showAdd={false} className="mb-4" />
 
@@ -221,7 +221,7 @@ export default function DirectoryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search alumni by name, company (NVIDIA, Google, Zoho), or role..."
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:border-[#892C30] focus:ring-2 focus:ring-[#892C30]/20 text-sm shadow-xs"
+                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 focus:outline-none focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/20 text-sm shadow-xs"
               />
             </div>
 
@@ -229,7 +229,7 @@ export default function DirectoryPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#892C30] shadow-xs cursor-pointer"
+                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#14213D] shadow-xs cursor-pointer"
                 title="Filter by Institution Category"
               >
                 <option value="all">All Types</option>
@@ -240,7 +240,7 @@ export default function DirectoryPage() {
               <select
                 value={selectedDomain}
                 onChange={(e) => setSelectedDomain(e.target.value)}
-                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#892C30] shadow-xs cursor-pointer"
+                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#14213D] shadow-xs cursor-pointer"
               >
                 {availableDomains.map((d) => (
                   <option key={d} value={d}>
@@ -252,7 +252,7 @@ export default function DirectoryPage() {
               <select
                 value={sortOrder}
                 onChange={(e) => setSortOrder(e.target.value as any)}
-                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#892C30] shadow-xs cursor-pointer"
+                className="min-w-0 flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#14213D] shadow-xs cursor-pointer"
               >
                 <option value="rank">Sort: Rank</option>
                 <option value="stars">Sort: Star Rating</option>
@@ -263,8 +263,8 @@ export default function DirectoryPage() {
 
           {/* Institutional Badge */}
           <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-[#CBD5E1] shadow-2xs">
-            <GraduationCap className="w-4 h-4 text-[#892C30]" />
-            <span className="text-xs font-bold text-[#0F172A]">
+            <GraduationCap className="w-4 h-4 text-[#14213D]" />
+            <span className="text-xs font-bold text-[#202938]">
               {selectedCollege !== "all"
                 ? `${COLLEGES_DATA.find((c) => c.id === selectedCollege)?.name || selectedCollege} • Official Alumni Roster`
                 : "PPG Group of Institutions • Official Alumni Roster"}
@@ -273,7 +273,7 @@ export default function DirectoryPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCollege("all")}
-                className="ml-2 text-[11px] font-bold text-[#892C30] hover:underline cursor-pointer"
+                className="ml-2 text-[11px] font-bold text-[#14213D] hover:underline cursor-pointer"
               >
                 (View All)
               </button>
@@ -288,8 +288,8 @@ export default function DirectoryPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500 font-tech">
             Showing {filteredAlumni.length} Verified Alumni Profiles
           </p>
-          <span className="text-xs text-[#892C30] font-semibold flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#892C30]" /> All Profiles Evaluated by PPG Council
+          <span className="text-xs text-[#14213D] font-semibold flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#14213D]" /> All Profiles Evaluated by PPG Council
           </span>
         </div>
 
@@ -305,7 +305,7 @@ export default function DirectoryPage() {
                 setSelectedCategory("all");
                 setSelectedDomain("All Domains");
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-emerald-50 text-[#892C30] text-xs font-bold border border-[#F2D5D6]"
+              className="mt-4 px-4 py-2 rounded-xl bg-emerald-50 text-[#14213D] text-xs font-bold border border-[#CBD5E1]"
             >
               Reset Filters
             </button>
@@ -367,7 +367,7 @@ export default function DirectoryPage() {
                         aria-label={`Page ${pageNum}`}
                         className={`min-w-[34px] h-[34px] px-2 rounded-xl text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
                           safeCurrentPage === pageNum
-                            ? "bg-[#0F172A] text-white shadow-xs"
+                            ? "bg-[#202938] text-white shadow-xs"
                             : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                         }`}
                       >

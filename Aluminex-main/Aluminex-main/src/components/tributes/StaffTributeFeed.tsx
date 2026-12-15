@@ -44,7 +44,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
   };
 
   return (
-    <section id="tributes" className="py-16 sm:py-24 bg-[#F8FAFC] text-slate-900 relative">
+    <section id="tributes" className="py-16 sm:py-24 bg-[#F7F9FC] text-slate-900 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         
         {/* Section Header */}
@@ -55,7 +55,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
               Campus Chronicles & Professor Tributes
             </div>
 
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight">
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#202938] tracking-tight">
               Honoring the Titans of Coimbatore Academia
             </h2>
 
@@ -69,7 +69,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
             whileHover={{ y: -3, scale: 1.02 }}
             whileTap={{ scale: 0.96 }}
             onClick={onOpenSubmitModal}
-            className="px-6 py-3.5 rounded-2xl font-bold font-sans text-xs sm:text-sm text-white bg-[#892C30] hover:bg-[#6E1E22] hover:shadow-lg shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+            className="px-6 py-3.5 rounded-2xl font-bold font-sans text-xs sm:text-sm text-white bg-[#14213D] hover:bg-[#3157A4] hover:shadow-lg shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer"
           >
             <PenTool className="w-4 h-4 text-white" />
             <span>Write a Staff Tribute Story</span>
@@ -77,7 +77,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
         </div>
 
         {/* PPGIT Tribute Tag */}
-        <div className="mt-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-[#F2D5D6] text-xs font-semibold text-[#0F172A]">
+        <div className="mt-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-[#CBD5E1] text-xs font-semibold text-[#202938]">
           <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
           <span>Honoring the Esteemed Engineering Professors & Lab Mentors of PPG Institute of Technology</span>
         </div>
@@ -121,7 +121,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
                   e.stopPropagation();
                   onOpenSubmitModal();
                 }}
-                className="w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold font-sans text-white bg-gradient-to-r from-[#892C30] via-[#BA382C] to-[#F15E2F] hover:from-[#6E1E22] hover:to-[#D4471B] shadow-lg shadow-rose-950/40 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold font-sans text-white bg-gradient-to-r from-[#14213D] via-[#BA382C] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#D4471B] shadow-lg shadow-rose-950/40 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <PenTool className="w-4 h-4 text-white" />
                 <span>Submit Your Tribute Now</span>

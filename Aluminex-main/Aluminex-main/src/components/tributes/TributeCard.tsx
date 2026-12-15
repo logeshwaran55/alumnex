@@ -89,8 +89,8 @@ export const TributeCard: React.FC<TributeCardProps> = ({
         
         {/* Professor Badge & College Pill */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span className="px-2.5 py-1 rounded-lg text-xs font-bold font-sans bg-emerald-50 text-[#6E1E22] border border-[#F2D5D6] flex items-center gap-1.5">
-            <GraduationCap className="w-3.5 h-3.5 text-[#892C30]" />
+          <span className="px-2.5 py-1 rounded-lg text-xs font-bold font-sans bg-emerald-50 text-[#3157A4] border border-[#CBD5E1] flex items-center gap-1.5">
+            <GraduationCap className="w-3.5 h-3.5 text-[#14213D]" />
             {tribute.collegeName}
           </span>
           <span className="text-[11px] text-slate-400 font-medium font-tech">
@@ -100,7 +100,7 @@ export const TributeCard: React.FC<TributeCardProps> = ({
 
         {/* Professor Honored Info */}
         <div className="mt-2">
-          <h3 className="text-lg sm:text-xl font-bold font-sans text-[#0F172A] group-hover:text-[#6E1E22] transition-colors">
+          <h3 className="text-lg sm:text-xl font-bold font-sans text-[#202938] group-hover:text-[#3157A4] transition-colors">
             {tribute.professorName}
           </h3>
           <p className="text-xs font-semibold text-amber-800 mt-0.5 font-sans">
@@ -155,7 +155,7 @@ export const TributeCard: React.FC<TributeCardProps> = ({
         
         {/* Author Bio */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#892C30] to-[#892C30] text-white flex items-center justify-center font-bold font-sans text-xs shrink-0 ring-1 ring-emerald-200">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#14213D] to-[#14213D] text-white flex items-center justify-center font-bold font-sans text-xs shrink-0 ring-1 ring-emerald-200">
             {tribute.authorInitials}
           </div>
           <div className="min-w-0">
@@ -179,7 +179,7 @@ export const TributeCard: React.FC<TributeCardProps> = ({
               }}
               className={`p-2 rounded-xl transition-colors cursor-pointer ${
                 isShareOpen
-                  ? "text-[#892C30] bg-emerald-50 ring-2 ring-emerald-400/40"
+                  ? "text-[#14213D] bg-emerald-50 ring-2 ring-emerald-400/40"
                   : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
               }`}
               title="Share tribute quote to WhatsApp, Instagram, X"
@@ -220,7 +220,7 @@ export const TributeCard: React.FC<TributeCardProps> = ({
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold font-sans flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
               celebrated
                 ? "bg-amber-100 text-amber-900 border border-amber-300 ring-2 ring-amber-200/50"
-                : "bg-slate-100 text-slate-700 hover:text-[#6E1E22] hover:bg-emerald-50 border border-slate-200"
+                : "bg-slate-100 text-slate-700 hover:text-[#3157A4] hover:bg-emerald-50 border border-slate-200"
             }`}
           >
             <motion.div

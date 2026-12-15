@@ -71,7 +71,7 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
         <div className="flex-1 bg-[#0E0E12] rounded-t-3xl lg:rounded-tr-none lg:rounded-l-3xl overflow-hidden flex flex-col md:flex-row items-stretch relative min-w-0">
           
           {/* Subtle Ambient Radial Lighting */}
-          <div className="absolute -top-12 -left-12 w-80 h-80 bg-radial from-[#F15E2F]/20 via-[#892C30]/15 to-transparent blur-3xl pointer-events-none z-0" />
+          <div className="absolute -top-12 -left-12 w-80 h-80 bg-radial from-[#16A6A0]/20 via-[#14213D]/15 to-transparent blur-3xl pointer-events-none z-0" />
           <div className="absolute -bottom-12 right-12 w-80 h-80 bg-radial from-amber-500/10 via-rose-500/10 to-transparent blur-3xl pointer-events-none z-0" />
 
           {/* 1A. Left Details Column */}
@@ -97,7 +97,7 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
               {/* Bold Dramatic Event Title (Faithful to Framer Design) */}
               <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[0.95] tracking-tight">
                 <span>PPG<br /></span>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-300 to-[#F15E2F]">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-300 to-[#16A6A0]">
                   GRAND REUNION<br />
                 </span>
                 <span className="text-slate-100">'26</span>
@@ -111,7 +111,7 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
               {/* Event Logistics Metadata */}
               <div className="mt-5 space-y-2 text-xs text-slate-300">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-3.5 h-3.5 text-[#F15E2F] shrink-0" />
+                  <Calendar className="w-3.5 h-3.5 text-[#16A6A0] shrink-0" />
                   <span className="font-semibold text-white">{event.date}</span>
                 </div>
 
@@ -194,7 +194,7 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
               <button
                 type="button"
                 onClick={() => onClaimPass(event)}
-                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#892C30] via-[#BA382C] to-[#F15E2F] hover:from-[#6E1E22] hover:to-[#D4471B] text-white font-bold text-xs sm:text-sm shadow-xl shadow-orange-500/25 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#14213D] via-[#BA382C] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#D4471B] text-white font-bold text-xs sm:text-sm shadow-xl shadow-orange-500/25 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <Ticket className="w-4 h-4 text-amber-200" />
                 <div className="text-left">
@@ -253,11 +253,11 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
           {/* Dashed Line */}
           <div className="absolute top-0 bottom-0 left-[-1px] w-[2px] border-l-2 border-dashed border-white/25" />
           
-          {/* Top Notch Circle (punches into page background #F8FAFC) */}
-          <div className="absolute left-[-14px] -top-3.5 w-7 h-7 rounded-full bg-[#F8FAFC] border border-slate-300/60 shadow-inner z-40" />
+          {/* Top Notch Circle (punches into page background #F7F9FC) */}
+          <div className="absolute left-[-14px] -top-3.5 w-7 h-7 rounded-full bg-[#F7F9FC] border border-slate-300/60 shadow-inner z-40" />
           
-          {/* Bottom Notch Circle (punches into page background #F8FAFC) */}
-          <div className="absolute left-[-14px] -bottom-3.5 w-7 h-7 rounded-full bg-[#F8FAFC] border border-slate-300/60 shadow-inner z-40" />
+          {/* Bottom Notch Circle (punches into page background #F7F9FC) */}
+          <div className="absolute left-[-14px] -bottom-3.5 w-7 h-7 rounded-full bg-[#F7F9FC] border border-slate-300/60 shadow-inner z-40" />
         </div>
 
         {/* Mobile Horizontal Separator */}
@@ -266,10 +266,10 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
           <div className="absolute left-0 right-0 top-[-1px] h-[2px] border-t-2 border-dashed border-white/25" />
           
           {/* Left Notch Circle */}
-          <div className="absolute -left-3.5 top-[-14px] w-7 h-7 rounded-full bg-[#F8FAFC] border border-slate-300/60 shadow-inner z-40" />
+          <div className="absolute -left-3.5 top-[-14px] w-7 h-7 rounded-full bg-[#F7F9FC] border border-slate-300/60 shadow-inner z-40" />
           
           {/* Right Notch Circle */}
-          <div className="absolute -right-3.5 top-[-14px] w-7 h-7 rounded-full bg-[#F8FAFC] border border-slate-300/60 shadow-inner z-40" />
+          <div className="absolute -right-3.5 top-[-14px] w-7 h-7 rounded-full bg-[#F7F9FC] border border-slate-300/60 shadow-inner z-40" />
         </div>
 
         {/* =========================================================================
@@ -282,7 +282,7 @@ export const TicketCtaCard: React.FC<TicketCtaCardProps> = ({ event, onClaimPass
             <span className="text-[9px] font-mono font-bold tracking-widest uppercase text-slate-500 block">
               PRESENTED BY
             </span>
-            <span className="text-[11px] font-black tracking-tight text-[#892C30] uppercase block mt-0.5 leading-tight font-sans">
+            <span className="text-[11px] font-black tracking-tight text-[#14213D] uppercase block mt-0.5 leading-tight font-sans">
               PPG ALUMNI COUNCIL
             </span>
           </div>

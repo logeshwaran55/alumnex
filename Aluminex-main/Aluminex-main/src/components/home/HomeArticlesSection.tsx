@@ -60,7 +60,7 @@ export const HomeArticlesSection: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-14 sm:py-20 bg-white border-t border-gray-200 transition-colors relative overflow-hidden">
+    <section className="py-14 sm:py-20 bg-white border-t border-slate-200 transition-colors relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Section Header */}
         <SectionHeader
@@ -89,23 +89,23 @@ export const HomeArticlesSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4, delay: 0.15 }}
-          className="mt-8 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 p-4 sm:p-5 hover:shadow-sm transition-shadow"
+          className="mt-8 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-[#F7F9FC] p-4 sm:p-5 hover:shadow-sm transition-shadow"
         >
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 min-w-0">
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-              <div className="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center shrink-0">
-                <Download className="w-5 h-5 text-gray-800" />
+              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                <Download className="w-5 h-5 text-[#3157A4]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <h4 className="text-sm sm:text-base font-bold text-gray-900 leading-tight truncate">
+                  <h4 className="text-sm sm:text-base font-bold text-[#14213D] leading-tight truncate">
                     Explore the Complete PPG Alumni Research Archive
                   </h4>
-                  <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-gray-700 border border-gray-200">
+                  <span className="shrink-0 rounded-full bg-[#16A6A0]/10 px-2 py-0.5 text-[10px] font-bold text-[#16A6A0] border border-[#16A6A0]/20">
                     Verified
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 line-clamp-1 leading-normal">
+                <p className="text-xs text-[#718096] line-clamp-1 leading-normal">
                   Access full PDF downloads, architectural diagrams, and peer-reviewed software blueprints.
                 </p>
               </div>
@@ -114,7 +114,7 @@ export const HomeArticlesSection: React.FC = () => {
             <div className="shrink-0 w-full sm:w-auto self-center">
               <Link
                 href="/articles"
-                className="flex sm:inline-flex w-full sm:w-auto items-center justify-center rounded-xl bg-gray-900 hover:bg-gray-800 px-6 py-2.5 text-xs font-bold text-white active:scale-95 transition-all text-center cursor-pointer shadow-xs"
+                className="flex sm:inline-flex w-full sm:w-auto items-center justify-center rounded-xl bg-[#14213D] hover:bg-[#3157A4] px-6 py-2.5 text-xs font-bold text-white active:scale-95 transition-all text-center cursor-pointer shadow-xs"
               >
                 <span>For More Details</span>
               </Link>

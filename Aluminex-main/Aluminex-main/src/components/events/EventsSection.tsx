@@ -73,7 +73,7 @@ export const EventsSection: React.FC = () => {
   }, [events, activeCategory]);
 
   return (
-    <section id="events" className="py-12 sm:py-16 lg:py-20 bg-[#F8FAFC] text-slate-900 relative">
+    <section id="events" className="py-12 sm:py-16 lg:py-20 bg-[#F7F9FC] text-slate-900 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* =========================================================================
@@ -83,7 +83,7 @@ export const EventsSection: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Ticket className="w-4 h-4 text-[#892C30]" />
+                <Ticket className="w-4 h-4 text-[#14213D]" />
                 <span className="text-xs font-mono font-bold tracking-widest uppercase text-slate-500">
                   Featured Admission Pass
                 </span>
@@ -106,11 +106,11 @@ export const EventsSection: React.FC = () => {
         <div className="pt-6 border-t border-slate-200/80">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 text-[#892C30] border border-[#F2D5D6] text-xs font-bold font-mono uppercase tracking-wider mb-2">
-                <Calendar className="w-3.5 h-3.5 text-[#892C30]" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 text-[#14213D] border border-[#CBD5E1] text-xs font-bold font-mono uppercase tracking-wider mb-2">
+                <Calendar className="w-3.5 h-3.5 text-[#14213D]" />
                 Upcoming Conclaves & Chapter Meets
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#202938] tracking-tight">
                 All Scheduled Gatherings
               </h3>
             </div>
@@ -128,7 +128,7 @@ export const EventsSection: React.FC = () => {
                       onClick={() => setActiveCategory(tab)}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                         isActive
-                          ? "bg-[#892C30] text-white shadow-xs"
+                          ? "bg-[#14213D] text-white shadow-xs"
                           : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs"
                       }`}
                     >
@@ -180,7 +180,7 @@ export const EventsSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveCategory("All Gatherings")}
-                className="mt-2 text-xs text-[#892C30] font-bold hover:underline"
+                className="mt-2 text-xs text-[#14213D] font-bold hover:underline"
               >
                 View all scheduled events
               </button>

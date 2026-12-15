@@ -93,7 +93,7 @@ export const BackToTopButton: React.FC = () => {
         onClick={handleClick}
         aria-label="Back to top"
         tabIndex={isVisible ? 0 : -1}
-        className={`group fixed z-40 right-4 sm:right-6 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] sm:bottom-6 w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full inline-flex items-center justify-center cursor-pointer select-none touch-manipulation transition-all duration-200 outline-none focus-visible:outline-3 focus-visible:outline-slate-900 dark:focus-visible:outline-white focus-visible:outline-offset-2 bg-[var(--primary-accent,#892C30)] hover:bg-[#6E1E22] text-white shadow-[0_6px_16px_rgba(0,0,0,0.22),0_2px_6px_rgba(0,0,0,0.12)] hover:shadow-[0_8px_22px_rgba(110,30,34,0.35)] active:scale-95 ${
+        className={`group fixed z-40 right-4 sm:right-6 bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] sm:bottom-6 w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-full inline-flex items-center justify-center cursor-pointer select-none touch-manipulation transition-all duration-200 outline-none focus-visible:outline-3 focus-visible:outline-slate-900 dark:focus-visible:outline-white focus-visible:outline-offset-2 bg-[var(--primary-accent,#14213D)] hover:bg-[#3157A4] text-white shadow-[0_6px_16px_rgba(0,0,0,0.22),0_2px_6px_rgba(0,0,0,0.12)] hover:shadow-[0_8px_22px_rgba(110,30,34,0.35)] active:scale-95 ${
           isVisible
             ? "opacity-100 visible translate-y-0 pointer-events-auto"
             : "opacity-0 invisible translate-y-3 pointer-events-none"

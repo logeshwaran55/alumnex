@@ -85,9 +85,9 @@ export default function AlumniIndividualProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-3 border-[#892C30] border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-3 border-[#14213D] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Loading Verified PPG Alumnus Profile...
           </p>
@@ -98,7 +98,7 @@ export default function AlumniIndividualProfilePage() {
 
   if (!alumni) {
     return (
-      <main className="min-h-screen flex flex-col bg-[#F8FAFC]">
+      <main className="min-h-screen flex flex-col bg-[#F7F9FC]">
         <Header
           onOpenSearch={() => setIsSearchOpen(true)}
           onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
@@ -112,7 +112,7 @@ export default function AlumniIndividualProfilePage() {
           </p>
           <Link
             href="/directory"
-            className="mt-6 px-6 py-2.5 rounded-full bg-[#892C30] text-white text-xs font-bold shadow-md hover:bg-[#6E1E22] transition-colors"
+            className="mt-6 px-6 py-2.5 rounded-full bg-[#14213D] text-white text-xs font-bold shadow-md hover:bg-[#3157A4] transition-colors"
           >
             ← Back to Alumni Directory
           </Link>
@@ -131,7 +131,7 @@ export default function AlumniIndividualProfilePage() {
   
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
@@ -143,7 +143,7 @@ export default function AlumniIndividualProfilePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
           <Link
             href="/directory"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#892C30] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#14213D] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Directory</span>
@@ -153,7 +153,7 @@ export default function AlumniIndividualProfilePage() {
       </div>
 
       {/* HERO SECTION: Modeled Exactly on Reference Design */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#FCFCFD] to-[#F8FAFC] border-b border-slate-200/80 pt-8 pb-12 sm:pt-14 sm:pb-20">
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#FCFCFD] to-[#F7F9FC] border-b border-slate-200/80 pt-8 pb-12 sm:pt-14 sm:pb-20">
         {/* Subtle ambient lighting */}
         <div className="absolute top-10 right-10 w-96 h-96 bg-gradient-to-bl from-orange-100/40 via-rose-100/30 to-transparent blur-3xl pointer-events-none -z-10 rounded-full" />
         <div className="absolute bottom-0 left-10 w-96 h-96 bg-gradient-to-tr from-sky-100/40 via-amber-100/30 to-transparent blur-3xl pointer-events-none -z-10 rounded-full" />
@@ -189,17 +189,17 @@ export default function AlumniIndividualProfilePage() {
               </svg>
 
               {/* Institution Eyebrow */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FDF4F4] border border-[#F2D5D6] mb-3">
-                <span className="w-2 h-2 rounded-full bg-[#892C30] animate-pulse" />
-                <span className="text-[11px] sm:text-xs font-bold text-[#892C30] uppercase tracking-wider font-sans">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F7F9FC] border border-[#CBD5E1] mb-3">
+                <span className="w-2 h-2 rounded-full bg-[#14213D] animate-pulse" />
+                <span className="text-[11px] sm:text-xs font-bold text-[#14213D] uppercase tracking-wider font-sans">
                   {alumni.collegeName} • Official Verified Alumnus
                 </span>
               </div>
 
               {/* Main Headline (Modeled on "Get ready for next Stage") */}
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0F172A] leading-[1.08] max-w-xl">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#202938] leading-[1.08] max-w-xl">
                 Get ready for{" "}
-                <span className="bg-gradient-to-r from-[#892C30] via-[#C93B32] to-[#F15E2F] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] bg-clip-text text-transparent">
                   next Stage
                 </span>
               </h1>
@@ -207,7 +207,7 @@ export default function AlumniIndividualProfilePage() {
               {/* Alumnus Identity Block */}
               <div className="mt-4 sm:mt-5 max-w-xl">
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
-                  <span className="text-[#892C30] text-base sm:text-lg font-extrabold">
+                  <span className="text-[#14213D] text-base sm:text-lg font-extrabold">
                     {alumni.name}
                   </span>
                   <span className="text-slate-400">•</span>
@@ -229,7 +229,7 @@ export default function AlumniIndividualProfilePage() {
                 {/* Badges */}
                 <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs">
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-2xs">
-                    <GraduationCap className="w-3.5 h-3.5 text-[#892C30]" />
+                    <GraduationCap className="w-3.5 h-3.5 text-[#14213D]" />
                     {alumni.degree}
                   </span>
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-2xs">
@@ -248,7 +248,7 @@ export default function AlumniIndividualProfilePage() {
                 {alumni.email && (
                   <a
                     href={`mailto:${alumni.email}`}
-                    className="px-8 py-3.5 rounded-full text-white font-bold text-xs sm:text-sm bg-gradient-to-r from-[#892C30] via-[#C93B32] to-[#F15E2F] hover:from-[#6E1E22] hover:to-[#E04D1F] shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 transition-all duration-300 flex items-center gap-2 cursor-pointer"
+                    className="px-8 py-3.5 rounded-full text-white font-bold text-xs sm:text-sm bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#E04D1F] shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 transition-all duration-300 flex items-center gap-2 cursor-pointer"
                   >
                     <Mail className="w-4 h-4" />
                     <span>Connect via Email</span>
@@ -280,7 +280,7 @@ export default function AlumniIndividualProfilePage() {
                 <div className="absolute inset-0 bg-gradient-to-tr from-amber-200/40 via-rose-200/30 to-sky-200/30 blur-2xl rounded-full pointer-events-none -z-10" />
 
                 {/* Outer Dashed Orbital Ring */}
-                <div className="absolute inset-0 rounded-full border border-dashed border-[#F15E2F]/40 animate-[spin_50s_linear_infinite]" />
+                <div className="absolute inset-0 rounded-full border border-dashed border-[#16A6A0]/40 animate-[spin_50s_linear_infinite]" />
 
                 {/* Middle Concentric Stroke Ring */}
                 <div className="absolute inset-3 sm:inset-4 rounded-full border border-rose-300/60" />
@@ -295,14 +295,14 @@ export default function AlumniIndividualProfilePage() {
                   transition={{ duration: 0.5, delay: 0.2 }}
                   className="absolute -top-2 left-2 sm:-top-3 sm:left-4 z-20 backdrop-blur-md bg-white/95 border border-white/90 shadow-xl rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5"
                 >
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#892C30] to-[#F15E2F] flex items-center justify-center text-white shadow-sm shrink-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#14213D] to-[#16A6A0] flex items-center justify-center text-white shadow-sm shrink-0">
                     <ShieldCheck className="w-5 h-5 text-white" />
                   </div>
                   <div className="pr-1">
                     <div className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-900 font-sans">
                       100% Verified
                     </div>
-                    <div className="text-[9px] sm:text-[10px] font-semibold text-[#892C30]">
+                    <div className="text-[9px] sm:text-[10px] font-semibold text-[#14213D]">
                       PPG Alumni Directorate
                     </div>
                   </div>
@@ -336,7 +336,7 @@ export default function AlumniIndividualProfilePage() {
                 </div>
 
                 {/* Central Circular Framed Portrait with Vibrant Gradient Ring */}
-                <div className="relative w-56 h-56 sm:w-68 sm:h-68 md:w-76 md:h-76 lg:w-[320px] lg:h-[320px] rounded-full p-2 bg-gradient-to-tr from-[#892C30] via-[#C93B32] to-[#F15E2F] shadow-2xl">
+                <div className="relative w-56 h-56 sm:w-68 sm:h-68 md:w-76 md:h-76 lg:w-[320px] lg:h-[320px] rounded-full p-2 bg-gradient-to-tr from-[#14213D] via-[#C93B32] to-[#16A6A0] shadow-2xl">
                   <div className="w-full h-full rounded-full overflow-hidden relative bg-gradient-to-b from-slate-100 to-slate-200">
                     {!imgError && Boolean(alumni.avatarUrl) ? (
                       <Image
@@ -350,7 +350,7 @@ export default function AlumniIndividualProfilePage() {
                         onError={() => setImgError(true)}
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-tr from-[#892C30] to-[#F15E2F] text-white flex flex-col items-center justify-center font-bold text-4xl sm:text-5xl font-display">
+                      <div className="w-full h-full bg-gradient-to-tr from-[#14213D] to-[#16A6A0] text-white flex flex-col items-center justify-center font-bold text-4xl sm:text-5xl font-display">
                         <span>{alumni.fallbackInitials}</span>
                         <span className="text-xs font-sans font-medium opacity-80 mt-1">PPG Alumnus</span>
                       </div>
@@ -377,7 +377,7 @@ export default function AlumniIndividualProfilePage() {
                   <span className="p-1.5 rounded-xl bg-amber-500/20 text-amber-800 border border-amber-400/30">
                     <Star className="w-4 h-4 fill-amber-500 text-amber-600" />
                   </span>
-                  <h3 className="text-lg font-extrabold font-sans text-[#0F172A]">
+                  <h3 className="text-lg font-extrabold font-sans text-[#202938]">
                     College Alumni Event Participation & Star Rating
                   </h3>
                 </div>
@@ -425,7 +425,7 @@ export default function AlumniIndividualProfilePage() {
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold font-sans uppercase bg-[#FDF4F4] text-[#892C30] border border-[#F2D5D6]">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold font-sans uppercase bg-[#F7F9FC] text-[#14213D] border border-[#CBD5E1]">
                             {event.eventType}
                           </span>
                           <span className="px-2 py-0.5 rounded text-[10px] font-black font-sans bg-amber-100 text-amber-900 border border-amber-300">
@@ -449,14 +449,14 @@ export default function AlumniIndividualProfilePage() {
 
           {/* Official College Management Endorsement */}
           {alumni.endorsement && (
-            <div className="p-6 rounded-3xl bg-[#FDF4F4] border-l-4 border-[#892C30]">
+            <div className="p-6 rounded-3xl bg-[#F7F9FC] border-l-4 border-[#14213D]">
               <div className="flex items-start gap-3">
-                <Quote className="w-6 h-6 text-[#892C30] shrink-0 mt-0.5" />
+                <Quote className="w-6 h-6 text-[#14213D] shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm sm:text-base text-slate-700 italic leading-relaxed">
                     &ldquo;{alumni.endorsement.quote}&rdquo;
                   </p>
-                  <div className="mt-2 text-xs font-bold text-[#6E1E22]">
+                  <div className="mt-2 text-xs font-bold text-[#3157A4]">
                     — {alumni.endorsement.endorsedBy},{" "}
                     <span className="text-slate-500 font-normal">{alumni.endorsement.designation}</span>
                     <span className="text-slate-400 font-normal ml-2">({alumni.endorsement.date})</span>
@@ -469,15 +469,15 @@ export default function AlumniIndividualProfilePage() {
           {/* Career Journey Milestones */}
           {alumni.careerMilestones && alumni.careerMilestones.length > 0 && (
             <div>
-              <h4 className="text-sm font-bold uppercase tracking-wider text-[#6E1E22] mb-4 flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-[#892C30]" />
+              <h4 className="text-sm font-bold uppercase tracking-wider text-[#3157A4] mb-4 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#14213D]" />
                 Career Journey Milestones
               </h4>
               <div className="relative pl-6 space-y-4 border-l-2 border-slate-200">
                 {alumni.careerMilestones.map((m, idx) => (
                   <div key={idx} className="relative group">
-                    <div className="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#892C30]" />
-                    <span className="text-[11px] font-bold text-[#6E1E22] font-mono">
+                    <div className="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#14213D]" />
+                    <span className="text-[11px] font-bold text-[#3157A4] font-mono">
                       {m.year}
                     </span>
                     <h5 className="text-sm font-bold text-slate-900 leading-tight">

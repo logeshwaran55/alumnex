@@ -35,9 +35,9 @@ export const CategoryContentBar: React.FC<Props> = ({ category, addLabel, showAd
               setEditing(null);
               setFormOpen(true);
             }}
-            className="px-5 py-2.5 rounded-2xl bg-[#0F172A] hover:bg-[#6E1E22] text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-2xl bg-[#202938] hover:bg-[#3157A4] text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#892C30]" />
+            <Plus className="w-4 h-4 text-[#14213D]" />
             <span>{addLabel || `Add to ${CATEGORY_LABELS[category]}`}</span>
           </button>
         )}
@@ -47,9 +47,9 @@ export const CategoryContentBar: React.FC<Props> = ({ category, addLabel, showAd
             if (!ensureLoggedIn()) return;
             setMineOpen(true);
           }}
-          className="px-5 py-2.5 rounded-2xl bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] text-xs sm:text-sm font-bold shadow-2xs flex items-center gap-2 transition-colors cursor-pointer"
+          className="px-5 py-2.5 rounded-2xl bg-white hover:bg-[#F7F9FC] text-[#202938] border border-[#CBD5E1] text-xs sm:text-sm font-bold shadow-2xs flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <FolderOpen className="w-4 h-4 text-[#6E1E22]" />
+          <FolderOpen className="w-4 h-4 text-[#3157A4]" />
           <span>My submissions</span>
         </button>
       </div>

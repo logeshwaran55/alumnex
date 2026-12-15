@@ -199,7 +199,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
           className="relative w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-y-auto max-h-[92dvh] text-slate-800"
         >
           {/* Header Banner */}
-          <div className="relative bg-gradient-to-r from-[#0F172A] to-[#0F172A] pt-3 sm:pt-6 px-6 pb-6 text-white overflow-hidden">
+          <div className="relative bg-gradient-to-r from-[#202938] to-[#202938] pt-3 sm:pt-6 px-6 pb-6 text-white overflow-hidden">
             {/* Mobile Drag Indicator Pill (PRD Section 5.7) */}
             <div className="w-12 h-1.5 bg-white/40 rounded-full mx-auto mb-3 sm:hidden" />
 
@@ -217,7 +217,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                 Campus Portal
               </span>
               <span className="flex items-center gap-1 text-[11px] text-emerald-200">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#892C30]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#14213D]" />
                 PPGIT Verified
               </span>
             </div>
@@ -236,9 +236,9 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
           <form onSubmit={handleSubmit} className="p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:pb-6 space-y-4">
             {/* Quick Demo Credentials Chip */}
             {mode === "signin" && (
-            <div className="flex items-center justify-between p-2.5 rounded-2xl bg-emerald-50/80 border border-[#F2D5D6]/80 text-xs">
+            <div className="flex items-center justify-between p-2.5 rounded-2xl bg-emerald-50/80 border border-[#CBD5E1]/80 text-xs">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#6E1E22] shrink-0" />
+                <Sparkles className="w-4 h-4 text-[#3157A4] shrink-0" />
                 <span className="text-slate-700 text-[11px]">
                   Demo: <strong>karthik.s</strong> / <strong>ppgit2026</strong>
                 </span>
@@ -246,7 +246,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
               <button
                 type="button"
                 onClick={handleQuickFill}
-                className="px-2.5 py-1 rounded-xl bg-white hover:bg-[#FDF4F4] text-[#0F172A] text-[10px] font-bold border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-xl bg-white hover:bg-[#F7F9FC] text-[#202938] text-[10px] font-bold border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
               >
                 Auto Fill
               </button>
@@ -268,7 +268,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
               <>
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#6E1E22]" />
+                    <User className="w-3.5 h-3.5 text-[#3157A4]" />
                     <span>Full Name</span>
                   </label>
                   <input
@@ -276,7 +276,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Karthikeyan S"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#892C30] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#14213D] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -287,7 +287,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#892C30] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#14213D] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -299,7 +299,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                       value={batch}
                       onChange={(e) => setBatch(e.target.value.replace(/\D/g, ""))}
                       placeholder="e.g. 2022"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#892C30] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#14213D] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
                     />
                   </div>
                 </div>
@@ -309,7 +309,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
             {/* Username Field */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#6E1E22]" />
+                <User className="w-3.5 h-3.5 text-[#3157A4]" />
                 <span>{mode === "signup" ? "Choose a Username" : "Username or Email"}</span>
               </label>
               <div className="relative">
@@ -318,7 +318,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={mode === "signup" ? "e.g. karthik.s" : "e.g. karthik.s or your email"}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#892C30] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#14213D] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
                 />
               </div>
             </div>
@@ -326,7 +326,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
             {/* Password Field */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#6E1E22]" />
+                <Lock className="w-3.5 h-3.5 text-[#3157A4]" />
                 <span>Password</span>
               </label>
               <div className="relative">
@@ -335,7 +335,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 focus:border-[#892C30] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 focus:border-[#14213D] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
                 />
                 <button
                   type="button"
@@ -355,7 +355,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
             {mode === "signup" && (
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#6E1E22]" />
+                  <Lock className="w-3.5 h-3.5 text-[#3157A4]" />
                   <span>Confirm Password</span>
                 </label>
                 <input
@@ -363,7 +363,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#892C30] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#14213D] focus:ring-2 focus:ring-emerald-500/20 text-base sm:text-xs text-slate-900 bg-slate-50/60 focus:bg-white outline-none transition-all placeholder:text-slate-400 font-medium"
                 />
               </div>
             )}
@@ -381,7 +381,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-2/3 py-3 sm:py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#6E1E22] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-2/3 py-3 sm:py-2.5 rounded-xl bg-[#202938] hover:bg-[#3157A4] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isLoading ? (
                   <>
@@ -403,7 +403,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
               <button
                 type="button"
                 onClick={() => switchMode(mode === "signup" ? "signin" : "signup")}
-                className="font-bold text-[#0F172A] hover:text-[#892C30] underline underline-offset-2 cursor-pointer"
+                className="font-bold text-[#202938] hover:text-[#14213D] underline underline-offset-2 cursor-pointer"
               >
                 {mode === "signup" ? "Sign In" : "Create Account"}
               </button>
@@ -413,7 +413,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
           {/* Footer note */}
           <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>PPG Institute of Technology</span>
-            <span className="font-tech text-[#892C30] font-semibold">Security 256-bit</span>
+            <span className="font-tech text-[#14213D] font-semibold">Security 256-bit</span>
           </div>
 
           {/* Dynamic Success Popups: Account Created / Log In Successfully */}
@@ -438,18 +438,18 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                       <CheckCircle2 className="w-9 h-9" />
                     </motion.div>
 
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F4] text-[#0F172A] text-[10px] font-bold uppercase tracking-wider font-tech mb-2 border border-emerald-300/60">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F7F9FC] text-[#202938] text-[10px] font-bold uppercase tracking-wider font-tech mb-2 border border-emerald-300/60">
                       Record Saved
                     </span>
 
-                    <h4 className="text-xl font-bold font-display text-[#0F172A] tracking-tight">
+                    <h4 className="text-xl font-bold font-display text-[#202938] tracking-tight">
                       Account created successfully!
                     </h4>
                     <p className="text-xs text-slate-600 mt-1.5 max-w-xs leading-relaxed">
-                      Welcome, <strong className="text-[#0F172A]">{successPopup.name}</strong>. Your alumni record is saved in the portal.
+                      Welcome, <strong className="text-[#202938]">{successPopup.name}</strong>. Your alumni record is saved in the portal.
                     </p>
 
-                    <div className="mt-4 flex items-center gap-2 text-[11px] text-[#892C30] bg-emerald-50/90 border border-[#F2D5D6] px-3.5 py-1.5 rounded-xl font-medium">
+                    <div className="mt-4 flex items-center gap-2 text-[11px] text-[#14213D] bg-emerald-50/90 border border-[#CBD5E1] px-3.5 py-1.5 rounded-xl font-medium">
                       <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                       <span>Redirecting to Sign In page...</span>
                     </div>
@@ -457,7 +457,7 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                     <button
                       type="button"
                       onClick={handleGoToSignInNow}
-                      className="mt-4 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#6E1E22] text-white text-xs font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-1.5 cursor-pointer"
+                      className="mt-4 px-4 py-2 rounded-xl bg-[#202938] hover:bg-[#3157A4] text-white text-xs font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>Sign In Now</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -469,23 +469,23 @@ export const UserLoginModal: React.FC<UserLoginModalProps> = ({
                       initial={{ scale: 0.5, rotate: 8 }}
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                      className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0F172A] to-[#892C30] shadow-xl shadow-emerald-700/25 flex items-center justify-center mb-3.5 text-white"
+                      className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#202938] to-[#14213D] shadow-xl shadow-emerald-700/25 flex items-center justify-center mb-3.5 text-white"
                     >
                       <ShieldCheck className="w-9 h-9" />
                     </motion.div>
 
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FDF4F4] text-[#0F172A] text-[10px] font-bold uppercase tracking-wider font-tech mb-2 border border-emerald-300/60">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F7F9FC] text-[#202938] text-[10px] font-bold uppercase tracking-wider font-tech mb-2 border border-emerald-300/60">
                       Authentication Verified
                     </span>
 
-                    <h4 className="text-xl font-bold font-display text-[#0F172A] tracking-tight">
+                    <h4 className="text-xl font-bold font-display text-[#202938] tracking-tight">
                       Log in successfully!
                     </h4>
                     <p className="text-xs text-slate-600 mt-1.5 max-w-xs leading-relaxed">
-                      Welcome back, <strong className="text-[#0F172A]">{successPopup.name}</strong>. Accessing your alumni network...
+                      Welcome back, <strong className="text-[#202938]">{successPopup.name}</strong>. Accessing your alumni network...
                     </p>
 
-                    <div className="mt-4 flex items-center gap-2 text-[11px] text-[#892C30] font-medium">
+                    <div className="mt-4 flex items-center gap-2 text-[11px] text-[#14213D] font-medium">
                       <div className="w-3.5 h-3.5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
                       <span>Launching dashboard...</span>
                     </div>

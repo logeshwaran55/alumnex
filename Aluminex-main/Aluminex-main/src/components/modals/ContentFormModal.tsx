@@ -102,7 +102,7 @@ interface Props {
 }
 
 const inputCls =
-  "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#892C30] focus:ring-2 focus:ring-[#892C30]/20";
+  "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/20";
 
 /** One form for creating and editing user content in the News, Events, Articles, Tributes and Alumni categories. */
 export const ContentFormModal: React.FC<Props> = ({ isOpen, category, editing, onClose, onSaved }) => {
@@ -180,7 +180,7 @@ export const ContentFormModal: React.FC<Props> = ({ isOpen, category, editing, o
               aria-modal="true"
               aria-label={`${editing ? "Edit" : "Add"} ${CATEGORY_LABELS[category]}`}
             >
-              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-gradient-to-r from-[#0F172A] to-[#0F172A] text-white">
+              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-gradient-to-r from-[#202938] to-[#202938] text-white">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#CBD5E1]">{CATEGORY_LABELS[category]}</p>
                   <h3 className="text-base sm:text-lg font-bold">{editing ? "Edit your submission" : "Add new content"}</h3>
@@ -192,12 +192,12 @@ export const ContentFormModal: React.FC<Props> = ({ isOpen, category, editing, o
 
               {done ? (
                 <div className="p-8 text-center space-y-3">
-                  <div className="w-14 h-14 mx-auto rounded-full bg-[#FDF4F4] flex items-center justify-center">
-                    <CheckCircle2 className="w-8 h-8 text-[#6E1E22]" />
+                  <div className="w-14 h-14 mx-auto rounded-full bg-[#F7F9FC] flex items-center justify-center">
+                    <CheckCircle2 className="w-8 h-8 text-[#3157A4]" />
                   </div>
-                  <p className="text-base font-bold text-[#0F172A]">Submitted successfully</p>
+                  <p className="text-base font-bold text-[#202938]">Submitted successfully</p>
                   <p className="text-sm text-slate-600">{done}</p>
-                  <button type="button" onClick={onClose} className="mt-2 px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#6E1E22] text-white text-sm font-bold cursor-pointer transition-colors">
+                  <button type="button" onClick={onClose} className="mt-2 px-5 py-2.5 rounded-xl bg-[#202938] hover:bg-[#3157A4] text-white text-sm font-bold cursor-pointer transition-colors">
                     Done
                   </button>
                 </div>
@@ -213,7 +213,7 @@ export const ContentFormModal: React.FC<Props> = ({ isOpen, category, editing, o
                     <div key={f.key}>
                       <label htmlFor={`cf-${f.key}`} className="block text-xs font-bold text-slate-800 mb-1">
                         {f.label}
-                        {f.required && <span className="text-[#6E1E22]"> *</span>}
+                        {f.required && <span className="text-[#3157A4]"> *</span>}
                       </label>
                       {f.type === "textarea" ? (
                         <textarea id={`cf-${f.key}`} rows={f.rows || 4} value={values[f.key] || ""} placeholder={f.placeholder} maxLength={f.max} onChange={(e) => setValues((p) => ({ ...p, [f.key]: e.target.value }))} className={inputCls} />
@@ -234,7 +234,7 @@ export const ContentFormModal: React.FC<Props> = ({ isOpen, category, editing, o
                     <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
                       Cancel
                     </button>
-                    <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#6E1E22] text-white text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-60">
+                    <button type="submit" disabled={busy} className="px-5 py-2.5 rounded-xl bg-[#202938] hover:bg-[#3157A4] text-white text-sm font-bold flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-60">
                       {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                       <span>{busy ? "Saving..." : editing ? "Save changes" : "Submit for approval"}</span>
                     </button>

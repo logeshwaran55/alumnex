@@ -92,7 +92,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           >
             {/* Search Input Bar */}
             <div className="relative px-4 sm:px-5 py-3.5 sm:py-4 bg-white border-b border-slate-200 flex items-center gap-2.5 sm:gap-3">
-              <Search className="w-5 h-5 text-[#892C30] shrink-0" />
+              <Search className="w-5 h-5 text-[#14213D] shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -127,7 +127,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               
               {query.trim() === "" ? (
                 <div className="py-8 text-center">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#6E1E22] border border-emerald-100 flex items-center justify-center mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#3157A4] border border-emerald-100 flex items-center justify-center mx-auto mb-3">
                     <Sparkles className="w-6 h-6" />
                   </div>
                   <p className="text-sm font-bold font-sans text-slate-800">
@@ -148,7 +148,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                           setQuery(dept.split(" ")[0]);
                           handleSearchChange({ target: { value: dept.split(" ")[0] } } as any);
                         }}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold font-tech bg-slate-100 text-slate-700 hover:text-[#6E1E22] hover:bg-emerald-50 border border-slate-200 cursor-pointer transition-colors"
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold font-tech bg-slate-100 text-slate-700 hover:text-[#3157A4] hover:bg-emerald-50 border border-slate-200 cursor-pointer transition-colors"
                       >
                         {dept}
                       </motion.button>
@@ -167,8 +167,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   {/* Alumni Results */}
                   {results.alumni.length > 0 && (
                     <div>
-                      <span className="text-[11px] font-bold font-tech uppercase tracking-wider text-[#6E1E22] flex items-center gap-1.5 mb-2">
-                        <Award className="w-3.5 h-3.5 text-[#892C30]" />
+                      <span className="text-[11px] font-bold font-tech uppercase tracking-wider text-[#3157A4] flex items-center gap-1.5 mb-2">
+                        <Award className="w-3.5 h-3.5 text-[#14213D]" />
                         Ranked Alumni ({results.alumni.length})
                       </span>
                       <div className="space-y-1.5">
@@ -183,12 +183,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                             className="p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/80 hover:border-emerald-300 transition-colors flex items-center justify-between cursor-pointer group"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-[#FDF4F4] text-[#6E1E22] flex items-center justify-center font-bold font-tech text-xs">
+                              <div className="w-8 h-8 rounded-full bg-[#F7F9FC] text-[#3157A4] flex items-center justify-center font-bold font-tech text-xs">
                                 {alum.fallbackInitials}
                               </div>
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <h4 className="text-xs font-bold font-sans text-slate-900 group-hover:text-[#6E1E22]">
+                                  <h4 className="text-xs font-bold font-sans text-slate-900 group-hover:text-[#3157A4]">
                                     {alum.name}
                                   </h4>
                                   <span className="text-[10px] font-bold font-tech text-amber-900 bg-amber-100 px-1.5 py-0.2 rounded border border-amber-200">
@@ -200,7 +200,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                                 </p>
                               </div>
                             </div>
-                            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#892C30] group-hover:translate-x-0.5 transition-all" />
+                            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#14213D] group-hover:translate-x-0.5 transition-all" />
                           </motion.div>
                         ))}
                       </div>
@@ -233,7 +233,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                               <p className="text-[11px] text-slate-600 line-clamp-1 italic">
                                 &ldquo;{trib.tributeStory}&rdquo;
                               </p>
-                              <span className="text-[10px] text-[#6E1E22] font-sans font-medium">
+                              <span className="text-[10px] text-[#3157A4] font-sans font-medium">
                                 By {trib.authorName} ({trib.authorBatch})
                               </span>
                             </div>
@@ -252,7 +252,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             {/* Search Footer info */}
             <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-tech">
               <span>Tip: Press <kbd className="font-mono bg-white px-1 py-0.5 rounded border border-slate-200 text-slate-600">Esc</kbd> anytime to dismiss</span>
-              <span className="font-medium text-[#6E1E22]">Alumnex Unified PPG Index</span>
+              <span className="font-medium text-[#3157A4]">Alumnex Unified PPG Index</span>
             </div>
           </motion.div>
         </div>

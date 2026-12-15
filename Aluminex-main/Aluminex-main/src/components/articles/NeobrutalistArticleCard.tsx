@@ -100,7 +100,7 @@ export const NeobrutalistArticleCard: React.FC<NeobrutalistArticleCardProps> = (
           </div>
 
           {/* Heavy Uppercase Headline (Exact Typography Match to Framer Card) */}
-          <h2 className="font-sans font-black text-lg sm:text-xl md:text-2xl text-black dark:text-white leading-[1.25] tracking-tight uppercase line-clamp-3 group-hover:text-[#892C30] dark:group-hover:text-rose-400 transition-colors">
+          <h2 className="font-sans font-black text-lg sm:text-xl md:text-2xl text-black dark:text-white leading-[1.25] tracking-tight uppercase line-clamp-3 group-hover:text-[#14213D] dark:group-hover:text-rose-400 transition-colors">
             {article.title}
           </h2>
 
@@ -151,7 +151,7 @@ export const NeobrutalistArticleCard: React.FC<NeobrutalistArticleCardProps> = (
           </div>
 
           {/* Learn More Action Button with Thick Arrow */}
-          <div className="flex items-center gap-1 text-sm font-black text-black dark:text-white group-hover:text-[#892C30] dark:group-hover:text-rose-400 shrink-0">
+          <div className="flex items-center gap-1 text-sm font-black text-black dark:text-white group-hover:text-[#14213D] dark:group-hover:text-rose-400 shrink-0">
             <span className="uppercase tracking-wide">Learn more</span>
             <ArrowRight className="w-4 h-4 stroke-[3] group-hover:translate-x-1.5 transition-transform duration-200" />
           </div>

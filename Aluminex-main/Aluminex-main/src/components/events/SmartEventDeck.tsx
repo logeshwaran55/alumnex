@@ -117,7 +117,7 @@ export const SmartEventDeck: React.FC<SmartEventDeckProps> = ({
                     e.stopPropagation();
                     onClaimPass?.(event);
                   }}
-                  className="bg-[rgba(20,20,25,0.75)] hover:bg-[#892C30] text-white border border-white/25 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold backdrop-blur-xl shadow-lg flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer"
+                  className="bg-[rgba(20,20,25,0.75)] hover:bg-[#14213D] text-white border border-white/25 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold backdrop-blur-xl shadow-lg flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer"
                 >
                   <Ticket className="w-4 h-4 text-amber-300" />
                   <span>Claim Pass</span>
@@ -176,7 +176,7 @@ export const SmartEventDeck: React.FC<SmartEventDeckProps> = ({
               aria-label={`Go to event ${i + 1}`}
               className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
                 activeIndex === i
-                  ? "w-8 bg-[#892C30] dark:bg-rose-500"
+                  ? "w-8 bg-[#14213D] dark:bg-rose-500"
                   : "w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
               }`}
             />

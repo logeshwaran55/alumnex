@@ -36,7 +36,7 @@ export const TicketEventGridCard: React.FC<TicketEventGridCardProps> = ({
       <div className="w-full rounded-t-2xl bg-white dark:bg-slate-900 border-t border-x border-slate-200/90 dark:border-slate-800 p-5 shadow-xs">
         {/* Header: Category Badge & Time */}
         <div className="flex items-center justify-between gap-2 mb-2.5">
-          <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono uppercase tracking-wider bg-[#FDF4F4] text-[#892C30] border border-[#F2D5D6] dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900">
+          <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold font-mono uppercase tracking-wider bg-[#F7F9FC] text-[#14213D] border border-[#CBD5E1] dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900">
             {event.type}
           </span>
           <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1 font-mono">
@@ -46,14 +46,14 @@ export const TicketEventGridCard: React.FC<TicketEventGridCardProps> = ({
         </div>
 
         {/* Title */}
-        <h3 className="text-base sm:text-lg font-bold font-sans text-slate-900 dark:text-white group-hover:text-[#892C30] transition-colors leading-snug line-clamp-2 min-h-[48px]">
+        <h3 className="text-base sm:text-lg font-bold font-sans text-slate-900 dark:text-white group-hover:text-[#14213D] transition-colors leading-snug line-clamp-2 min-h-[48px]">
           {event.title}
         </h3>
 
         {/* Event Date, Venue & Attendees */}
         <div className="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-[#892C30] shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-[#14213D] shrink-0" />
             <span className="font-semibold text-slate-800 dark:text-slate-200 font-sans">
               {event.date}
             </span>
@@ -95,9 +95,9 @@ export const TicketEventGridCard: React.FC<TicketEventGridCardProps> = ({
       {/* 2. Perforation Tear Separator with True Semicircular Punch Notches */}
       <div className="relative w-full h-0 border-t-2 border-dashed border-slate-300 dark:border-slate-700 z-10">
         {/* Left Notch Circle */}
-        <div className="absolute -left-3 -top-3 w-6 h-6 rounded-full bg-[#F8FAFC] dark:bg-slate-950 border border-slate-300/80 dark:border-slate-700 shadow-inner z-20" />
+        <div className="absolute -left-3 -top-3 w-6 h-6 rounded-full bg-[#F7F9FC] dark:bg-slate-950 border border-slate-300/80 dark:border-slate-700 shadow-inner z-20" />
         {/* Right Notch Circle */}
-        <div className="absolute -right-3 -top-3 w-6 h-6 rounded-full bg-[#F8FAFC] dark:bg-slate-950 border border-slate-300/80 dark:border-slate-700 shadow-inner z-20" />
+        <div className="absolute -right-3 -top-3 w-6 h-6 rounded-full bg-[#F7F9FC] dark:bg-slate-950 border border-slate-300/80 dark:border-slate-700 shadow-inner z-20" />
       </div>
 
       {/* 3. Bottom Perforated Ticket Stub Compartment */}
@@ -143,7 +143,7 @@ export const TicketEventGridCard: React.FC<TicketEventGridCardProps> = ({
         <button
           type="button"
           onClick={() => onClaimPass?.(event)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#892C30] hover:bg-[#6E1E22] text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#14213D] hover:bg-[#3157A4] text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
         >
           <Ticket className="w-3.5 h-3.5 text-amber-200" />
           <span>Claim Pass</span>

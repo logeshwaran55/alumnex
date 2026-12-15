@@ -123,7 +123,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#EFF6FF] via-white to-[#F0FDFA] dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 border-b border-slate-200/90 dark:border-slate-800 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
       {/* Subtle Academic Drafting Grid Overlay */}
-      <div className="absolute inset-0 bg-[radial-gradient(#892C30_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.035] dark:opacity-[0.06] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#14213D_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.035] dark:opacity-[0.06] pointer-events-none" />
 
       {/* Ambient Lighting Gradient Blooms */}
       <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#0F766E]/[0.06] rounded-full blur-3xl pointer-events-none" />
@@ -139,16 +139,16 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
             
             {/* Journal Masthead Eyebrow */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 shadow-2xs mb-5 w-fit">
-              <BookOpen className="w-3.5 h-3.5 text-[#892C30]" />
+              <BookOpen className="w-3.5 h-3.5 text-[#14213D]" />
               <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200 tracking-wide font-sans">
                 {heroData.eyebrowBadge}
               </span>
             </div>
 
             {/* Creative Typography Headline */}
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-[1.08] mb-4">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#202938] dark:text-white leading-[1.08] mb-4">
               {heroData.headingPrefix}{" "}
-              <span className="font-serif italic font-normal text-[#892C30] dark:text-rose-400">
+              <span className="font-serif italic font-normal text-[#14213D] dark:text-rose-400">
                 {heroData.headingHighlight}
               </span>{" "}
               {heroData.headingSuffix}
@@ -169,7 +169,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={heroData.searchPlaceholder || "Search technical papers, topics, or alumni authors..."}
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-hidden focus:border-[#892C30] focus:ring-2 focus:ring-[#892C30]/20 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 shadow-xs transition-all"
+                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-hidden focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/20 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 shadow-xs transition-all"
               />
             </div>
 
@@ -180,7 +180,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
               <button
                 type="button"
                 onClick={onOpenSubmitArticle}
-                className="px-5 py-2.5 rounded-2xl font-bold font-sans text-xs sm:text-sm text-white bg-gradient-to-r from-[#892C30] to-[#0F172A] hover:from-[#6E1E22] hover:to-[#0F172A] shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-5 py-2.5 rounded-2xl font-bold font-sans text-xs sm:text-sm text-white bg-gradient-to-r from-[#14213D] to-[#202938] hover:from-[#3157A4] hover:to-[#202938] shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <Plus className="w-4 h-4 text-amber-300" />
                 <span>{heroData.primaryCtaText || "Submit Technical Article / White Paper"}</span>
@@ -204,7 +204,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
             {/* Micro-Stats Proof Row */}
             <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-3 gap-4 text-left">
               <div>
-                <div className="text-lg sm:text-2xl font-black text-[#0F172A] dark:text-white font-mono">
+                <div className="text-lg sm:text-2xl font-black text-[#202938] dark:text-white font-mono">
                   {heroData.stat1Value || `${totalArticlesCount}+ Papers`}
                 </div>
                 <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -213,7 +213,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
               </div>
 
               <div>
-                <div className="text-lg sm:text-2xl font-black text-[#892C30] dark:text-rose-400 font-mono">
+                <div className="text-lg sm:text-2xl font-black text-[#14213D] dark:text-rose-400 font-mono">
                   {heroData.stat2Value || "14,800+"}
                 </div>
                 <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">
@@ -241,7 +241,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
             {/* Top Selector Header */}
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-[#892C30]" />
+                <FileText className="w-4 h-4 text-[#14213D]" />
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 font-mono">
                   Featured Research Monograph
                 </span>
@@ -253,7 +253,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#892C30] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
+                    className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#14213D] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
                     aria-label="Previous paper"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -264,7 +264,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#892C30] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
+                    className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#14213D] hover:text-white flex items-center justify-center transition-colors cursor-pointer text-slate-600 dark:text-slate-300 shadow-2xs"
                     aria-label="Next paper"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -277,14 +277,14 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
             {currentArticle && (
               <div
                 onClick={() => onSelectArticle(currentArticle)}
-                className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0A0E1A] text-white border border-slate-700 shadow-2xl p-6 sm:p-7 group cursor-pointer flex flex-col justify-between min-h-[440px] sm:min-h-[480px]"
+                className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#202938] via-[#1E293B] to-[#0A0E1A] text-white border border-slate-700 shadow-2xl p-6 sm:p-7 group cursor-pointer flex flex-col justify-between min-h-[440px] sm:min-h-[480px]"
               >
                 {/* Academic Drafting Lines Background */}
                 <div className="absolute inset-0 bg-[radial-gradient(#ffffff15_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
                 {/* Top Journal Badges */}
                 <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-[#892C30] text-white shadow-xs">
+                  <span className="px-2.5 py-1 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-[#14213D] text-white shadow-xs">
                     {currentArticle.domain}
                   </span>
 
@@ -360,7 +360,7 @@ export const ArticlesHeroSection: React.FC<ArticlesHeroSectionProps> = ({
                       e.stopPropagation();
                       onSelectArticle(currentArticle);
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#892C30] via-[#BA382C] to-[#E25822] hover:brightness-110 shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#14213D] via-[#BA382C] to-[#E25822] hover:brightness-110 shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                   >
                     <span>Read Full Technical Monograph</span>
                     <ArrowRight className="w-3.5 h-3.5" />

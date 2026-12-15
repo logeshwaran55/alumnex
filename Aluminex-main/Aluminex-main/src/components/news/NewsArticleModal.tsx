@@ -72,7 +72,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
 
             {/* Category Pill Tag */}
             <div className="absolute top-4 left-4">
-              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#892C30] text-white shadow-md">
+              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[#14213D] text-white shadow-md">
                 {news.category}
               </span>
             </div>
@@ -117,7 +117,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight font-display mb-3">
                 {news.title}
               </h2>
-              <p className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300 leading-relaxed border-l-3 border-[#892C30] pl-3 py-1 bg-slate-50 dark:bg-slate-800/40 rounded-r-xl">
+              <p className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300 leading-relaxed border-l-3 border-[#14213D] pl-3 py-1 bg-slate-50 dark:bg-slate-800/40 rounded-r-xl">
                 {news.summary}
               </p>
             </div>
@@ -141,7 +141,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
             {/* Footer Actions */}
             <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <Building2 className="w-4 h-4 text-[#892C30]" />
+                <Building2 className="w-4 h-4 text-[#14213D]" />
                 <span>PPGIT Institutional Press Bureau • Saravanampatti Campus</span>
               </div>
 
@@ -155,7 +155,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
                 </button>
                 <button
                   onClick={onClose}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#892C30] hover:bg-[#6E1E22] text-white transition-colors cursor-pointer shadow-xs"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#14213D] hover:bg-[#3157A4] text-white transition-colors cursor-pointer shadow-xs"
                 >
                   Done Reading
                 </button>

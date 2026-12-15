@@ -235,7 +235,7 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
             <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3 min-w-0">
               {/* Author Credit */}
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#892C30] to-[#F15E2F] text-white flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-white/20">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14213D] to-[#16A6A0] text-white flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-white/20">
                   {tribute.authorInitials || tribute.authorName.charAt(0)}
                 </div>
                 <div className="min-w-0">

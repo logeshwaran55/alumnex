@@ -177,7 +177,7 @@ export const EventAttendanceSubmissionModal: React.FC<EventAttendanceSubmissionM
           className="w-full max-w-xl max-h-[94dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-2xl overflow-hidden"
         >
           {/* Header */}
-          <div className="relative p-6 sm:p-7 bg-gradient-to-r from-[#0F172A] via-[#892C30] to-[#6E1E22] text-white">
+          <div className="relative p-6 sm:p-7 bg-gradient-to-r from-[#202938] via-[#14213D] to-[#3157A4] text-white">
             <button
               type="button"
               onClick={handleClose}
@@ -209,15 +209,15 @@ export const EventAttendanceSubmissionModal: React.FC<EventAttendanceSubmissionM
                 animate={{ opacity: 1, scale: 1 }}
                 className="py-6 text-center space-y-5"
               >
-                <div className="w-16 h-16 rounded-full bg-[#FDF4F4] border border-emerald-300 text-[#892C30] flex items-center justify-center mx-auto shadow-inner">
+                <div className="w-16 h-16 rounded-full bg-[#F7F9FC] border border-emerald-300 text-[#14213D] flex items-center justify-center mx-auto shadow-inner">
                   <CheckCircle2 className="w-9 h-9" />
                 </div>
 
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-bold font-display text-[#0F172A]">
+                  <h3 className="text-xl sm:text-2xl font-bold font-display text-[#202938]">
                     Submission Received!
                   </h3>
-                  <p className="text-sm font-semibold text-[#892C30] mt-1">
+                  <p className="text-sm font-semibold text-[#14213D] mt-1">
                     Pending Administrative Review
                   </p>
                 </div>
@@ -260,7 +260,7 @@ export const EventAttendanceSubmissionModal: React.FC<EventAttendanceSubmissionM
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-full py-3 rounded-xl bg-[#0F172A] hover:bg-[#6E1E22] text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-[#202938] hover:bg-[#3157A4] text-white font-bold text-sm shadow-md transition-all cursor-pointer"
                 >
                   Done
                 </button>
@@ -340,7 +340,7 @@ export const EventAttendanceSubmissionModal: React.FC<EventAttendanceSubmissionM
                 {availableEvents.length > 0 && (
                   <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
                     <label className="block text-[11px] font-bold text-amber-900 uppercase tracking-wider mb-1 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#892C30]" />
+                      <Sparkles className="w-3 h-3 text-[#14213D]" />
                       Quick Select Campus Event
                     </label>
                     <div className="relative">
@@ -413,11 +413,11 @@ export const EventAttendanceSubmissionModal: React.FC<EventAttendanceSubmissionM
 
                 {/* Rating Reward Preview Note */}
                 <div className="pt-2">
-                  <div className="flex items-center gap-2 p-3 rounded-xl bg-gradient-to-r from-emerald-50 to-amber-50 border border-[#F2D5D6]/80 text-xs text-slate-700">
+                  <div className="flex items-center gap-2 p-3 rounded-xl bg-gradient-to-r from-emerald-50 to-amber-50 border border-[#CBD5E1]/80 text-xs text-slate-700">
                     <Award className="w-4 h-4 text-[#D97706] shrink-0" />
                     <span>
                       <strong>Half-Star Rating Reward:</strong> Approved attendance awards{" "}
-                      <span className="font-bold text-[#892C30]">+0.5 ★</span> to your directory profile.
+                      <span className="font-bold text-[#14213D]">+0.5 ★</span> to your directory profile.
                     </span>
                   </div>
                 </div>
@@ -427,7 +427,7 @@ export const EventAttendanceSubmissionModal: React.FC<EventAttendanceSubmissionM
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#0F172A] via-[#6E1E22] to-[#892C30] hover:opacity-95 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#202938] via-[#3157A4] to-[#14213D] hover:opacity-95 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     {loading ? (
                       <>

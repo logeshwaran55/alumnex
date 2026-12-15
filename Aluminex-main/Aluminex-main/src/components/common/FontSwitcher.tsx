@@ -68,7 +68,7 @@ export const FontSwitcher: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 15, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 450, damping: 28 }}
-              className="relative z-40 mb-3 w-72 rounded-2xl bg-[#0F172A] border border-emerald-500/30 p-3 shadow-2xl shadow-black/80 backdrop-blur-xl text-white"
+              className="relative z-40 mb-3 w-72 rounded-2xl bg-[#202938] border border-emerald-500/30 p-3 shadow-2xl shadow-black/80 backdrop-blur-xl text-white"
             >
               <div className="flex items-center justify-between pb-2 border-b border-emerald-500/20 mb-2">
                 <div className="flex items-center gap-2">
@@ -89,8 +89,8 @@ export const FontSwitcher: React.FC = () => {
                       onClick={() => applyFont(f.id)}
                       className={`w-full text-left p-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-2 border ${
                         isSelected
-                          ? "bg-[#0F172A]/80 border-[#F59E0B] shadow-md shadow-amber-950/40"
-                          : "bg-[#0F172A]/70 border-emerald-500/10 hover:bg-[#0F172A] hover:border-emerald-500/30"
+                          ? "bg-[#202938]/80 border-[#F59E0B] shadow-md shadow-amber-950/40"
+                          : "bg-[#202938]/70 border-emerald-500/10 hover:bg-[#202938] hover:border-emerald-500/30"
                       }`}
                     >
                       <div className="min-w-0">
@@ -123,7 +123,7 @@ export const FontSwitcher: React.FC = () => {
 
                       {isSelected && (
                         <div className="w-5 h-5 rounded-full bg-[#F59E0B] flex items-center justify-center shrink-0">
-                          <Check className="w-3 h-3 text-[#0F172A] stroke-[3]" />
+                          <Check className="w-3 h-3 text-[#202938] stroke-[3]" />
                         </div>
                       )}
                     </button>
@@ -144,7 +144,7 @@ export const FontSwitcher: React.FC = () => {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#0F172A] hover:bg-[#0F172A] border border-emerald-500/30 hover:border-[#F59E0B]/50 shadow-xl shadow-black/50 text-white text-xs font-bold font-tech backdrop-blur-md cursor-pointer transition-all group"
+        className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#202938] hover:bg-[#202938] border border-emerald-500/30 hover:border-[#F59E0B]/50 shadow-xl shadow-black/50 text-white text-xs font-bold font-tech backdrop-blur-md cursor-pointer transition-all group"
       >
         <div className="w-5 h-5 rounded-full bg-[#F59E0B]/20 flex items-center justify-center text-[#FBBF24] group-hover:rotate-12 transition-transform">
           <Sparkles className="w-3 h-3 fill-[#FBBF24]" />

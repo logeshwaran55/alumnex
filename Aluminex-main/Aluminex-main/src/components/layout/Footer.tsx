@@ -44,7 +44,7 @@ function renderInitiativeIcon(name?: string) {
       return <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
     case "shield":
     case "shieldcheck":
-      return <ShieldCheck className="w-3.5 h-3.5 text-[#F15E2F] shrink-0" />;
+      return <ShieldCheck className="w-3.5 h-3.5 text-[#16A6A0] shrink-0" />;
     default:
       return <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />;
   }
@@ -81,8 +81,8 @@ const QUICK_LINKS = [
 
 const FooterHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div>
-    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 font-mono">{children}</h4>
-    <span className="mt-1.5 block h-0.5 w-6 bg-gray-900" />
+    <h4 className="text-xs font-bold uppercase tracking-wider text-[#14213D] font-mono">{children}</h4>
+    <span className="mt-1.5 block h-0.5 w-6 bg-[#16A6A0]" />
   </div>
 );
 
@@ -142,7 +142,7 @@ export const Footer: React.FC = () => {
     .replace("{year}", new Date().getFullYear().toString());
 
   return (
-    <footer suppressHydrationWarning className="relative overflow-hidden bg-gradient-to-b from-white via-gray-50 to-gray-100 text-gray-800 border-t border-gray-200">
+    <footer suppressHydrationWarning className="relative overflow-hidden bg-gradient-to-b from-white to-[#F7F9FC] text-[#202938] border-t border-slate-200">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
 
@@ -153,14 +153,12 @@ export const Footer: React.FC = () => {
               <img
                 src={withBasePath(footerData.logoImageUrl)}
                 alt={footerData.brandTitle || "Alumnex Logo"}
-                className="h-9 w-auto object-contain grayscale contrast-125"
+                className="h-9 w-auto object-contain"
               />
             ) : (
-              <div className="grayscale contrast-125">
-                <AlumnexLogo size="md" showTagline={true} isLightOnDark={false} />
-              </div>
+              <AlumnexLogo size="md" showTagline={true} isLightOnDark={false} />
             )}
-            <p className="text-xs text-gray-600 leading-relaxed max-w-xs">
+            <p className="text-xs text-[#718096] leading-relaxed max-w-xs">
               {footerData.brandDescription}
             </p>
 
@@ -172,7 +170,7 @@ export const Footer: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.label}
-                  className="w-7 h-7 rounded-full border border-gray-300 bg-white text-gray-800 flex items-center justify-center text-xs font-bold hover:bg-gray-900 hover:text-white hover:border-gray-900 transition-all shadow-2xs"
+                  className="w-7 h-7 rounded-full border border-slate-200 bg-white text-[#3157A4] flex items-center justify-center text-xs font-bold hover:bg-[#14213D] hover:text-white hover:border-[#14213D] transition-all shadow-2xs"
                 >
                   {s.glyph}
                 </a>
@@ -188,9 +186,9 @@ export const Footer: React.FC = () => {
                 <li key={label}>
                   <a
                     href={withBasePath(href)}
-                    className="group flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+                    className="group flex items-center gap-2 text-[#718096] hover:text-[#14213D] transition-colors"
                   >
-                    <Icon className="w-3.5 h-3.5 text-gray-700 shrink-0" />
+                    <Icon className="w-3.5 h-3.5 text-[#3157A4] shrink-0" />
                     <span className="group-hover:translate-x-0.5 transition-transform">{label}</span>
                   </a>
                 </li>
@@ -201,26 +199,26 @@ export const Footer: React.FC = () => {
           {/* Col 3: Contact & Campus */}
           <div>
             <FooterHeading>Contact Us</FooterHeading>
-            <div className="mt-3.5 space-y-2 text-xs text-gray-600">
+            <div className="mt-3.5 space-y-2 text-xs text-[#718096]">
               {footerData.email && (
                 <div className="flex items-center gap-2.5">
-                  <Mail className="w-3.5 h-3.5 text-gray-700 shrink-0" />
-                  <a href={`mailto:${footerData.email}`} className="hover:text-gray-900 transition-colors break-all">
+                  <Mail className="w-3.5 h-3.5 text-[#16A6A0] shrink-0" />
+                  <a href={`mailto:${footerData.email}`} className="hover:text-[#14213D] transition-colors break-all">
                     {footerData.email}
                   </a>
                 </div>
               )}
               {footerData.phone && (
                 <div className="flex items-center gap-2.5">
-                  <Phone className="w-3.5 h-3.5 text-gray-700 shrink-0" />
-                  <a href={`tel:${footerData.phone.replace(/\s+/g, "")}`} className="hover:text-gray-900 transition-colors">
+                  <Phone className="w-3.5 h-3.5 text-[#16A6A0] shrink-0" />
+                  <a href={`tel:${footerData.phone.replace(/\s+/g, "")}`} className="hover:text-[#14213D] transition-colors">
                     {footerData.phone}
                   </a>
                 </div>
               )}
               {footerData.campusAddress && (
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-3.5 h-3.5 mt-0.5 text-gray-700 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 mt-0.5 text-[#16A6A0] shrink-0" />
                   <span className="leading-snug">{footerData.campusAddress}</span>
                 </div>
               )}
@@ -230,7 +228,7 @@ export const Footer: React.FC = () => {
           {/* Col 4: Stay Connected & Accreditation */}
           <div>
             <FooterHeading>Stay Connected</FooterHeading>
-            <p className="mt-3.5 text-xs text-gray-500">
+            <p className="mt-3.5 text-xs text-[#718096]">
               Get the latest events, alumni dispatches, and reunion updates.
             </p>
             <form
@@ -242,9 +240,9 @@ export const Footer: React.FC = () => {
                 window.location.href = `mailto:${to}?subject=${encodeURIComponent("Subscribe me to Alumnex updates")}&body=${encodeURIComponent(`Please add ${value} to the Alumnex updates list.`)}`;
                 setSubscribeEmail("");
               }}
-              className="mt-2.5 flex items-center rounded-lg border border-gray-300 bg-white pl-2.5 pr-1 py-1"
+              className="mt-2.5 flex items-center rounded-lg border border-slate-200 bg-white pl-2.5 pr-1 py-1"
             >
-              <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <Mail className="w-3.5 h-3.5 text-[#718096] shrink-0" />
               <input
                 type="email"
                 required
@@ -252,17 +250,17 @@ export const Footer: React.FC = () => {
                 onChange={(e) => setSubscribeEmail(e.target.value)}
                 placeholder="Enter email address"
                 aria-label="Email address"
-                className="min-w-0 flex-1 bg-transparent px-2 text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent px-2 text-xs text-[#202938] placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="submit"
-                className="shrink-0 inline-flex items-center gap-1 rounded-md bg-gray-900 hover:bg-gray-800 px-2.5 py-1 text-[11px] font-bold text-white transition-colors cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1 rounded-md bg-[#14213D] hover:bg-[#3157A4] px-2.5 py-1 text-[11px] font-bold text-white transition-colors cursor-pointer"
               >
                 Join <ArrowRight className="w-3 h-3" />
               </button>
             </form>
-            <div className="mt-3 flex items-center gap-2 text-[11px] text-gray-500">
-              <ShieldCheck className="w-3.5 h-3.5 text-gray-700 shrink-0" />
+            <div className="mt-3 flex items-center gap-2 text-[11px] text-[#718096]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#16A6A0] shrink-0" />
               <span>AICTE Approved · Anna University Affiliated</span>
             </div>
           </div>
@@ -271,7 +269,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Standard Slim Bottom Bar */}
-      <div className="border-t border-gray-200 bg-gray-900 text-gray-200">
+      <div className="border-t border-slate-200 bg-[#14213D] text-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <p className="text-center sm:text-left">{copyrightFormatted}</p>
           <div className="flex items-center flex-wrap justify-center gap-x-3 gap-y-1">

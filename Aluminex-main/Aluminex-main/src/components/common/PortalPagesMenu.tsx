@@ -298,7 +298,7 @@ export const PortalPagesMenu: React.FC<PortalPagesMenuProps> = ({
                       key={inst.id}
                       type="button"
                       onClick={() => handleCampusPick(inst.id)}
-                      className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#FDF4F4] hover:text-[#892C30] dark:hover:bg-slate-800 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                      className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-[#F7F9FC] hover:text-[#14213D] dark:hover:bg-slate-800 transition-colors flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <span className="truncate">{inst.name}</span>
                       {inst.category && (

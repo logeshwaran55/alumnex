@@ -123,7 +123,7 @@ export const SmartEventCard: React.FC<SmartEventCardProps> = ({
             e.stopPropagation();
             onClaimPass?.(event);
           }}
-          className="bg-[rgba(20,20,25,0.75)] hover:bg-[#892C30] text-white border border-white/25 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold backdrop-blur-xl shadow-lg flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer shrink-0"
+          className="bg-[rgba(20,20,25,0.75)] hover:bg-[#14213D] text-white border border-white/25 rounded-2xl px-4 py-2 text-xs sm:text-sm font-semibold backdrop-blur-xl shadow-lg flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer shrink-0"
           aria-label={`Claim pass for ${event.title}`}
         >
           <Ticket className="w-4 h-4 text-amber-300" />
@@ -178,7 +178,7 @@ export const SmartEventCard: React.FC<SmartEventCardProps> = ({
             )}
           </div>
 
-          <div className="w-7 h-7 rounded-full bg-white/15 group-hover:bg-[#892C30] text-white flex items-center justify-center transition-colors shrink-0 shadow-xs">
+          <div className="w-7 h-7 rounded-full bg-white/15 group-hover:bg-[#14213D] text-white flex items-center justify-center transition-colors shrink-0 shadow-xs">
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
         </div>

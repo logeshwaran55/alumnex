@@ -57,7 +57,7 @@ export default function NewsPage() {
   }, []);
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
@@ -72,11 +72,11 @@ export default function NewsPage() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             {/* Left Masthead Branding */}
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#892C30]/10 text-[#892C30] text-[11px] font-extrabold uppercase tracking-widest mb-1.5">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#14213D]/10 text-[#14213D] text-[11px] font-extrabold uppercase tracking-widest mb-1.5">
                 <Newspaper className="w-3.5 h-3.5" />
                 <span>{settings.pageBadge}</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F172A] tracking-tight font-display">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#202938] tracking-tight font-display">
                 {settings.pageTitle}
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">

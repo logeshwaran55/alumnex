@@ -45,7 +45,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#111827] font-sans selection:bg-[#0F766E] selection:text-white transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938] font-sans selection:bg-[#3157A4] selection:text-white transition-colors duration-200">
       
       {/* Collegiate Alumni Header Navigation */}
       <Header

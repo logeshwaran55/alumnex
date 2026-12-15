@@ -28,16 +28,16 @@ import { withBasePath } from "@/lib/basePath";
 
 const CARD_THEMES = [
   {
-    hero: "from-[#892C30] via-[#b9565a] to-[#e8c987]",
-    overlay: "from-[#892C30]/55 via-transparent to-transparent",
+    hero: "from-[#14213D] via-[#b9565a] to-[#e8c987]",
+    overlay: "from-[#14213D]/55 via-transparent to-transparent",
     tint: "from-white via-white to-[#fbeaea] dark:from-slate-900 dark:to-slate-900",
     tagline: "Alumnus",
     sub: "Ideas · People · Impact",
     swoosh: true,
-    role: "text-[#892C30] dark:text-rose-300",
-    quoteBorder: "border-[#892C30]",
-    button: "bg-[#892C30] hover:bg-[#6E1E22]",
-    ring: "border-[#F2D5D6] dark:border-slate-700",
+    role: "text-[#14213D] dark:text-rose-300",
+    quoteBorder: "border-[#14213D]",
+    button: "bg-[#14213D] hover:bg-[#3157A4]",
+    ring: "border-[#CBD5E1] dark:border-slate-700",
   },
   {
     hero: "from-sky-300 via-indigo-300 to-blue-100",
@@ -154,16 +154,16 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({ alumni, priority = false
           <div className="flex items-center gap-1.5 min-w-0">
             <span
               className={`inline-flex items-center justify-center px-2.5 h-7 rounded-lg font-black text-[11px] shrink-0 ${alumni.id.startsWith("custom-")
-                  ? "bg-[#892C30] text-white"
+                  ? "bg-[#14213D] text-white"
                   : alumni.rank <= 3
                     ? "bg-amber-100 text-amber-900 border border-amber-300"
-                    : "bg-white/90 text-[#892C30] border border-[#F2D5D6]"
+                    : "bg-white/90 text-[#14213D] border border-[#CBD5E1]"
                 }`}
             >
               {alumni.id.startsWith("custom-") ? "NEW" : `#${alumni.rank}`}
             </span>
             <span className="px-2.5 h-7 rounded-full text-[10px] font-bold bg-white/95 text-slate-800 flex items-center gap-1 shrink-0 shadow-sm">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#892C30] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#14213D] shrink-0" />
               <span>
                 {alumni.collegeShort
                   ? alumni.collegeShort.replace(/\s*\(.*?\)/, "").trim()

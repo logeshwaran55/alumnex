@@ -58,7 +58,7 @@ export const CommunityPulseBar: React.FC = () => {
     <div className="bg-[#FAFAFA] dark:bg-slate-900/90 border-b border-stone-200/80 dark:border-slate-800 text-stone-700 dark:text-gray-300 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4 flex-wrap text-xs">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#892C30] dark:bg-emerald-400 shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#14213D] dark:bg-emerald-400 shrink-0" />
           <span className="font-semibold text-stone-900 dark:text-gray-100">
             PPGIT Alumni Registry Pulse
           </span>

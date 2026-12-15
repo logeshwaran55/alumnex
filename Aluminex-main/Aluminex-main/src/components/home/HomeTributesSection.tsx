@@ -108,7 +108,7 @@ export const HomeTributesSection: React.FC<HomeTributesSectionProps> = ({ showHe
         />
       )}
 
-      <section className="py-14 sm:py-20 bg-gray-50 border-t border-gray-200 transition-colors relative overflow-hidden">
+      <section className="py-14 sm:py-20 bg-[#F7F9FC] border-t border-slate-200 transition-colors relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Section Header */}
         <SectionHeader
@@ -138,23 +138,23 @@ export const HomeTributesSection: React.FC<HomeTributesSectionProps> = ({ showHe
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4, delay: 0.15 }}
-          className="mt-8 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 hover:shadow-sm transition-shadow shadow-xs"
+          className="mt-8 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 hover:shadow-sm transition-shadow shadow-xs"
         >
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 min-w-0">
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-              <div className="w-10 h-10 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5 text-gray-800" />
+              <div className="w-10 h-10 rounded-xl bg-[#3157A4]/10 border border-[#3157A4]/20 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-[#3157A4]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <h4 className="text-sm sm:text-base font-bold text-gray-900 leading-tight truncate">
+                  <h4 className="text-sm sm:text-base font-bold text-[#14213D] leading-tight truncate">
                     Honor a Professor Who Inspired Your Journey
                   </h4>
-                  <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-700 border border-gray-200">
+                  <span className="shrink-0 rounded-full bg-[#16A6A0]/10 px-2 py-0.5 text-[10px] font-bold text-[#16A6A0] border border-[#16A6A0]/20">
                     Verified
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-[#718096] truncate">
                   Pen your heartfelt gratitude letter or submit an archival campus memory for institutional publication.
                 </p>
               </div>
@@ -163,7 +163,7 @@ export const HomeTributesSection: React.FC<HomeTributesSectionProps> = ({ showHe
             <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
               <Link
                 href="/tributes"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 active:scale-95 text-white text-xs font-bold transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14213D] hover:bg-[#3157A4] active:scale-95 text-white text-xs font-bold transition-all shadow-xs"
               >
                 <span>Write a Tribute</span>
                 <ArrowRight className="w-3.5 h-3.5" />

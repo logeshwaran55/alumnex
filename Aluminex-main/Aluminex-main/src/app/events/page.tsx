@@ -20,7 +20,7 @@ export default function EventsPage() {
   const [rsvpEvent, setRsvpEvent] = useState<EventItem | null>(null);
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}

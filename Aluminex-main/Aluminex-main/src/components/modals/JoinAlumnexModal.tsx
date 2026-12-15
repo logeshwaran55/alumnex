@@ -132,7 +132,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
               className="relative w-full max-w-xl my-0 sm:my-auto mx-auto max-h-[88dvh] sm:max-h-[90vh] flex flex-col bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 text-left"
             >
             {/* Header */}
-            <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-4 sm:pb-5 bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#0F172A] text-white flex flex-col shrink-0">
+            <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-4 sm:pb-5 bg-gradient-to-r from-[#202938] via-[#202938] to-[#202938] text-white flex flex-col shrink-0">
               {/* Mobile Drag Indicator Pill (PRD Section 5.7) */}
               <div className="w-12 h-1.5 bg-white/40 rounded-full mx-auto mb-3 sm:hidden" />
               <div className="flex items-center justify-between">
@@ -167,7 +167,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
                 animate={{ opacity: 1, scale: 1 }}
                 className="p-8 text-center space-y-3"
               >
-                <div className="w-16 h-16 rounded-full bg-[#FDF4F4] text-[#6E1E22] flex items-center justify-center mx-auto ring-8 ring-emerald-50 border border-[#F2D5D6]">
+                <div className="w-16 h-16 rounded-full bg-[#F7F9FC] text-[#3157A4] flex items-center justify-center mx-auto ring-8 ring-emerald-50 border border-[#CBD5E1]">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-bold font-sans text-slate-900">
@@ -187,7 +187,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
                 
                 {/* Step indicator */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-3 border-b border-slate-100 text-xs font-sans">
-                  <span className="font-bold text-[#6E1E22]">
+                  <span className="font-bold text-[#3157A4]">
                     Step {step} of 2: {step === 1 ? "Alma Mater Verification" : "Professional & Mentorship Profile"}
                   </span>
                   <span className="text-slate-400 text-[11px] sm:text-xs">Takes ~60 seconds</span>
@@ -212,7 +212,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
                           placeholder="e.g. Aravind Swaminathan"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#892C30]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#14213D]"
                           required
                         />
                       </div>
@@ -277,7 +277,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
                           type="submit"
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.96 }}
-                          className="w-full py-3 rounded-xl text-xs font-bold font-sans text-white bg-[#892C30] hover:bg-[#892C30] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full py-3 rounded-xl text-xs font-bold font-sans text-white bg-[#14213D] hover:bg-[#14213D] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <span>Proceed to Professional Details</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -342,7 +342,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
                             Profile Photo (Optional)
                           </label>
                           {photoPreview && (
-                            <span className="text-[10px] font-bold text-[#892C30] bg-emerald-50 px-2 py-0.5 rounded-md border border-[#F2D5D6] flex items-center gap-1">
+                            <span className="text-[10px] font-bold text-[#14213D] bg-emerald-50 px-2 py-0.5 rounded-md border border-[#CBD5E1] flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Custom Cropped
                             </span>
                           )}
@@ -441,7 +441,7 @@ export const JoinAlumnexModal: React.FC<JoinAlumnexModalProps> = ({
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
                           type="submit"
-                          className="px-6 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-bold flex items-center gap-2 shadow-md hover:bg-[#6E1E22] transition-all cursor-pointer"
+                          className="px-6 py-2.5 rounded-xl bg-[#202938] text-white text-xs font-bold flex items-center gap-2 shadow-md hover:bg-[#3157A4] transition-all cursor-pointer"
                         >
                           <span>Complete &amp; Submit Profile</span>
                           <CheckCircle2 className="w-4 h-4 text-emerald-400" />

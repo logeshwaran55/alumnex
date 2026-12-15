@@ -74,7 +74,7 @@ export default function ArticlesPage() {
   }, [articlesList, searchQuery]);
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
@@ -95,7 +95,7 @@ export default function ArticlesPage() {
       <section id="publications" className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 w-full">
         {/* Section Header */}
         <div className="flex items-center justify-between pb-4 mb-8 border-b border-slate-200">
-          <div className="flex items-center gap-2 border-l-4 border-[#892C30] pl-3">
+          <div className="flex items-center gap-2 border-l-4 border-[#14213D] pl-3">
             <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-wide text-slate-900 font-sans">
               Peer-Reviewed Technical Monographs & White Papers ({filteredArticles.length})
             </h2>

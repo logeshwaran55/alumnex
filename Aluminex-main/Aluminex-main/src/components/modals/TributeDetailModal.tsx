@@ -195,7 +195,7 @@ export const TributeDetailModal: React.FC<TributeDetailModalProps> = ({
               {/* Professor Header Info */}
               <div className="border-b border-slate-100 dark:border-slate-800 pb-5">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold font-sans bg-rose-50 dark:bg-rose-950/60 text-[#892C30] dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 flex items-center gap-1.5">
+                  <span className="px-3 py-1 rounded-full text-xs font-bold font-sans bg-rose-50 dark:bg-rose-950/60 text-[#14213D] dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 flex items-center gap-1.5">
                     <GraduationCap className="w-3.5 h-3.5" />
                     {tribute.collegeName}
                   </span>
@@ -237,7 +237,7 @@ export const TributeDetailModal: React.FC<TributeDetailModalProps> = ({
               {/* Author Recognition Section */}
               <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#892C30] via-[#BA382C] to-[#F15E2F] text-white flex items-center justify-center font-bold text-base shadow-md shrink-0 ring-2 ring-white dark:ring-slate-700">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#14213D] via-[#BA382C] to-[#16A6A0] text-white flex items-center justify-center font-bold text-base shadow-md shrink-0 ring-2 ring-white dark:ring-slate-700">
                     {tribute.authorInitials || tribute.authorName.charAt(0)}
                   </div>
                   <div className="min-w-0">
@@ -328,7 +328,7 @@ export const TributeDetailModal: React.FC<TributeDetailModalProps> = ({
                     onClose();
                     onOpenWriteTribute();
                   }}
-                  className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#892C30] hover:bg-[#6E1E22] text-white transition-all flex items-center gap-2 cursor-pointer shadow-sm ml-auto"
+                  className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#14213D] hover:bg-[#3157A4] text-white transition-all flex items-center gap-2 cursor-pointer shadow-sm ml-auto"
                 >
                   <PenTool className="w-4 h-4" />
                   <span>Write Your Tribute</span>

@@ -72,7 +72,7 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
               className="relative w-full max-w-3xl my-0 sm:my-auto mx-auto max-h-[92dvh] sm:max-h-[90vh] flex flex-col bg-white text-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 text-left"
             >
               {/* Modal Header (Compact on mobile so full content fits) */}
-              <div className="relative px-3.5 sm:px-6 pt-2 sm:pt-6 pb-2.5 sm:pb-6 bg-gradient-to-r from-[#0F172A] via-[#0F172A] to-[#0F172A] text-white shrink-0">
+              <div className="relative px-3.5 sm:px-6 pt-2 sm:pt-6 pb-2.5 sm:pb-6 bg-gradient-to-r from-[#202938] via-[#202938] to-[#202938] text-white shrink-0">
                 {/* Mobile Drag Indicator Pill (PRD Section 5.7) */}
                 <div className="w-10 h-1 bg-white/40 rounded-full mx-auto mb-2 sm:hidden" />
 
@@ -88,8 +88,8 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                 <div className="flex flex-row items-center gap-3 sm:gap-6 pr-7 sm:pr-0">
                   {/* Circular Portrait with Concentric Orbital Gradient Ring & Floating Shield Badge */}
                   <div className="relative shrink-0">
-                    <div className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full p-1 sm:p-1.5 bg-gradient-to-tr from-[#892C30] via-[#C93B32] to-[#F15E2F] shadow-lg">
-                      <div className="w-full h-full rounded-full overflow-hidden relative bg-[#0F172A]">
+                    <div className="relative w-16 h-16 sm:w-28 sm:h-28 rounded-full p-1 sm:p-1.5 bg-gradient-to-tr from-[#14213D] via-[#C93B32] to-[#16A6A0] shadow-lg">
+                      <div className="w-full h-full rounded-full overflow-hidden relative bg-[#202938]">
                         {!imgError && Boolean(alumni.avatarUrl) ? (
                           <Image
                             src={withBasePath(alumni.avatarUrl)}
@@ -101,7 +101,7 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                             onError={() => setImgError(true)}
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#0F172A] flex items-center justify-center text-white font-bold text-lg sm:text-2xl font-display">
+                          <div className="w-full h-full bg-[#202938] flex items-center justify-center text-white font-bold text-lg sm:text-2xl font-display">
                             {alumni.fallbackInitials}
                           </div>
                         )}
@@ -109,14 +109,14 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                     </div>
 
                     {/* Floating Shield Check Badge */}
-                    <div className="absolute -top-1 -left-1 sm:-top-1.5 sm:-left-1.5 p-1 sm:p-1.5 rounded-full bg-white text-[#892C30] shadow-md border border-white/80" title="PPG 100% Verified Alumnus">
+                    <div className="absolute -top-1 -left-1 sm:-top-1.5 sm:-left-1.5 p-1 sm:p-1.5 rounded-full bg-white text-[#14213D] shadow-md border border-white/80" title="PPG 100% Verified Alumnus">
                       <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     </div>
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-                      <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-xs font-black font-tech bg-[#FBBF24] text-[#0F172A]">
+                      <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-xs font-black font-tech bg-[#FBBF24] text-[#202938]">
                         Rank #{alumni.rank}
                       </span>
                       <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-xs font-bold font-sans bg-white/15 text-white border border-white/20 flex items-center gap-0.5 sm:gap-1">
@@ -168,8 +168,8 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
 
                 {/* Executive Bio */}
                 <div>
-                  <h4 className="text-[11px] sm:text-xs font-bold font-tech uppercase tracking-wider text-[#6E1E22] mb-1 sm:mb-2 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#892C30]" />
+                  <h4 className="text-[11px] sm:text-xs font-bold font-tech uppercase tracking-wider text-[#3157A4] mb-1 sm:mb-2 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#14213D]" />
                     Executive Profile & Domain
                   </h4>
                   <p className="text-xs sm:text-sm text-[#475569] leading-relaxed font-normal">
@@ -190,7 +190,7 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                             <span className="p-1 sm:p-1.5 rounded-xl bg-amber-500/20 text-amber-800 border border-amber-400/30">
                               <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-amber-500 text-amber-600" />
                             </span>
-                            <h4 className="text-xs sm:text-base font-extrabold font-sans text-[#0F172A]">
+                            <h4 className="text-xs sm:text-base font-extrabold font-sans text-[#202938]">
                               College Alumni Event Participation
                             </h4>
                           </div>
@@ -255,7 +255,7 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                               >
                                 <div>
                                   <div className="flex items-center justify-between gap-2 mb-1">
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold font-tech uppercase bg-[#FDF4F4] text-emerald-900 border border-emerald-300/60">
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold font-tech uppercase bg-[#F7F9FC] text-emerald-900 border border-emerald-300/60">
                                       {event.eventType}
                                     </span>
                                     <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black font-tech bg-amber-100 text-amber-900 border border-amber-300">
@@ -286,14 +286,14 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
 
 
                 {/* Official College Endorsement */}
-                <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/70 border-l-4 border-[#892C30]">
+                <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/70 border-l-4 border-[#14213D]">
                   <div className="flex items-start gap-2">
-                    <Quote className="w-4 h-4 sm:w-5 sm:h-5 text-[#892C30] shrink-0 mt-0.5" />
+                    <Quote className="w-4 h-4 sm:w-5 sm:h-5 text-[#14213D] shrink-0 mt-0.5" />
                     <div>
                       <p className="text-[11px] sm:text-sm text-slate-700 italic leading-relaxed">
                         &ldquo;{alumni.endorsement.quote}&rdquo;
                       </p>
-                      <div className="mt-1.5 text-[11px] sm:text-xs font-bold text-[#6E1E22] font-sans">
+                      <div className="mt-1.5 text-[11px] sm:text-xs font-bold text-[#3157A4] font-sans">
                         — {alumni.endorsement.endorsedBy},{" "}
                         <span className="text-slate-500 font-normal">{alumni.endorsement.designation}</span>
                         <span className="text-slate-400 font-normal ml-1 sm:ml-2">({alumni.endorsement.date})</span>
@@ -304,15 +304,15 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
 
                 {/* Career Milestones Timeline */}
                 <div>
-                  <h4 className="text-[11px] sm:text-xs font-bold font-tech uppercase tracking-wider text-[#6E1E22] mb-2 sm:mb-3 flex items-center gap-1.5">
-                    <Briefcase className="w-3.5 h-3.5 text-[#892C30]" />
+                  <h4 className="text-[11px] sm:text-xs font-bold font-tech uppercase tracking-wider text-[#3157A4] mb-2 sm:mb-3 flex items-center gap-1.5">
+                    <Briefcase className="w-3.5 h-3.5 text-[#14213D]" />
                     Career Journey Milestones
                   </h4>
                   <div className="relative pl-5 sm:pl-6 space-y-2.5 sm:space-y-4 border-l-2 border-slate-200">
                     {alumni.careerMilestones.map((m, idx) => (
                       <div key={idx} className="relative group">
-                        <div className="absolute -left-[27px] sm:-left-[31px] top-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-white border-2 border-[#892C30] group-hover:scale-125 transition-transform" />
-                        <span className="text-[9px] sm:text-[10px] font-bold text-[#6E1E22] font-tech">
+                        <div className="absolute -left-[27px] sm:-left-[31px] top-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-white border-2 border-[#14213D] group-hover:scale-125 transition-transform" />
+                        <span className="text-[9px] sm:text-[10px] font-bold text-[#3157A4] font-tech">
                           {m.year}
                         </span>
                         <h5 className="text-[11px] sm:text-xs font-bold font-sans text-slate-900 leading-tight">

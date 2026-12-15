@@ -256,19 +256,19 @@ export default function CreateAlumniPage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
       <Header
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenJoinModal={() => {}}
       />
 
       {/* Top Banner */}
-      <section className="pt-10 pb-8 bg-gradient-to-b from-[#F8FAFC] via-[#F8FAFC] to-[#F8FAFC] border-b border-slate-200/80">
+      <section className="pt-10 pb-8 bg-gradient-to-b from-[#F7F9FC] via-[#F7F9FC] to-[#F7F9FC] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 mb-3">
             <Link
               href="/directory"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A] hover:text-[#0F172A] bg-white px-3 py-1.5 rounded-full border border-[#CBD5E1] shadow-2xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#202938] hover:text-[#202938] bg-white px-3 py-1.5 rounded-full border border-[#CBD5E1] shadow-2xs transition-all cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Alumni Directory
             </Link>
@@ -276,11 +276,11 @@ export default function CreateAlumniPage() {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] shadow-2xs mb-2">
-                <UserPlus className="w-3.5 h-3.5 text-[#892C30]" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#CBD5E1] text-xs font-bold text-[#202938] shadow-2xs mb-2">
+                <UserPlus className="w-3.5 h-3.5 text-[#14213D]" />
                 <span>Alumni Registration & Community Feed</span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#202938] tracking-tight">
                 Create Your Profile & Post to Directory
               </h1>
               <p className="mt-2 text-sm text-slate-600 max-w-2xl font-sans">
@@ -307,12 +307,12 @@ export default function CreateAlumniPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="max-w-xl mx-auto bg-white rounded-3xl p-8 sm:p-12 text-center border border-[#F2D5D6] shadow-xl space-y-4"
+            className="max-w-xl mx-auto bg-white rounded-3xl p-8 sm:p-12 text-center border border-[#CBD5E1] shadow-xl space-y-4"
           >
             <div className="w-20 h-20 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto ring-8 ring-amber-50 border border-amber-300">
               <CheckCircle2 className="w-10 h-10 text-amber-600" />
             </div>
-            <h2 className="text-2xl font-extrabold text-[#0F172A] font-display">
+            <h2 className="text-2xl font-extrabold text-[#202938] font-display">
               Profile Submitted for Admin Approval! ⏳
             </h2>
             <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -321,7 +321,7 @@ export default function CreateAlumniPage() {
             <div className="pt-4 flex items-center justify-center gap-3">
               <Link
                 href="/directory"
-                className="px-6 py-3 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#6E1E22] shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-[#202938] text-white text-xs font-bold hover:bg-[#3157A4] shadow-md transition-all cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Go to Alumni Directory</span>
                 <ArrowRight className="w-4 h-4" />
@@ -342,7 +342,7 @@ export default function CreateAlumniPage() {
                       1. Profile Photo / Headshot *
                     </label>
                     {profilePhoto && (
-                      <span className="text-[11px] font-bold text-[#892C30] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-[#F2D5D6] flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-[#14213D] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-[#CBD5E1] flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                         Custom Cropped
                       </span>
@@ -449,7 +449,7 @@ export default function CreateAlumniPage() {
                         placeholder="e.g. Vishnu Kumar / Saranya Natarajan"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#892C30]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#14213D]"
                         required
                       />
                     </div>
@@ -466,7 +466,7 @@ export default function CreateAlumniPage() {
                           setEmail(e.target.value);
                           setSubmitError(null);
                         }}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#892C30]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#14213D]"
                         required
                       />
                       <p className="mt-1 text-[11px] text-slate-500">
@@ -639,13 +639,13 @@ export default function CreateAlumniPage() {
                     placeholder="e.g. Hello PPGians! Thrilled to reconnect. Currently building cloud microservices at Zoho. Open to reviewing resumes and mentoring juniors from the Saravanampatti campus."
                     value={postStory}
                     onChange={(e) => setPostStory(e.target.value)}
-                    className="w-full px-3.5 py-3 rounded-2xl border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#892C30] leading-relaxed"
+                    className="w-full px-3.5 py-3 rounded-2xl border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#14213D] leading-relaxed"
                   />
                 </div>
 
                 {/* 5. Mentorship Preferences */}
-                <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-2.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F172A] block font-tech">
+                <div className="p-4 rounded-2xl bg-[#F7F9FC] border border-slate-200 space-y-2.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#202938] block font-tech">
                     5. Giving Back & Mentorship
                   </span>
                   
@@ -654,7 +654,7 @@ export default function CreateAlumniPage() {
                       type="checkbox"
                       checked={canMentor}
                       onChange={(e) => setCanMentor(e.target.checked)}
-                      className="rounded text-[#0F172A] focus:ring-emerald-500 h-4 w-4"
+                      className="rounded text-[#202938] focus:ring-emerald-500 h-4 w-4"
                     />
                     <span className="text-xs text-slate-700 font-medium">
                       I am open to mentoring current PPG students & junior alumni
@@ -666,7 +666,7 @@ export default function CreateAlumniPage() {
                       type="checkbox"
                       checked={canRefer}
                       onChange={(e) => setCanRefer(e.target.checked)}
-                      className="rounded text-[#0F172A] focus:ring-emerald-500 h-4 w-4"
+                      className="rounded text-[#202938] focus:ring-emerald-500 h-4 w-4"
                     />
                     <span className="text-xs text-slate-700 font-medium">
                       I can offer internal employee referrals at my company
@@ -686,7 +686,7 @@ export default function CreateAlumniPage() {
                     disabled={isSubmitting}
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
-                    className="w-full py-3.5 rounded-2xl bg-[#0F172A] hover:bg-[#6E1E22] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 rounded-2xl bg-[#202938] hover:bg-[#3157A4] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                     <span>Submit Profile for Admin Verification</span>
@@ -703,10 +703,10 @@ export default function CreateAlumniPage() {
             <div className="lg:col-span-5 sticky top-24 space-y-4">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 font-tech uppercase tracking-wider">
-                  <Eye className="w-4 h-4 text-[#892C30]" />
+                  <Eye className="w-4 h-4 text-[#14213D]" />
                   <span>Real-time Card Preview</span>
                 </div>
-                <span className="text-[10px] font-semibold text-[#892C30] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-[#F2D5D6]">
+                <span className="text-[10px] font-semibold text-[#14213D] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-[#CBD5E1]">
                   Live Sync
                 </span>
               </div>
@@ -724,13 +724,13 @@ export default function CreateAlumniPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-4 rounded-2xl bg-white border border-[#F2D5D6] shadow-xs"
+                  className="p-4 rounded-2xl bg-white border border-[#CBD5E1] shadow-xs"
                 >
-                  <div className="flex items-center gap-2 mb-2 text-xs font-bold text-[#0F172A]">
-                    <MessageSquareQuote className="w-4 h-4 text-[#892C30]" />
+                  <div className="flex items-center gap-2 mb-2 text-xs font-bold text-[#202938]">
+                    <MessageSquareQuote className="w-4 h-4 text-[#14213D]" />
                     <span>Post Preview in Directory</span>
                   </div>
-                  <p className="text-xs text-slate-700 italic leading-relaxed bg-[#F8FAFC] p-3 rounded-xl border border-emerald-100">
+                  <p className="text-xs text-slate-700 italic leading-relaxed bg-[#F7F9FC] p-3 rounded-xl border border-emerald-100">
                     &ldquo;{postStory}&rdquo;
                   </p>
                 </motion.div>

@@ -16,7 +16,7 @@ interface Props {
 
 const STATUS = {
   pending: { label: "Pending approval", cls: "bg-amber-50 text-amber-800 border-amber-200", Icon: Clock },
-  approved: { label: "Live", cls: "bg-emerald-50 text-[#892C30] border-[#F2D5D6]", Icon: CheckCircle2 },
+  approved: { label: "Live", cls: "bg-emerald-50 text-[#14213D] border-[#CBD5E1]", Icon: CheckCircle2 },
   rejected: { label: "Rejected", cls: "bg-rose-50 text-rose-700 border-rose-200", Icon: XCircle },
 } as const;
 
@@ -77,7 +77,7 @@ export const MyContentModal: React.FC<Props> = ({ isOpen, category, onClose, onE
               aria-modal="true"
               aria-label={`My ${CATEGORY_LABELS[category]} submissions`}
             >
-              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-gradient-to-r from-[#0F172A] to-[#0F172A] text-white">
+              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-gradient-to-r from-[#202938] to-[#202938] text-white">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#CBD5E1]">{CATEGORY_LABELS[category]}</p>
                   <h3 className="text-base sm:text-lg font-bold">My submissions</h3>
@@ -108,7 +108,7 @@ export const MyContentModal: React.FC<Props> = ({ isOpen, category, onClose, onE
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${st.cls}`}>
                           <st.Icon className="w-3 h-3" /> {st.label}
                         </span>
-                        <p className="mt-1.5 text-sm font-bold text-[#0F172A] break-words">{item.title}</p>
+                        <p className="mt-1.5 text-sm font-bold text-[#202938] break-words">{item.title}</p>
                         <p className="text-[11px] text-slate-500 break-words">{item.subtitle}</p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
