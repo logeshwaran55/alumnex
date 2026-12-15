@@ -110,8 +110,8 @@ export function HallOfFame({ honourees }: HallOfFameProps) {
           </a>
         </header>
 
-        <div id="alumni-hall-of-fame-cards">
-          {honourees.length > 0 ? (
+        {honourees.length > 0 && (
+          <div id="alumni-hall-of-fame-cards">
             <div
               className="grid gap-4"
               style={{
@@ -122,12 +122,8 @@ export function HallOfFame({ honourees }: HallOfFameProps) {
                 <HallOfFameCard key={alumni.id} alumni={alumni} />
               ))}
             </div>
-          ) : (
-            <p className="text-sm text-[#D5DBE8]">
-              Honourees will appear here when they earn a 10/10 rating.
-            </p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
