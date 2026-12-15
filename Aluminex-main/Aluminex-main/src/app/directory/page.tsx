@@ -8,6 +8,7 @@ import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { AlumniCard } from "@/components/showcase/AlumniCard";
+import { AlumniHeroSpotlight } from "@/components/showcase/AlumniHeroSpotlight";
 import { getAllAlumniProfiles, mergeMissingCustomAlumniProfiles } from "@/lib/alumniStorage";
 import { getStoredDirectoryDomains } from "@/lib/adminDataStore";
 import { COLLEGES_DATA } from "@/data/mockData";
@@ -195,6 +196,16 @@ export default function DirectoryPage() {
           setSelectedCollege(colId);
           setCurrentPage(1);
         }}
+      />
+
+      <AlumniHeroSpotlight
+        alumniList={allProfiles}
+        onSelectAlumni={setSelectedAlumniForModal}
+        selectedCollegeName={
+          selectedCollege === "all"
+            ? undefined
+            : COLLEGES_DATA.find((college) => college.id === selectedCollege)?.name
+        }
       />
 
       <section className="border-b border-[#DDE2EA] bg-[#F5F6F8]">
