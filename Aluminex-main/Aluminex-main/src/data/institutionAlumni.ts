@@ -2,6 +2,42 @@ import { AlumniProfile } from "@/types/alumnex";
 
 export const INSTITUTION_ALUMNI_PROFILES: AlumniProfile[] = [
   // ==========================================
+  // 0. Featured Alumnus (PPG Institute of Technology)
+  // ==========================================
+  {
+    id: "custom-alumni-1789730253356-ik2fb",
+    rank: 1,
+    name: "Jegankumar Perumal",
+    avatarUrl: "https://fqgfc6snwj4fe1fw.public.blob.vercel-storage.com/avatars/custom-alumni-1789730253356-ik2fb-1792759738876.jpeg",
+    fallbackInitials: "JP",
+    collegeId: "ppgit",
+    collegeName: "PPG Institute of Technology",
+    collegeShort: "PPGIT",
+    degree: "B.E. Computer Science & Engineering",
+    batchYear: "Batch of 2023",
+    currentRole: "Founder",
+    company: "Tech Key Monk",
+    location: "Coimbatore, Tamil Nadu",
+    domain: "Enterprise SaaS",
+    overallScore: 88,
+    starRating: 0,
+    participatedEvents: [],
+    scorecard: {
+      leadershipInnovation: 26,
+      mentorshipContribution: 22,
+      industryImpact: 22,
+      almaMaterSupport: 18,
+    },
+    bio: "Jegankumar Perumal graduated from PPGIT (Engineering) in 2023 and currently works as founder at Tech Key Monk. Open to alumni networking and student mentorship.",
+    careerMilestones: [
+      { year: "2023", title: "Graduate B.E. CSE", company: "PPG Institute of Technology" },
+      { year: "2024", title: "Founder", company: "Tech Key Monk" },
+    ],
+    mentorshipAvailable: true,
+    mentorshipAreas: ["Full-Stack Engineering", "Startup Founding", "Product Architecture"],
+    featured: true,
+  },
+  // ==========================================
   // 1. PPG Institute of Technology (ppgit)
   // ==========================================
   {

@@ -179,6 +179,30 @@ h1, h2, h3 {
   animation-play-state: paused;
 }
 
+@keyframes featured-thumbnail-loop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-featured-thumbnails {
+  animation: featured-thumbnail-loop 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-featured-thumbnails:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-featured-thumbnails {
+    animation: none;
+  }
+}
+
 /* Today's Coimbatore fast news ticker animation */
 @keyframes ticker {
   0% {

@@ -72,47 +72,56 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
   // Filter valid profiles with custom admin ordering support
   const validList = useMemo(() => {
     if (!alumniList || alumniList.length === 0) return [];
-    if (heroConfig?.featuredAlumniIds && heroConfig.featuredAlumniIds.length > 0) {
-      const map = new Map(alumniList.map((a) => [a.id, a]));
-      const ordered: AlumniProfile[] = [];
-      for (const id of heroConfig.featuredAlumniIds) {
-        const found = map.get(id);
-        if (found) {
-          ordered.push(found);
-          map.delete(id);
-        }
-      }
-      for (const remaining of map.values()) {
-        if (ordered.length >= 8) break;
-        ordered.push(remaining);
-      }
-      return ordered.length > 0 ? ordered : alumniList.slice(0, 8);
+    const ordered: AlumniProfile[] = [];
+    const seenIds = new Set<string>();
+    const add = (profile?: AlumniProfile) => {
+      if (!profile || seenIds.has(profile.id) || ordered.length >= 8) return;
+      ordered.push(profile);
+      seenIds.add(profile.id);
+    };
+
+    for (const id of heroConfig?.featuredAlumniIds || []) {
+      add(alumniList.find((profile) => profile.id === id));
     }
-    return alumniList.slice(0, 8);
+
+    const configuredName = heroConfig?.alumniName.trim().toLowerCase();
+    const configuredProfile = configuredName
+      ? alumniList.find((profile) => profile.name.trim().toLowerCase() === configuredName)
+      : undefined;
+    if (!heroConfig?.featuredAlumniIds?.length) add(configuredProfile);
+
+    for (const profile of alumniList) add(profile);
+    return ordered;
   }, [alumniList, heroConfig?.featuredAlumniIds]);
   const currentAlumni = validList[currentIndex] || validList[0];
 
   // When currentIndex === 0, prioritize the admin-configured Hero
   const isCustomActive = currentIndex === 0 && Boolean(heroConfig);
 
-  const displayName = isCustomActive ? heroConfig.alumniName : currentAlumni?.name || "PPG Alumnus";
-  const displayRole = isCustomActive ? heroConfig.alumniRole : currentAlumni?.currentRole || "Alumnus";
-  const displayCompany = isCustomActive ? heroConfig.alumniCompany : currentAlumni?.company || "PPG Alumni Network";
-  const displayBatch = isCustomActive ? heroConfig.alumniBatch : currentAlumni?.batchYear || "2023";
-  const displayDescription = isCustomActive
-    ? heroConfig.description
-    : currentAlumni?.bio || (currentAlumni?.endorsement && currentAlumni.endorsement.quote) ||
+  const displayName = currentAlumni?.name || "PPG Alumnus";
+  const displayRole = currentAlumni?.currentRole || "Alumnus";
+  const displayCompany = currentAlumni?.company || "PPG Alumni Network";
+  const displayBatch = currentAlumni?.batchYear || "2023";
+  const displayDescription =
+    currentAlumni?.bio || (currentAlumni?.endorsement && currentAlumni.endorsement.quote) ||
       "Distinguished PPG alumnus leading breakthrough transformations, mentoring the next generation of engineers and research innovators.";
-  const displayDegree = isCustomActive ? heroConfig.degree : currentAlumni?.degree || currentAlumni?.collegeShort || "B.E. Computer Science & Engineering";
-  const displayLocation = isCustomActive ? heroConfig.location : currentAlumni?.location || "Coimbatore, Tamil Nadu";
-  const displayRating = isCustomActive ? heroConfig.rating : `${(currentAlumni?.starRating || 7.0).toFixed(1)}/10.0 Rating`;
-  const displayImage = isCustomActive ? (heroConfig.profileImage || currentAlumni?.avatarUrl || "") : currentAlumni?.avatarUrl || "";
+  const displayDegree = currentAlumni?.degree || currentAlumni?.collegeShort || "B.E. Computer Science & Engineering";
+  const displayLocation = currentAlumni?.location || "Coimbatore, Tamil Nadu";
+  const displayRating = `${(currentAlumni?.starRating || 0).toFixed(1)}/10.0 Rating`;
+  const displayImage = currentAlumni?.avatarUrl || "";
   const displayHeadlinePrefix = isCustomActive ? heroConfig.headlinePrefix : "Get ready for";
   const displayHeadlineHighlight = isCustomActive ? heroConfig.headlineHighlight : "next Stage";
   const displayVerificationTitle = isCustomActive ? heroConfig.verificationTitle : "100% Verified";
   const displayVerificationSubtitle = isCustomActive ? heroConfig.verificationSubtitle : "PPG Alumni Directorate";
   const displayPrimaryLabel = isCustomActive ? heroConfig.primaryCtaLabel : "Explore Profile";
-  const displayPrimaryHref = isCustomActive ? (heroConfig.primaryCtaHref || "/directory") : "/directory";
+  const profileHref = currentAlumni
+    ? `/directory/${encodeURIComponent(currentAlumni.id)}`
+    : "/directory";
+  const isExploreProfile = displayPrimaryLabel.trim().toLowerCase() === "explore profile";
+  const displayPrimaryHref =
+    isExploreProfile || !isCustomActive
+      ? profileHref
+      : heroConfig.primaryCtaHref || profileHref;
   const displaySecondaryLabel = isCustomActive ? heroConfig.secondaryCtaLabel : "Add Your Profile";
   const displaySecondaryHref = isCustomActive ? (heroConfig.secondaryCtaHref || "/directory/create") : "/directory/create";
 
@@ -287,39 +296,55 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
 
             {/* Quick Alumni Switcher Carousel (Thumbnail Bar) */}
             {validList.length > 1 && (
-              <div className="mt-8 pt-5 border-t border-slate-200/80 w-full max-w-xl flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
-                  {validList.map((alumnus, idx) => {
-                    const isActive = idx === currentIndex;
-                    return (
-                      <button
-                        key={alumnus.id}
-                        type="button"
-                        onClick={() => setCurrentIndex(idx)}
-                        className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shrink-0 transition-all cursor-pointer ${
-                          isActive
-                            ? "ring-2 ring-[#14213D] ring-offset-2 scale-110 shadow-md"
-                            : "opacity-60 hover:opacity-100 hover:scale-105"
-                        }`}
-                        title={`${alumnus.name} (${alumnus.currentRole})`}
+              <div className="mt-8 pt-5 border-t border-slate-200/80 w-full max-w-xl flex items-center gap-3">
+                <div
+                  className="min-w-0 flex-1 overflow-hidden"
+                  aria-label="Featured alumni profiles"
+                >
+                  <div className="animate-featured-thumbnails flex w-max items-center">
+                    {[0, 1].map((duplicate) => (
+                      <div
+                        key={duplicate}
+                        aria-hidden={duplicate === 1}
+                        className="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0 py-2"
                       >
-                        {alumnus.avatarUrl ? (
-                          <Image
-                            src={withBasePath(alumnus.avatarUrl)}
-                            alt={alumnus.name}
-                            fill
-                            sizes="44px"
-                            className="object-cover"
-                            unoptimized={alumnus.avatarUrl.startsWith("data:") || alumnus.avatarUrl.startsWith("blob:") || !alumnus.avatarUrl.includes("unsplash.com")}
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-[#F7F9FC] text-[#14213D] font-bold text-xs flex items-center justify-center font-sans">
-                            {alumnus.fallbackInitials}
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
+                        {validList.map((alumnus, idx) => {
+                          const isActive = idx === currentIndex;
+                          return (
+                            <button
+                              key={`${duplicate}-${alumnus.id}`}
+                              type="button"
+                              onClick={() => setCurrentIndex(idx)}
+                              tabIndex={duplicate === 1 ? -1 : undefined}
+                              className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 overflow-hidden shrink-0 transition-all cursor-pointer ${
+                                isActive
+                                  ? "border-[#FCA311] ring-2 ring-[#FCA311]/30 ring-offset-2 shadow-md"
+                                  : "border-slate-200 opacity-75 hover:opacity-100 hover:border-[#14213D]"
+                              }`}
+                              title={`${alumnus.name} (${alumnus.currentRole})`}
+                              aria-label={`Show ${alumnus.name}`}
+                              aria-pressed={isActive}
+                            >
+                              {alumnus.avatarUrl ? (
+                                <Image
+                                  src={withBasePath(alumnus.avatarUrl)}
+                                  alt={duplicate === 1 ? "" : alumnus.name}
+                                  fill
+                                  sizes="48px"
+                                  className="object-cover object-[50%_22%]"
+                                  unoptimized={alumnus.avatarUrl.startsWith("data:") || alumnus.avatarUrl.startsWith("blob:") || !alumnus.avatarUrl.includes("unsplash.com")}
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-[#F7F9FC] text-[#14213D] font-bold text-xs flex items-center justify-center font-sans">
+                                  {alumnus.fallbackInitials}
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -347,26 +372,16 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
 
           {/* RIGHT COLUMN: Circular Portrait with Orbital Gradient Rings, Floating Shield & Accents (Exact Reference Image Layout) */}
           <div className="lg:col-span-5 flex justify-center items-center relative mt-4 lg:mt-0">
-            <div className="relative w-72 h-72 sm:w-88 sm:h-88 md:w-96 md:h-96 lg:w-[410px] lg:h-[410px] flex items-center justify-center">
-              
-              {/* Radial Backdrop Glow */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-amber-200/40 via-rose-200/30 to-sky-200/30 blur-2xl rounded-full pointer-events-none -z-10" />
+            <div className="relative w-[min(82vw,410px)] aspect-square flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full bg-[#14213D]/[0.035] blur-2xl pointer-events-none" />
+              <div className="absolute inset-0 rounded-full border border-[#CBD5E1]" />
+              <div className="absolute inset-[4%] rounded-full border border-[#CBD5E1]/70" />
 
-              {/* Outer Dashed Orbital Ring */}
-              <div className="absolute inset-0 rounded-full border border-dashed border-[#16A6A0]/40 animate-[spin_50s_linear_infinite]" />
-
-              {/* Middle Concentric Stroke Ring */}
-              <div className="absolute inset-3 sm:inset-4 rounded-full border border-rose-300/60" />
-
-              {/* Inner Concentric Stroke Ring */}
-              <div className="absolute inset-6 sm:inset-8 rounded-full border border-orange-200/80" />
-
-              {/* Floating Shield Badge (Top Left of Circle, Matching Reference Image) */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8, x: -10 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="absolute -top-2 left-2 sm:-top-3 sm:left-4 z-20 backdrop-blur-md bg-white/95 border border-white/90 shadow-xl rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5"
+                className="absolute top-[7%] left-0 z-20 bg-white border border-slate-200 shadow-lg rounded-xl p-2 sm:p-2.5 flex items-center gap-2"
               >
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#14213D] to-[#16A6A0] flex items-center justify-center text-white shadow-sm shrink-0">
                   <ShieldCheck className="w-5 h-5 text-white" />
@@ -381,35 +396,9 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
                 </div>
               </motion.div>
 
-              {/* Floating Cyan/Blue Circle Dot (Bottom Left, Matching Reference Image) */}
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: 0.4, delay: 0.3 }}
-                className="absolute -bottom-2 left-6 sm:-bottom-3 sm:left-8 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0284C7] shadow-lg shadow-sky-500/30"
-              />
+              <div className="absolute bottom-[8%] right-[8%] z-20 w-3 h-3 rounded-full bg-[#FCA311] ring-4 ring-white shadow-sm" />
 
-              {/* Bottom Playful Squiggle Vector */}
-              <div className="absolute -bottom-7 left-18 sm:-bottom-8 sm:left-24 z-10 pointer-events-none">
-                <svg
-                  className="w-12 h-5 text-sky-400"
-                  viewBox="0 0 54 18"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2 9C8 3 14 3 20 9C26 15 32 15 38 9C44 3 50 3 52 9"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              {/* Central Circular Framed Portrait with Vibrant Gradient Ring */}
-              <div className="relative w-56 h-56 sm:w-68 sm:h-68 md:w-76 md:h-76 lg:w-[320px] lg:h-[320px] rounded-full p-2 bg-gradient-to-tr from-[#14213D] via-[#C93B32] to-[#16A6A0] shadow-2xl">
+              <div className="relative w-[78%] aspect-square rounded-full p-[7px] bg-[#14213D] shadow-xl">
                 <div className="w-full h-full rounded-full overflow-hidden relative bg-gradient-to-b from-slate-100 to-slate-200">
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -428,7 +417,7 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
                           sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 340px"
                           priority
                           unoptimized
-                          className="object-cover object-top hover:scale-105 transition-transform duration-500"
+                          className="object-cover object-[50%_22%]"
                           onError={() => setImgError(true)}
                         />
                       ) : (

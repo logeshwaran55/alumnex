@@ -32,7 +32,7 @@ import {
 } from "@/lib/adminDataStore";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 import { STAFF_TRIBUTES } from "@/data/mockData";
-import { getAllAlumniProfiles } from "@/lib/alumniStorage";
+import { getAllAlumniProfiles, mergeInstitutionAlumniProfiles } from "@/lib/alumniStorage";
 import {
   fetchAlumniFromSupabase,
   fetchNewsFromSupabase,
@@ -91,8 +91,9 @@ export default function Home() {
 
     const cachedAlumni = getAllAlumniProfiles();
     if (cachedAlumni.length > 0) {
-      setAllAlumni(cachedAlumni);
-      setAlumni(cachedAlumni.slice(0, 3));
+      const merged = mergeInstitutionAlumniProfiles(cachedAlumni);
+      setAllAlumni(merged);
+      setAlumni(merged.slice(0, 3));
     }
 
     const cachedEvents = getStoredEvents();
@@ -117,8 +118,9 @@ export default function Home() {
 
     fetchAlumniFromSupabase().then((live) => {
       if (live && live.length > 0) {
-        setAllAlumni(live);
-        setAlumni(live.slice(0, 3));
+        const merged = mergeInstitutionAlumniProfiles(live);
+        setAllAlumni(merged);
+        setAlumni(merged.slice(0, 3));
       }
     }).catch(() => {});
 
@@ -236,7 +238,11 @@ export default function Home() {
                           href={`/directory/${encodeURIComponent(alum.id)}`}
                           tabIndex={dupIndex === 1 ? -1 : undefined}
                           title={`${alum.name} — ${alum.currentRole}`}
-                          className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-[#DDE2EA] hover:border-[#FCA311] bg-[#14213D] text-white overflow-hidden shrink-0 shadow-xs transition-transform duration-200 hover:scale-105 flex items-center justify-center font-bold text-sm"
+                          className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 bg-[#14213D] text-white overflow-hidden shrink-0 shadow-xs transition-transform duration-200 hover:scale-105 flex items-center justify-center font-bold text-sm ${
+                            alum.id === carouselAlumni[0]?.id
+                              ? "border-[#FCA311] ring-2 ring-[#FCA311]/30"
+                              : "border-[#DDE2EA] hover:border-[#FCA311]"
+                          }`}
                         >
                           {showImg ? (
                             <Image

@@ -28,7 +28,7 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
   return (
     <article className="group bg-white rounded-2xl border border-[#DDE2EA] shadow-[0_6px_24px_-12px_rgba(20,33,61,0.14)] hover:shadow-[0_16px_36px_-14px_rgba(20,33,61,0.24)] hover:-translate-y-1 transition-all duration-200 overflow-hidden flex flex-col h-full">
       {/* 1. Alumni Photograph */}
-      <div className="relative h-60 w-full bg-[#14213D]/5 overflow-hidden shrink-0">
+      <div className="relative aspect-[4/3] w-full bg-[#14213D]/5 overflow-hidden shrink-0">
         {!imageError && Boolean(alumni.avatarUrl) ? (
           <Image
             src={withBasePath(alumni.avatarUrl)}

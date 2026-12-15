@@ -4,6 +4,28 @@ import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 
 export const STORAGE_KEY = "alumnex_custom_alumni_profiles";
 
+export function mergeInstitutionAlumniProfiles(profiles: AlumniProfile[]): AlumniProfile[] {
+  const merged = [...profiles];
+  const ids = new Set(merged.map((profile) => profile.id));
+  const identities = new Set(
+    merged.map((profile) => {
+      const batchYear = profile.batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || profile.batchYear;
+      return `${profile.name.trim().toLowerCase()}:${profile.collegeId.trim().toLowerCase()}:${batchYear.trim().toLowerCase()}`;
+    })
+  );
+
+  for (const profile of INSTITUTION_ALUMNI_PROFILES) {
+    const batchYear = profile.batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || profile.batchYear;
+    const identity = `${profile.name.trim().toLowerCase()}:${profile.collegeId.trim().toLowerCase()}:${batchYear.trim().toLowerCase()}`;
+    if (ids.has(profile.id) || identities.has(identity)) continue;
+    merged.push(profile);
+    ids.add(profile.id);
+    identities.add(identity);
+  }
+
+  return merged;
+}
+
 export interface CreateAlumniInput {
   /** Pre-generated id so the profile saved locally matches the one stored in Supabase */
   id?: string;
