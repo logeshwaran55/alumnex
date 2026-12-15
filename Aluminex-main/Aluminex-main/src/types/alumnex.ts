@@ -80,6 +80,7 @@ export interface AlumniProfile {
   collegeName: string;
   collegeShort: string;
   collegeCategory?: string;
+  collegeRollNumber?: string;
   degree: string;
   batchYear: string;
   currentRole: string;

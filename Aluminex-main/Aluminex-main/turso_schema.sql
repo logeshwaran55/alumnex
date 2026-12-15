@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS alumni_profiles (
     college_id TEXT NOT NULL REFERENCES colleges(id) ON UPDATE CASCADE ON DELETE RESTRICT,
     college_name TEXT NOT NULL DEFAULT 'PPG Institute of Technology',
     college_short TEXT DEFAULT 'PPGIT',
+    college_roll_number TEXT,
     degree TEXT NOT NULL,
     batch_year TEXT NOT NULL,
     current_role TEXT NOT NULL,

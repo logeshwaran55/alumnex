@@ -33,6 +33,7 @@ export interface CreateAlumniInput {
   email?: string;
   avatarUrl?: string;
   collegeId: string;
+  collegeRollNumber?: string;
   degree: string;
   batchYear: string;
   currentRole: string;
@@ -191,6 +192,7 @@ export function saveCustomAlumni(input: CreateAlumniInput): AlumniProfile {
     collegeId: input.collegeId || "ppgit",
     collegeName,
     collegeShort,
+    collegeRollNumber: input.collegeRollNumber?.trim() || undefined,
     degree: input.degree.trim() || "B.E. Engineering",
     batchYear: input.batchYear.trim() || "2023",
     currentRole: input.currentRole.trim() || "Alumni Professional",

@@ -58,6 +58,7 @@ export default function CreateAlumniPage() {
     if (!isUserLoggedIn()) window.dispatchEvent(new Event(OPEN_LOGIN_EVENT));
   }, []);
   const [collegeId, setCollegeId] = useState("ppgit");
+  const [collegeRollNumber, setCollegeRollNumber] = useState("");
   const [degree, setDegree] = useState("B.E. Computer Science & Engineering");
   const [batchYear, setBatchYear] = useState("2023");
   const [currentRole, setCurrentRole] = useState("");
@@ -127,6 +128,7 @@ export default function CreateAlumniPage() {
       collegeId,
       collegeName: selectedCollegeObj.name,
       collegeShort: selectedCollegeObj.shortName,
+      collegeRollNumber: collegeRollNumber.trim(),
       degree: degree || "B.E. Engineering",
       batchYear: batchYear || "2023",
       currentRole: currentRole.trim() || "Software Architect / Engineer",
@@ -174,6 +176,7 @@ export default function CreateAlumniPage() {
     fullName,
     profilePhoto,
     collegeId,
+    collegeRollNumber,
     selectedCollegeObj,
     degree,
     batchYear,
@@ -235,6 +238,7 @@ export default function CreateAlumniPage() {
       name: fullName,
       avatarUrl: profilePhoto,
       collegeId,
+      collegeRollNumber,
       degree,
       batchYear,
       currentRole,
@@ -526,6 +530,24 @@ export default function CreateAlumniPage() {
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                         required
                       />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">
+                        College Roll Number
+                      </label>
+                      <input
+                        type="text"
+                        value={collegeRollNumber}
+                        onChange={(e) => setCollegeRollNumber(e.target.value)}
+                        maxLength={64}
+                        autoComplete="off"
+                        placeholder="e.g. 19CS042"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      />
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Optional; not displayed on your public profile.
+                      </p>
                     </div>
 
                     <div>

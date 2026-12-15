@@ -662,6 +662,24 @@ const NEWS_CMS_COLUMNS: [string, string][] = [
   ["ticker_text", "TEXT"],
 ];
 let schemaUpgraded = false;
+let alumniRollNumberColumnReady = false;
+
+export async function ensureAlumniRollNumberColumn(): Promise<void> {
+  if (!turso || alumniRollNumberColumnReady) return;
+  const alumniInfo = await turso.execute("PRAGMA table_info(alumni_profiles)");
+  const alumniColumns = new Set(alumniInfo.rows.map((row) => String(row.name)));
+  if (!alumniColumns.has("college_roll_number")) {
+    try {
+      await turso.execute("ALTER TABLE alumni_profiles ADD COLUMN college_roll_number TEXT");
+    } catch (error) {
+      const refreshedInfo = await turso.execute("PRAGMA table_info(alumni_profiles)");
+      const columnExists = refreshedInfo.rows.some((row) => String(row.name) === "college_roll_number");
+      if (!columnExists) throw error;
+    }
+  }
+  alumniRollNumberColumnReady = true;
+}
+
 export async function ensureTursoSchema(): Promise<void> {
   if (!turso || schemaUpgraded) return;
   const info = await turso.execute("PRAGMA table_info(news_items)");
@@ -671,6 +689,7 @@ export async function ensureTursoSchema(): Promise<void> {
       try { await turso.execute(`ALTER TABLE news_items ADD COLUMN ${name} ${def}`); } catch { /* already added concurrently */ }
     }
   }
+  await ensureAlumniRollNumberColumn();
   await ensureSiteSettings();
   schemaUpgraded = true;
 }

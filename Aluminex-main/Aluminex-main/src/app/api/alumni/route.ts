@@ -100,6 +100,7 @@ export async function POST(req: NextRequest) {
       college_id: clip(body.collegeId, 32) || "ppgit",
       college_name: clip(body.collegeName, 120) || "PPG Institute of Technology",
       college_short: clip(body.collegeShort, 64) || "PPGIT",
+      college_roll_number: clip(body.collegeRollNumber, 64) || null,
       degree: clip(body.degree, 120) || "B.E. Engineering",
       batch_year: clip(body.batchYear, 32) || "2023",
       current_role: clip(body.currentRole, 120) || "Alumni Professional",
@@ -121,6 +122,8 @@ export async function POST(req: NextRequest) {
     if (!turso) {
       return NextResponse.json({ success: false, error: "Database not configured." }, { status: 500 });
     }
+    const { ensureAlumniRollNumberColumn } = await import("@/lib/tursoSync");
+    await ensureAlumniRollNumberColumn();
 
     // Check per-account submission cap (max 3 profiles per account)
     const countRes = await turso.execute({
