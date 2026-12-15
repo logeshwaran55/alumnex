@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/Header";
 import { withBasePath } from "@/lib/basePath";
 import { Footer } from "@/components/layout/Footer";
 import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
+import { HallOfFame } from "@/components/showcase/HallOfFame";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { NewsArticleModal } from "@/components/news/NewsArticleModal";
@@ -40,6 +41,7 @@ import {
   fetchTributesFromSupabase,
   fetchArticlesFromSupabase,
   fetchHeroMetrics,
+  subscribeToTableUpdates,
 } from "@/services/supabaseSync";
 
 export default function Home() {
@@ -116,13 +118,32 @@ export default function Home() {
       if (live && live.length > 0) setNews(live);
     }).catch(() => {});
 
-    fetchAlumniFromSupabase().then((live) => {
-      if (live && live.length > 0) {
-        const merged = mergeMissingCustomAlumniProfiles(live);
+    const loadLiveAlumni = () => {
+      fetchAlumniFromSupabase().then((live) => {
+        if (live && live.length > 0) {
+          const merged = mergeMissingCustomAlumniProfiles(live);
+          setAllAlumni(merged);
+          setAlumni(merged.slice(0, 3));
+        }
+      }).catch(() => {});
+    };
+    const refreshCachedAlumni = () => {
+      const cached = getAllAlumniProfiles();
+      if (cached.length > 0) {
+        const merged = mergeMissingCustomAlumniProfiles(cached);
         setAllAlumni(merged);
         setAlumni(merged.slice(0, 3));
       }
-    }).catch(() => {});
+    };
+    const refreshAlumni = () => {
+      refreshCachedAlumni();
+      loadLiveAlumni();
+    };
+    loadLiveAlumni();
+    const unsubscribeAlumni = subscribeToTableUpdates("alumni_profiles", loadLiveAlumni);
+    window.addEventListener("alumnex_directory_updated", refreshAlumni);
+    window.addEventListener("alumnex_data_sync", refreshAlumni);
+    window.addEventListener("storage", refreshAlumni);
 
     fetchEventsFromSupabase().then((live) => {
       if (live && live.length > 0) setEvents(live.slice(0, 3));
@@ -139,11 +160,21 @@ export default function Home() {
     fetchHeroMetrics().then((live) => {
       if (live) setMetrics((prev) => ({ ...prev, ...live }));
     }).catch(() => {});
+
+    return () => {
+      unsubscribeAlumni();
+      window.removeEventListener("alumnex_directory_updated", refreshAlumni);
+      window.removeEventListener("alumnex_data_sync", refreshAlumni);
+      window.removeEventListener("storage", refreshAlumni);
+    };
   }, []);
 
   const topStory = news[0] || DEFAULT_PPGIT_NEWS[0];
   const gazetteItems = news.slice(1, 5);
   const carouselAlumni = allAlumni.filter((a) => Boolean(a.avatarUrl));
+  const hallOfFameHonourees = allAlumni.filter(
+    (alumnus) => Number.isFinite(alumnus.starRating) && alumnus.starRating >= 10
+  );
 
   const handleTributeUpdated = (updated: StaffTributePost) => {
     setSelectedTribute(updated);
@@ -293,6 +324,10 @@ export default function Home() {
             </div>
             <div className="text-sm text-[#4A5568]">Grants &amp; mentorship</div>
           </div>
+        </div>
+
+        <div className="-mx-4 sm:-mx-6">
+          <HallOfFame honourees={hallOfFameHonourees} />
         </div>
 
         {/* 3. Alumni Leaders */}
