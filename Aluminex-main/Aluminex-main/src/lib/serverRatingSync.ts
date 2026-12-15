@@ -4,6 +4,7 @@ import {
   calculateParticipationStarRating,
   deduplicateParticipations,
 } from "@/lib/algorithms/scorecardAlgorithm";
+import { AlumniEventParticipation } from "@/types/alumnex";
 
 export interface TributeCommentRecord {
   id: string;
@@ -13,6 +14,17 @@ export interface TributeCommentRecord {
   authorEmail?: string | null;
   commentText: string;
   createdAt: string;
+}
+
+export interface EventAttendanceMap {
+  available: boolean;
+  byAlumniId: Map<
+    string,
+    {
+      eventKeys: Set<string>;
+      participations: AlumniEventParticipation[];
+    }
+  >;
 }
 
 let tableEnsured = false;
@@ -48,13 +60,22 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
   if (!turso || !alumniId) return null;
 
   const profRes = await turso.execute({
-    sql: "SELECT id, email, owner_id, participated_events, featured FROM alumni_profiles WHERE id = ? LIMIT 1",
+    sql: "SELECT id, email, participated_events, featured, star_rating FROM alumni_profiles WHERE id = ? LIMIT 1",
     args: [alumniId],
   });
   const prof: any = profRes.rows[0];
   if (!prof) return null;
 
-  // 1. Unique events from participated_events JSON + event_attendance_rewards ledger (union by normalized name)
+  const [attendance, commentCounts] = await Promise.all([
+    getAlumniEventAttendanceMap(),
+    getTributeCommentCountsMap(),
+  ]);
+  if (!attendance.available || !commentCounts.available) {
+    console.warn("Rating recalculation skipped because participation source tables are unavailable.", alumniId);
+    return null;
+  }
+
+  // Keep the historical JSON alongside the durable attendance ledger.
   const rawEvents = safeJsonParse(prof.participated_events, []);
   const uniqueParticipations = deduplicateParticipations(Array.isArray(rawEvents) ? rawEvents : []);
   const eventKeys = new Set<string>(
@@ -64,44 +85,22 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
     })
       .filter(Boolean)
   );
+  const ledgerData = attendance.byAlumniId.get(alumniId);
+  for (const eventKey of ledgerData?.eventKeys || []) eventKeys.add(eventKey);
 
-  try {
-    const rewRes = await turso.execute({
-      sql: "SELECT DISTINCT event_name_normalized FROM event_attendance_rewards WHERE alumni_id = ?",
-      args: [alumniId],
-    });
-    for (const row of rewRes.rows as any[]) {
-      const k = String(row.event_name_normalized || "").trim().toLowerCase();
-      if (k) eventKeys.add(k);
-    }
-  } catch {
-    // Ledger table may not exist yet in some setups; fall back to participated_events
-  }
-
-  // 2. Unique tribute comments by this alumnus (matched by alumni_id or email)
-  let commentsCount = 0;
-  try {
-    await ensureTributeCommentsTable();
-    const email = String(prof.email || "").trim().toLowerCase();
-    const cRes = email
-      ? await turso.execute({
-          sql: `SELECT tribute_id, comment_normalized FROM tribute_comments
-                WHERE alumni_id = ? OR LOWER(TRIM(COALESCE(author_email, ''))) = ?`,
-          args: [alumniId, email],
-        })
-      : await turso.execute({
-          sql: `SELECT tribute_id, comment_normalized FROM tribute_comments WHERE alumni_id = ?`,
-          args: [alumniId],
-        });
-    commentsCount = new Set(
-      cRes.rows.map((row: any) => `${row.tribute_id}\u0000${row.comment_normalized}`)
-    ).size;
-  } catch {
-    commentsCount = 0;
-  }
+  const email = String(prof.email || "").trim().toLowerCase();
+  const commentsCount =
+    commentCounts.byAlumniId.get(alumniId) ??
+    (email ? commentCounts.byEmail.get(email) : undefined) ??
+    0;
 
   const eventsCount = eventKeys.size;
   const rating = calculateParticipationStarRating(eventsCount, commentsCount);
+  const storedRating = Number(prof.star_rating) || 0;
+  if (eventsCount === 0 && commentsCount === 0 && storedRating > 0) {
+    console.warn("Rating recalculation preserved the stored rating because no participation history was found.", alumniId);
+    return { rating: storedRating, eventsCount, commentsCount };
+  }
   const overallScore = Math.round(rating * 10);
   const isFeatured = Boolean(Number(prof.featured)) || rating >= 10.0 ? 1 : 0;
 
@@ -115,31 +114,44 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
   return { rating, eventsCount, commentsCount };
 }
 
-export async function getAlumniEventAttendanceMap(): Promise<Map<string, Set<string>>> {
-  const eventsByAlumni = new Map<string, Set<string>>();
-  if (!turso) return eventsByAlumni;
+export async function getAlumniEventAttendanceMap(): Promise<EventAttendanceMap> {
+  const byAlumniId: EventAttendanceMap["byAlumniId"] = new Map();
+  if (!turso) return { available: false, byAlumniId };
 
-  try {
-    const res = await turso.execute(
-      "SELECT alumni_id, event_name_normalized FROM event_attendance_rewards"
-    );
-    for (const row of res.rows as any[]) {
-      const alumniId = String(row.alumni_id || "");
-      const eventName = String(row.event_name_normalized || "")
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, " ");
-      if (!alumniId || !eventName) continue;
+  const columns = await turso.execute("PRAGMA table_info(event_attendance_rewards)");
+  if (columns.rows.length === 0) return { available: false, byAlumniId };
+  const hasRevokedAt = columns.rows.some((column: any) => String(column.name) === "revoked_at");
+  const res = await turso.execute(
+    `SELECT id, alumni_id, event_name, event_name_normalized, star_bonus, approved_at
+     FROM event_attendance_rewards${hasRevokedAt ? " WHERE revoked_at IS NULL" : ""}`
+  );
+  for (const row of res.rows as any[]) {
+    const alumniId = String(row.alumni_id || "");
+    const eventName = String(row.event_name_normalized || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+    if (!alumniId || !eventName) continue;
 
-      const events = eventsByAlumni.get(alumniId) || new Set<string>();
-      events.add(eventName);
-      eventsByAlumni.set(alumniId, events);
-    }
-  } catch (error) {
-    console.warn("Could not read the event attendance ledger; using profile participation history.", error);
+    const entry = byAlumniId.get(alumniId) || {
+      eventKeys: new Set<string>(),
+      participations: [],
+    };
+    entry.eventKeys.add(eventName);
+    entry.participations.push({
+      id: String(row.id),
+      eventId: eventName,
+      eventTitle: String(row.event_name || eventName),
+      eventDate: "",
+      eventType: "Verified Attendance",
+      role: "Attendee",
+      starBonus: Number(row.star_bonus) || 0.5,
+      verifiedAt: row.approved_at ? String(row.approved_at) : undefined,
+    });
+    byAlumniId.set(alumniId, entry);
   }
 
-  return eventsByAlumni;
+  return { available: true, byAlumniId };
 }
 
 /**
@@ -147,15 +159,15 @@ export async function getAlumniEventAttendanceMap(): Promise<Map<string, Set<str
  * can compute live dynamic ratings for all alumni in a single query.
  */
 export async function getTributeCommentCountsMap(): Promise<{
+  available: boolean;
   byAlumniId: Map<string, number>;
   byEmail: Map<string, number>;
 }> {
   const byAlumniId = new Map<string, number>();
   const byEmail = new Map<string, number>();
-  if (!turso) return { byAlumniId, byEmail };
+  if (!turso) return { available: false, byAlumniId, byEmail };
 
   try {
-    await ensureTributeCommentsTable();
     const res = await turso.execute(
       `SELECT tc.tribute_id, tc.comment_normalized,
               LOWER(TRIM(COALESCE(tc.author_email, ''))) AS email_norm,
@@ -191,11 +203,13 @@ export async function getTributeCommentCountsMap(): Promise<{
     for (const [email, comments] of commentsByEmail) {
       byEmail.set(email, comments.size);
     }
-  } catch {
-    // Graceful fallback if table cannot be read
+    return { available: true, byAlumniId, byEmail };
+  } catch (error) {
+    if (/no such table/i.test(String((error as Error)?.message || error))) {
+      return { available: false, byAlumniId, byEmail };
+    }
+    throw error;
   }
-
-  return { byAlumniId, byEmail };
 }
 
 /**
@@ -204,7 +218,6 @@ export async function getTributeCommentCountsMap(): Promise<{
 export async function getCommentsForTribute(tributeId: string): Promise<TributeCommentRecord[]> {
   if (!turso || !tributeId) return [];
   try {
-    await ensureTributeCommentsTable();
     const res = await turso.execute({
       sql: `SELECT id, tribute_id, alumni_id, author_name, author_email, comment_text, created_at
             FROM tribute_comments

@@ -286,6 +286,7 @@ CREATE TABLE IF NOT EXISTS event_attendance_rewards (
     star_bonus REAL NOT NULL DEFAULT 0.5,
     approved_by TEXT NOT NULL DEFAULT 'Admin',
     approved_at TEXT DEFAULT (datetime('now')),
+    revoked_at TEXT,
     CONSTRAINT uq_alumni_event_reward UNIQUE (alumni_id, event_name_normalized)
 );
 

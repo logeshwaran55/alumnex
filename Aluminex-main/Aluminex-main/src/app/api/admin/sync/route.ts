@@ -2,46 +2,40 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { calculateAlumniStarRating, deduplicateParticipations } from "@/lib/algorithms/scorecardAlgorithm";
 import { verifyAdminAuth } from "@/lib/auth";
-import { turso } from "@/lib/turso";
+import { safeJsonParse, turso } from "@/lib/turso";
 import { tursoUpsertRow, tursoDeleteWhere, tursoUpdateRow, tursoRawRows, tursoRawAlumniWithRelations } from "@/lib/tursoSync";
-import { recomputeAlumniStarRating } from "@/lib/serverRatingSync";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 
-// Map frontend AlumniProfile to Supabase alumni_profiles row
+// Map only fields present in the request so profile edits preserve participation and rating data.
 function mapAlumniProfile(p: any) {
-  const initials = p.fallbackInitials || (p.name ? p.name.split(" ").slice(0, 2).map((w: string) => w[0]?.toUpperCase()).join("") : "AL");
-
-  const uniqueEvents = deduplicateParticipations(
-    Array.isArray(p.participatedEvents) ? p.participatedEvents : []
-  );
-  const starRating = calculateAlumniStarRating(uniqueEvents);
-
-  return {
-    id: p.id,
-    rank: Number(p.rank) || 1,
-    name: p.name,
-    avatar_url: p.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
-    fallback_initials: initials,
-    college_id: p.collegeId || "ppgit",
-    college_name: p.collegeName || "PPG Institute of Technology",
-    college_short: p.collegeShort || "PPGIT",
-    degree: p.degree || "B.E. Computer Science & Engineering",
-    batch_year: String(p.batchYear || "2023"),
-    current_role: p.currentRole || "Alumnus",
-    company: p.company || "Enterprise",
-    location: p.location || "Coimbatore, Tamil Nadu",
-    domain: p.domain || "DeepTech / AI",
-    // Email links event attendance requests to this profile; stored lowercased (unique per profile)
-    ...(typeof p.email === "string" && p.email.trim() ? { email: p.email.trim().toLowerCase() } : {}),
-    overall_score: Math.round(starRating * 10),
-    star_rating: starRating,
-    bio: p.bio || `${p.name} graduated from PPGIT.`,
-    mentorship_available: Boolean(p.mentorshipAvailable !== false),
-    mentorship_areas: Array.isArray(p.mentorshipAreas) ? p.mentorshipAreas : ["Career Mentoring"],
-    featured: Boolean(p.featured) || starRating >= 10.0,
-    linkedin_url: p.linkedinUrl || null,
-    approval_status: p.approvalStatus === "rejected" ? "rejected" : p.approvalStatus === "pending" ? "pending" : "approved",
+  const row: Record<string, any> = { id: p.id };
+  const copy = (source: string, target: string, transform: (value: any) => any = (value) => value) => {
+    if (p[source] !== undefined) row[target] = transform(p[source]);
   };
+
+  copy("rank", "rank", (value) => Number(value));
+  copy("name", "name");
+  copy("avatarUrl", "avatar_url");
+  copy("fallbackInitials", "fallback_initials");
+  copy("collegeId", "college_id");
+  copy("collegeName", "college_name");
+  copy("collegeShort", "college_short");
+  copy("degree", "degree");
+  copy("batchYear", "batch_year", (value) => String(value));
+  copy("currentRole", "current_role");
+  copy("company", "company");
+  copy("location", "location");
+  copy("domain", "domain");
+  copy("email", "email", (value) => typeof value === "string" ? value.trim().toLowerCase() : value);
+  copy("bio", "bio");
+  copy("mentorshipAvailable", "mentorship_available", Boolean);
+  copy("mentorshipAreas", "mentorship_areas");
+  copy("featured", "featured", Boolean);
+  copy("linkedinUrl", "linkedin_url");
+  copy("approvalStatus", "approval_status", (value) =>
+    value === "rejected" ? "rejected" : value === "pending" ? "pending" : "approved"
+  );
+  return row;
 }
 
 // Map frontend AlumniArticle to Supabase alumni_articles row
@@ -229,7 +223,6 @@ export async function POST(req: NextRequest) {
           }
         }
         await tursoUpsertRow("alumni_profiles", profileRow);
-        await recomputeAlumniStarRating(String(profileRow.id));
 
         if (payload.scorecard) {
           await tursoUpsertRow(
@@ -264,6 +257,42 @@ export async function POST(req: NextRequest) {
 
       case "delete_alumni": {
         const id = payload?.id || payload;
+        const profileResult = await turso.execute({
+          sql: "SELECT star_rating, participated_events FROM alumni_profiles WHERE id = ? LIMIT 1",
+          args: [id],
+        });
+        const profile: any = profileResult.rows[0];
+        const storedEvents = profile
+          ? safeJsonParse<unknown[]>(profile.participated_events, [])
+          : [];
+        const hasStoredEvents =
+          (Array.isArray(storedEvents) && storedEvents.length > 0) ||
+          (typeof profile?.participated_events === "string" &&
+            profile.participated_events.trim() !== "" &&
+            profile.participated_events.trim() !== "[]");
+        const attendanceTable = await turso.execute(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'event_attendance_rewards' LIMIT 1"
+        );
+        const attendanceRecord = attendanceTable.rows.length > 0
+          ? await turso.execute({
+              sql: "SELECT 1 FROM event_attendance_rewards WHERE alumni_id = ? LIMIT 1",
+              args: [id],
+            })
+          : { rows: [] };
+        if (
+          Number(profile?.star_rating) > 0 ||
+          hasStoredEvents ||
+          attendanceRecord.rows.length > 0
+        ) {
+          return NextResponse.json(
+            {
+              success: false,
+              code: "ALUMNI_HAS_HISTORY",
+              error: "This profile has rating or attendance history and cannot be deleted without losing historical data.",
+            },
+            { status: 409 }
+          );
+        }
         await tursoDeleteWhere("scorecards", "alumni_id", id);
         await tursoDeleteWhere("college_endorsements", "alumni_id", id);
         await tursoDeleteWhere("career_milestones", "alumni_id", id);
@@ -276,7 +305,6 @@ export async function POST(req: NextRequest) {
         if (profile) {
           const profileRow = mapAlumniProfile({ ...profile, approvalStatus: status });
           await tursoUpsertRow("alumni_profiles", profileRow);
-          await recomputeAlumniStarRating(String(profileRow.id));
         } else {
           await tursoUpdateRow("alumni_profiles", id, { approval_status: status });
         }
@@ -289,7 +317,6 @@ export async function POST(req: NextRequest) {
         const results: Record<string, number> = { alumni: 0, articles: 0, events: 0, news: 0, tributes: 0 };
         for (const a of alumni) {
           await tursoUpsertRow("alumni_profiles", mapAlumniProfile(a));
-          await recomputeAlumniStarRating(String(a.id));
           results.alumni++;
         }
         for (const a of articles) { await tursoUpsertRow("alumni_articles", mapArticle(a)); results.articles++; }

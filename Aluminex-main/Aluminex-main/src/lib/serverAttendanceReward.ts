@@ -11,14 +11,13 @@ import { recomputeAlumniStarRating } from "@/lib/serverRatingSync";
  * - The reward ledger `event_attendance_rewards` has a UNIQUE (alumni_id, event_name_normalized) constraint.
  *   Because every alumni profile has exactly one email, that is "one reward per event and email" — enforced by the
  *   database itself, so two simultaneous approvals can never both pay out.
- * - The rating is then raised by exactly +0.5 on top of the profile's stored `star_rating` using an optimistic
- *   UPDATE (`WHERE star_rating = <previous>`), so concurrent updates to the same profile never lose an increment.
- * - If the rating update cannot be saved, the ledger row is removed again so the approval can be retried.
+ * - Attendance stays in the ledger independently of the profile's cached rating.
+ * - Recalculation failures never delete the attendance record; a later read or retry can recalculate the rating.
  */
 
 const MAX_ATTEMPTS = 5;
 
-export const MIGRATION_HINT = "Database tables for attendance rewards are missing in Turso. Apply turso_schema.sql.";
+export const MIGRATION_HINT = "Attendance history schema is missing in Turso. Back up the database, then apply turso_attendance_history_migration.sql.";
 
 export function normalizeEventName(title: string): string {
   return (title || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -26,6 +25,11 @@ export function normalizeEventName(title: string): string {
 
 export function eventIdFromName(title: string): string {
   return `evt-${normalizeEventName(title).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)}`;
+}
+
+async function hasRevocationColumn(): Promise<boolean> {
+  const columns = await turso!.execute("PRAGMA table_info(event_attendance_rewards)");
+  return columns.rows.some((column: any) => String(column.name) === "revoked_at");
 }
 
 export type AwardResult =
@@ -116,24 +120,52 @@ export async function awardEventAttendance(params: {
 
   // 2. Reserve the reward in the ledger (unique per alumnus + event => per email + event)
   const ledgerId = `rew-${randomUUID()}`;
+  const supportsRevocation = await hasRevocationColumn();
   const insertLedger = (withRequest: boolean) =>
     turso!.execute({
-      sql: `INSERT INTO event_attendance_rewards (id, alumni_id, request_id, event_name, event_name_normalized, star_bonus, approved_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [ledgerId, alumniId, withRequest && params.requestId ? params.requestId : null, eventName, normEvent, EVENT_ATTENDANCE_STAR_BONUS, params.approvedBy || "Admin"],
+      sql: supportsRevocation
+        ? `INSERT INTO event_attendance_rewards
+             (id, alumni_id, request_id, event_name, event_name_normalized, star_bonus, approved_by, revoked_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, NULL)
+           ON CONFLICT (alumni_id, event_name_normalized) DO UPDATE SET
+             request_id = excluded.request_id,
+             event_name = excluded.event_name,
+             star_bonus = excluded.star_bonus,
+             approved_by = excluded.approved_by,
+             approved_at = datetime('now'),
+             revoked_at = NULL
+           WHERE event_attendance_rewards.revoked_at IS NOT NULL`
+        : `INSERT INTO event_attendance_rewards
+             (id, alumni_id, request_id, event_name, event_name_normalized, star_bonus, approved_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        ledgerId,
+        alumniId,
+        withRequest && params.requestId ? params.requestId : null,
+        eventName,
+        normEvent,
+        EVENT_ATTENDANCE_STAR_BONUS,
+        params.approvedBy || "Admin",
+      ],
     });
 
+  let ledgerWrite: { rowsAffected?: number } | undefined;
   try {
     try {
-      await insertLedger(true);
+      ledgerWrite = await insertLedger(true);
     } catch (err: any) {
-      if (/FOREIGN KEY/i.test(String(err?.message))) await insertLedger(false); // request row not stored: record without the link
+      if (/FOREIGN KEY/i.test(String(err?.message))) {
+        ledgerWrite = await insertLedger(false);
+      }
       else throw err;
     }
   } catch (err: any) {
     const msg = String(err?.message || err);
+    if (/no such column|no such table/i.test(msg)) {
+      return { ok: false, status: 503, code: "SCHEMA_MIGRATION_REQUIRED", error: MIGRATION_HINT };
+    }
     if (/UNIQUE|constraint/i.test(msg)) {
-      // Already rewarded for this event: no second +0.5
+      // Preserve idempotency if a database has an older uniqueness constraint.
       return {
         ok: true,
         awarded: false,
@@ -146,13 +178,16 @@ export async function awardEventAttendance(params: {
     return { ok: false, status: 502, code: "LEDGER_WRITE_FAILED", error: `Could not record the reward: ${msg}` };
   }
 
-  const rollback = async () => {
-    try {
-      await turso!.execute({ sql: "DELETE FROM event_attendance_rewards WHERE id = ?", args: [ledgerId] });
-    } catch {
-      // best effort
-    }
-  };
+  if ((ledgerWrite?.rowsAffected || 0) === 0) {
+    const recomputed = await recomputeAlumniStarRating(alumniId);
+    return {
+      ok: true,
+      awarded: false,
+      rating: recomputed?.rating ?? (Number(profile.star_rating) || 0),
+      participatedEvents: Array.isArray(profile.participated_events) ? profile.participated_events : [],
+      alumnusName: profile.name || "",
+    };
+  }
 
   // 3. Add exactly +0.5 to the stored rating (optimistic concurrency, retried)
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -161,11 +196,9 @@ export async function awardEventAttendance(params: {
       try {
         row = await readAlumnus(alumniId);
       } catch {
-        await rollback();
         return { ok: false, status: 502, code: "DB_READ_FAILED", error: "Could not re-read the alumni record." };
       }
       if (!row) {
-        await rollback();
         return { ok: false, status: 404, code: "ALUMNI_NOT_IN_DATABASE", error: "This alumnus is not in the database yet." };
       }
     }
@@ -181,8 +214,15 @@ export async function awardEventAttendance(params: {
     });
 
     if (!result.changed) {
-      // The profile's history already lists this event: ledger is now in sync, rating stays.
-      return { ok: true, awarded: false, rating: result.rating, participatedEvents: result.participations, alumnusName: row.name || "" };
+      // The profile history already has this event, but the cached rating may still be stale.
+      const recomputed = await recomputeAlumniStarRating(alumniId);
+      return {
+        ok: true,
+        awarded: false,
+        rating: recomputed?.rating ?? result.rating,
+        participatedEvents: result.participations,
+        alumnusName: row.name || "",
+      };
     }
 
     try {
@@ -200,7 +240,7 @@ export async function awardEventAttendance(params: {
         ],
       });
       if ((upd.rowsAffected || 0) > 0) {
-        const recomputed = await recomputeAlumniStarRating(alumniId).catch(() => null);
+        const recomputed = await recomputeAlumniStarRating(alumniId);
         return {
           ok: true,
           awarded: true,
@@ -211,25 +251,24 @@ export async function awardEventAttendance(params: {
       }
       // 0 rows updated => rating changed underneath us; loop re-reads and retries
     } catch (err: any) {
-      await rollback();
       return { ok: false, status: 502, code: "RATING_WRITE_FAILED", error: `Could not save the new rating: ${err?.message || err}` };
     }
   }
 
-  await rollback();
   return { ok: false, status: 409, code: "CONFLICT", error: "The rating was updated by someone else. Please try again." };
 }
 
-/** Removes the ledger row for an alumnus + event (used when an admin revokes an approval). */
-export async function removeEventReward(alumniId: string, eventName: string): Promise<void> {
-  if (!turso) return;
-  try {
-    await turso.execute({
-      sql: "DELETE FROM event_attendance_rewards WHERE alumni_id = ? AND event_name_normalized = ?",
-      args: [alumniId, normalizeEventName(eventName)],
-    });
-    await recomputeAlumniStarRating(alumniId);
-  } catch {
-    // best effort
+/** Archives a revoked approval without deleting its historical attendance record. */
+export async function removeEventReward(alumniId: string, eventName: string): Promise<boolean> {
+  if (!turso) throw new Error("Turso database is not configured.");
+  const columns = await turso.execute("PRAGMA table_info(event_attendance_rewards)");
+  if (!columns.rows.some((column: any) => String(column.name) === "revoked_at")) {
+    throw new Error(MIGRATION_HINT);
   }
+  const result = await turso.execute({
+    sql: `UPDATE event_attendance_rewards SET revoked_at = datetime('now')
+          WHERE alumni_id = ? AND event_name_normalized = ? AND revoked_at IS NULL`,
+    args: [alumniId, normalizeEventName(eventName)],
+  });
+  return (result.rowsAffected || 0) > 0;
 }

@@ -1,24 +1,26 @@
 -- =====================================================================
--- PPGIT ALUMNEX - SUPABASE COMPREHENSIVE PRODUCTION DATABASE SCHEMA
--- Version: 1.0.4 (Clean Slate - Guaranteed Error Free)
+-- PPGIT ALUMNEX - SUPABASE FRESH-PROJECT BOOTSTRAP
+-- Version: 1.0.5 (Refuses existing application tables)
 -- =====================================================================
 
--- Step 1: Clean drop any corrupted/partially created tables from previous runs
-DROP TABLE IF EXISTS event_rsvps CASCADE;
-DROP TABLE IF EXISTS events CASCADE;
-DROP TABLE IF EXISTS job_referrals CASCADE;
-DROP TABLE IF EXISTS staff_tributes CASCADE;
-DROP TABLE IF EXISTS "staff_tRIBUTES" CASCADE;
-DROP TABLE IF EXISTS career_milestones CASCADE;
-DROP TABLE IF EXISTS college_endorsements CASCADE;
-DROP TABLE IF EXISTS scorecards CASCADE;
-DROP TABLE IF EXISTS alumni_profiles CASCADE;
-DROP TABLE IF EXISTS news_items CASCADE;
-DROP TABLE IF EXISTS alumni_articles CASCADE;
-DROP TABLE IF EXISTS platform_notifications CASCADE;
-DROP TABLE IF EXISTS admin_security CASCADE;
-DROP TABLE IF EXISTS footer CASCADE;
-DROP TABLE IF EXISTS colleges CASCADE;
+-- This bootstrap is only for an empty project. Refuse to run if application tables
+-- already exist; use the additive migration files for an existing database.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM pg_tables
+        WHERE schemaname = 'public'
+          AND tablename IN (
+              'event_rsvps', 'events', 'job_referrals', 'staff_tributes', 'career_milestones',
+              'college_endorsements', 'scorecards', 'alumni_profiles', 'news_items',
+              'alumni_articles', 'platform_notifications', 'admin_security', 'footer', 'colleges',
+              'event_attendance_requests', 'event_attendance_rewards'
+          )
+    ) THEN
+        RAISE EXCEPTION 'Refusing destructive schema bootstrap on a non-empty project. Back up and use an additive migration.';
+    END IF;
+END $$;
 
 -- Step 2: Extensions
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

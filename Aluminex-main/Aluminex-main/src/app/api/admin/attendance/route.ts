@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { verifyAdminAuth } from "@/lib/auth";
 import { revokeEventApproval } from "@/lib/algorithms/scorecardAlgorithm";
 import { awardEventAttendance, removeEventReward } from "@/lib/serverAttendanceReward";
+import { recomputeAlumniStarRating } from "@/lib/serverRatingSync";
 import { turso, safeJsonParse } from "@/lib/turso";
 
 /**
@@ -73,44 +74,52 @@ export async function POST(req: NextRequest) {
 
       const previous = Number(rawRow.star_rating) || 0;
       const current = safeJsonParse<any[]>(rawRow.participated_events, []);
-      const featured = Boolean(Number(rawRow.featured));
 
       // approvals are handled above via the shared reward ledger; only revocations reach this loop
       const result = revokeEventApproval(previous, Array.isArray(current) ? current : [], String(body.eventTitle || eventId));
 
-      if (!result.changed) {
+      if (result.changed) {
+        const upd = await turso.execute({
+          sql: `UPDATE alumni_profiles
+                SET participated_events = ?, updated_at = datetime('now')
+                WHERE id = ? AND COALESCE(star_rating, 0) = ?`,
+          args: [JSON.stringify(result.participations), alumniId, previous],
+        });
+        if ((upd.rowsAffected || 0) === 0) {
+          continue;
+        }
+      }
+
+      let ledgerRevoked: boolean;
+      try {
+        ledgerRevoked = await removeEventReward(alumniId, String(body.eventTitle || eventId));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Could not archive the attendance record.";
+        const status = message.includes("schema is missing") ? 503 : 502;
+        return NextResponse.json({ success: false, error: message }, { status });
+      }
+      if (!result.changed && !ledgerRevoked) {
         return NextResponse.json({
           success: true,
           changed: false,
-          starRating: result.rating,
-          participatedEvents: result.participations,
+          starRating: previous,
+          participatedEvents: Array.isArray(current) ? current : [],
         });
       }
 
-      const revokeKey = String(body.eventTitle || eventId).trim().toLowerCase();
-      const revoked = (Array.isArray(current) ? current : []).find((p: any) => String(p?.eventTitle || "").trim().toLowerCase() === revokeKey || String(p?.eventId || "").toLowerCase() === revokeKey);
-      const upd = await turso.execute({
-        sql: `UPDATE alumni_profiles
-              SET star_rating = ?, overall_score = ?, participated_events = ?, featured = ?, updated_at = datetime('now')
-              WHERE id = ? AND COALESCE(star_rating, 0) = ?`,
-        args: [result.rating, Math.round(result.rating * 10), JSON.stringify(result.participations), featured || result.rating >= 10.0 ? 1 : 0, alumniId, previous],
-      });
-      if ((upd.rowsAffected || 0) > 0) {
-        if (revoked?.eventTitle) await removeEventReward(alumniId, revoked.eventTitle);
-        try {
-          revalidatePath("/");
-          revalidatePath("/directory");
-        } catch {
-          // best effort
-        }
-        return NextResponse.json({
-          success: true,
-          changed: true,
-          starRating: result.rating,
-          participatedEvents: result.participations,
-        });
+      const recomputed = await recomputeAlumniStarRating(alumniId);
+      try {
+        revalidatePath("/");
+        revalidatePath("/directory");
+      } catch {
+        // best effort
       }
-      // 0 rows updated: the rating changed underneath us — re-read and retry.
+      return NextResponse.json({
+        success: true,
+        changed: true,
+        starRating: recomputed?.rating ?? previous,
+        participatedEvents: result.participations,
+      });
     }
 
     return NextResponse.json({ success: false, error: "The rating was updated by someone else. Please try again." }, { status: 409 });

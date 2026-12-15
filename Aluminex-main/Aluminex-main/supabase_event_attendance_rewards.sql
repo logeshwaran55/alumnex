@@ -44,8 +44,12 @@ CREATE TABLE IF NOT EXISTS public.event_attendance_rewards (
     star_bonus NUMERIC(3, 1) NOT NULL DEFAULT 0.5,
     approved_by VARCHAR(120) NOT NULL DEFAULT 'Admin',
     approved_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    revoked_at TIMESTAMPTZ,
     CONSTRAINT uq_alumni_event_reward UNIQUE (alumni_id, event_name_normalized)
 );
+
+ALTER TABLE public.event_attendance_rewards
+  ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
 
 -- Step 4: Create Performance & Lookup Indexes
 CREATE INDEX IF NOT EXISTS idx_attendance_req_status ON public.event_attendance_requests(status);

@@ -44,22 +44,29 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
   return rows.map((r: any) => {
     const rawEvents = safeJsonParse(r.participated_events, []);
     const uniqueEvents = deduplicateParticipations(Array.isArray(rawEvents) ? rawEvents : []);
+    const ledgerEvents = eventAttendance.byAlumniId.get(String(r.id));
+    const participatedEvents = deduplicateParticipations([
+      ...uniqueEvents,
+      ...(ledgerEvents?.participations || []),
+    ]);
     const emailNorm = String(r.email || "").trim().toLowerCase();
     const commentCount =
       (commentCounts.byAlumniId.get(String(r.id)) || 0) +
       (emailNorm ? commentCounts.byEmail.get(emailNorm) || 0 : 0);
     const eventKeys = new Set(
-      uniqueEvents
+      participatedEvents
         .map((event) => {
           const title = (event.eventTitle || "").trim().toLowerCase().replace(/\s+/g, " ");
           return title || (event.eventId || "").trim().toLowerCase();
         })
         .filter(Boolean)
     );
-    for (const eventKey of eventAttendance.get(String(r.id)) || []) {
-      eventKeys.add(eventKey);
-    }
-    const computedRating = calculateParticipationStarRating(eventKeys.size, commentCount);
+    const sourcesAvailable = eventAttendance.available && commentCounts.available;
+    const storedRating = Number(r.star_rating) || 0;
+    const computedRating =
+      sourcesAvailable && (eventKeys.size > 0 || commentCount > 0)
+        ? calculateParticipationStarRating(eventKeys.size, commentCount)
+        : storedRating;
 
     return {
       id: r.id,
@@ -79,7 +86,8 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
       email: r.email || undefined,
       overallScore: Math.round(computedRating * 10),
       starRating: computedRating,
-      participatedEvents: uniqueEvents,
+      participatedEvents,
+      tributeCommentsCount: commentCount,
       scorecard: {
         leadershipInnovation: Number(r.leadership_innovation) || 25,
         mentorshipContribution: Number(r.mentorship_contribution) || 20,

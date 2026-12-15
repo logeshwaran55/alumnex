@@ -131,12 +131,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "You can add up to 3 alumni profiles per account." }, { status: 429 });
     }
 
+    const idCheck = await turso.execute({
+      sql: "SELECT id FROM alumni_profiles WHERE id = ? LIMIT 1",
+      args: [id],
+    });
+    if (idCheck.rows.length > 0) {
+      return NextResponse.json(
+        { success: false, code: "PROFILE_EXISTS", error: "This profile already exists and was not overwritten." },
+        { status: 409 }
+      );
+    }
+
     // Check email uniqueness
     const emailCheck = await turso.execute({
       sql: "SELECT id FROM alumni_profiles WHERE LOWER(email) = LOWER(?) LIMIT 1",
       args: [email],
     });
-    if (emailCheck.rows.length > 0 && emailCheck.rows[0].id !== id) {
+    if (emailCheck.rows.length > 0) {
       return NextResponse.json(
         { success: false, code: "EMAIL_EXISTS", error: "An alumni profile with this email address already exists." },
         { status: 409 }
@@ -150,7 +161,7 @@ export async function POST(req: NextRequest) {
     const columns = keys.map((k) => `"${k}"`).join(", ");
 
     await turso.execute({
-      sql: `INSERT OR REPLACE INTO alumni_profiles (${columns}) VALUES (${placeholders})`,
+      sql: `INSERT INTO alumni_profiles (${columns}) VALUES (${placeholders})`,
       args: values,
     });
 

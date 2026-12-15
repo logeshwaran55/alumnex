@@ -43,7 +43,6 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
   const effectiveRating = typeof alumni?.starRating === "number" && !isNaN(alumni.starRating)
     ? alumni.starRating
     : calculateAlumniStarRating(uniqueEvents);
-  const participationCount = uniqueEvents.length > 0 ? uniqueEvents.length : Math.round(effectiveRating / 0.5);
 
   return (
     <AnimatePresence>
@@ -180,7 +179,7 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                 {/* College Alumni Event Participation & Star Rating */}
                 {(() => {
                   const uniqueEvents = deduplicateParticipations(alumni.participatedEvents);
-                  const participationCount = uniqueEvents.length > 0 ? uniqueEvents.length : Math.round(effectiveRating / 0.5);
+                  const participationCount = uniqueEvents.length;
 
                   return (
                     <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-500/10 via-slate-50 to-emerald-500/10 border border-amber-200/80 shadow-xs space-y-2.5 sm:space-y-4">

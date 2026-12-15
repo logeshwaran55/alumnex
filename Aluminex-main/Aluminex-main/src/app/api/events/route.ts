@@ -18,7 +18,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action, eventId, alumniName, email, batchYear, alumniId } = body;
+    const { action, eventId, alumniName, email, batchYear } = body;
 
     if (action === "rsvp") {
       if (!turso) {
@@ -44,29 +44,6 @@ export async function POST(req: NextRequest) {
       const countRes = await turso.execute({ sql: "SELECT attendees_count FROM events WHERE id = ?", args: [String(eventId)] });
       const currentCount = Number((countRes.rows[0] as any)?.attendees_count) || 0;
 
-      // Synchronize Alumnus Star Rating: +0.5 ★ per attended/registered event up to 10.0 ★
-      // Reaching 10.0 ★ automatically qualifies and features the alumnus on the homepage!
-      let targetAlum: any = null;
-      if (alumniId) {
-        const r = await turso.execute({ sql: "SELECT id, name, star_rating, featured FROM alumni_profiles WHERE id = ? LIMIT 1", args: [String(alumniId)] });
-        targetAlum = r.rows[0];
-      } else if (alumniName && alumniName !== "PPGIT Alumnus") {
-        const r = await turso.execute({ sql: "SELECT id, name, star_rating, featured FROM alumni_profiles WHERE lower(name) = lower(?) LIMIT 1", args: [String(alumniName)] });
-        targetAlum = r.rows[0];
-      }
-
-      let updatedRating: number | null = null;
-      let featuredOnHomepage = false;
-      if (targetAlum) {
-        const currentStars = Number(targetAlum.star_rating) || 0;
-        updatedRating = Math.min(10.0, Math.round((currentStars + 0.5) * 10) / 10);
-        featuredOnHomepage = updatedRating >= 10.0;
-        await turso.execute({
-          sql: "UPDATE alumni_profiles SET star_rating = ?, featured = ?, updated_at = datetime('now') WHERE id = ?",
-          args: [updatedRating, featuredOnHomepage || Number(targetAlum.featured) ? 1 : 0, String(targetAlum.id)],
-        });
-      }
-
       try {
         revalidatePath("/events");
         revalidatePath("/");
@@ -77,8 +54,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         count: currentCount,
-        starRating: updatedRating,
-        featured: featuredOnHomepage,
       });
     }
 

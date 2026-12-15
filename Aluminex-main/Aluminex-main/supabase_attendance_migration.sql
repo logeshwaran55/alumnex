@@ -61,8 +61,12 @@ create table if not exists public.event_attendance_rewards (
   star_bonus            numeric(3, 1) not null default 0.5,
   approved_by           varchar(120) not null default 'Admin',
   approved_at           timestamptz default current_timestamp,
+  revoked_at timestamptz,
   constraint uq_alumni_event_reward unique (alumni_id, event_name_normalized)
 );
+
+alter table public.event_attendance_rewards
+  add column if not exists revoked_at timestamptz;
 
 create index if not exists idx_attendance_rewards_alumni on public.event_attendance_rewards (alumni_id);
 

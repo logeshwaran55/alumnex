@@ -31,12 +31,19 @@ async function columnsExist(table: string, cols: string[]): Promise<boolean> {
 }
 
 async function schemaStatus() {
-  const [requestsTable, rewardsTable, profileColumns] = await Promise.all([
+  const [requestsTable, rewardsTable, profileColumns, revocationColumn] = await Promise.all([
     tableExists("event_attendance_requests"),
     tableExists("event_attendance_rewards"),
     columnsExist("alumni_profiles", ["email", "participated_events"]),
+    columnsExist("event_attendance_rewards", ["revoked_at"]),
   ]);
-  return { requestsTable, rewardsTable, profileColumns, ready: requestsTable && rewardsTable && profileColumns };
+  return {
+    requestsTable,
+    rewardsTable,
+    profileColumns,
+    revocationColumn,
+    ready: requestsTable && rewardsTable && profileColumns && revocationColumn,
+  };
 }
 
 function unauthorized() {
@@ -62,9 +69,17 @@ export async function POST(req: NextRequest) {
       id TEXT PRIMARY KEY, alumni_id TEXT NOT NULL REFERENCES alumni_profiles(id) ON DELETE CASCADE,
       request_id TEXT REFERENCES event_attendance_requests(id) ON DELETE SET NULL, event_name TEXT NOT NULL,
       event_name_normalized TEXT NOT NULL, star_bonus REAL NOT NULL DEFAULT 0.5, approved_by TEXT NOT NULL DEFAULT 'Admin',
+      revoked_at TEXT,
       approved_at TEXT DEFAULT (datetime('now')), CONSTRAINT uq_alumni_event_reward UNIQUE (alumni_id, event_name_normalized))`);
     const status = await schemaStatus();
-    return NextResponse.json({ success: status.ready, created: true, ...status, message: "Attendance tables are ready in Turso." });
+    return NextResponse.json({
+      success: status.ready,
+      created: true,
+      ...status,
+      message: status.ready
+        ? "Attendance tables are ready in Turso."
+        : "Take a database backup, then apply turso_attendance_history_migration.sql to add missing revocation metadata.",
+    });
   } catch (err) {
     console.error("attendance-setup error:", err);
     return NextResponse.json({ success: false, error: "Setup failed unexpectedly. Please try again." }, { status: 500 });
