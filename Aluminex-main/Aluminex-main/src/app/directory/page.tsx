@@ -9,6 +9,7 @@ import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { AlumniCard } from "@/components/showcase/AlumniCard";
 import { AlumniHeroSpotlight } from "@/components/showcase/AlumniHeroSpotlight";
+import { HallOfFame } from "@/components/showcase/HallOfFame";
 import { getAllAlumniProfiles, mergeMissingCustomAlumniProfiles } from "@/lib/alumniStorage";
 import { getStoredDirectoryDomains } from "@/lib/adminDataStore";
 import { COLLEGES_DATA } from "@/data/mockData";
@@ -185,6 +186,12 @@ export default function DirectoryPage() {
     const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
     return filteredAlumni.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredAlumni, safeCurrentPage]);
+  const hallOfFameHonourees = useMemo(
+    () => allProfiles
+      .filter((alumni) => Number.isFinite(alumni.starRating) && alumni.starRating >= 10)
+      .sort((a, b) => a.rank - b.rank),
+    [allProfiles]
+  );
 
   return (
     <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
@@ -340,6 +347,10 @@ export default function DirectoryPage() {
           </form>
         </div>
       </section>
+
+      <div className="pt-8">
+        <HallOfFame honourees={hallOfFameHonourees} />
+      </div>
 
       {/* Grid of Alumni */}
       <section className="mx-auto w-full max-w-[1152px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
