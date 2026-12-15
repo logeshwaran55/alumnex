@@ -14,6 +14,13 @@ import {
   Award,
   Menu,
   X,
+  House,
+  UsersRound,
+  CalendarDays,
+  Quote,
+  BookOpen,
+  Newspaper,
+  UserPlus,
 } from "lucide-react";
 import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
 import { UserLoginModal, ActiveUser } from "@/components/modals/UserLoginModal";
@@ -29,12 +36,12 @@ interface HeaderProps {
 }
 
 export const ALUMNI_NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Alumni Directory", href: "/directory" },
-  { label: "Events & Reunions", href: "/events" },
-  { label: "Faculty Tributes", href: "/tributes" },
-  { label: "Alumni Articles", href: "/articles" },
-  { label: "Campus News", href: "/news" },
+  { label: "Home", href: "/", icon: House },
+  { label: "Alumni Directory", href: "/directory", icon: UsersRound },
+  { label: "Events & Reunions", href: "/events", icon: CalendarDays },
+  { label: "Faculty Tributes", href: "/tributes", icon: Quote },
+  { label: "Alumni Articles", href: "/articles", icon: BookOpen },
+  { label: "Campus News", href: "/news", icon: Newspaper },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
@@ -134,28 +141,50 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      {/* White Top Brand & Action Header (Matches AlumNex Design) */}
-      <header className="w-full bg-white border-b border-[#DDE2EA] z-40">
-        <div className="max-w-[1152px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
-          <Link href="/" className="focus:outline-none">
-            <div className="text-[28px] sm:text-[30px] font-bold tracking-tight text-[#14213D] leading-none">
-              Alum<span className="text-[#A8570A]">nex</span>
-            </div>
-            <div className="text-[12.5px] sm:text-[13px] text-[#4A5568] mt-1">
-              PPG Institute of Technology · Where journeys connect
-            </div>
-          </Link>
+      <header className="relative z-40 w-full bg-gradient-to-b from-[#EDF2FF] to-transparent">
+        <div className="max-w-[1152px] mx-auto px-3 sm:px-6 pt-3">
+          <div className="relative flex min-h-12 items-center justify-between gap-2 rounded-full border border-white/80 bg-white/85 px-3 shadow-[0_8px_28px_-18px_rgba(20,33,61,0.35)] backdrop-blur-xl sm:px-5">
+            <Link href="/" className="flex shrink-0 items-center gap-2 focus:outline-none">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-700 text-sm font-black text-white shadow-sm">
+                A
+              </span>
+              <span className="text-[18px] font-extrabold tracking-tight text-[#14213D] sm:text-[20px]">
+                AlumNex
+              </span>
+            </Link>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+            <nav aria-label="Primary Navigation" className="hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex xl:gap-2">
+              {ALUMNI_NAV_LINKS.map((item) => {
+                const active = isActive(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative inline-flex h-12 items-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-[10px] font-semibold transition-colors xl:px-2.5 xl:text-[11px] ${
+                      active
+                        ? "border-blue-600 text-[#14213D]"
+                        : "border-transparent text-slate-600 hover:text-blue-700"
+                    }`}
+                  >
+                    <Icon className={`h-3.5 w-3.5 ${active ? "text-blue-600" : "text-slate-500"}`} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Quick Search Icon Button */}
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Search Alumni Directory"
               title="Search (Ctrl+K)"
-              className="h-11 w-11 rounded-lg border border-[#DDE2EA] bg-white hover:bg-[#F5F6F8] text-[#14213D] flex items-center justify-center transition-colors cursor-pointer"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#14213D] transition-colors hover:bg-blue-50"
             >
-              <Search className="w-4 h-4" />
+              <Search className="h-4 w-4" />
             </button>
 
             {/* Notifications */}
@@ -166,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Log in / User Profile */}
             {!isAuthChecked ? (
-              <div className="h-11 px-5 invisible" aria-hidden="true">
+              <div className="h-9 px-4 invisible" aria-hidden="true">
                 Log in
               </div>
             ) : isLoggedIn ? (
@@ -174,13 +203,13 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                  className="h-11 flex items-center gap-2 px-3 rounded-lg border border-[#14213D] bg-white text-[#14213D] text-xs font-bold cursor-pointer"
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 text-[11px] font-bold text-[#14213D] cursor-pointer sm:px-3"
                 >
-                  <span className="w-7 h-7 rounded-md bg-[#14213D] text-white flex items-center justify-center text-xs font-bold">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14213D] text-[10px] font-bold text-white">
                     {userInitials}
                   </span>
                   <span className="hidden sm:inline">{userDisplayName}</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown className="h-3 w-3" />
                 </button>
 
                 <AnimatePresence>
@@ -268,18 +297,19 @@ export const Header: React.FC<HeaderProps> = ({
                 id="header-login-btn"
                 type="button"
                 onClick={() => setIsLoginModalOpen(true)}
-                className="h-11 px-5 border border-[#14213D] bg-white hover:bg-[#F5F6F8] text-[#14213D] rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="h-9 whitespace-nowrap rounded-full bg-[#14213D] px-4 text-[11px] font-semibold text-white transition-colors hover:bg-blue-800 cursor-pointer sm:px-5"
               >
                 Log in
               </button>
             )}
 
-            {/* Join Directory Gold CTA */}
             <Link
               href="/directory/create"
-              className="hidden sm:inline-flex items-center justify-center h-11 px-5 bg-[#FCA311] hover:bg-[#e5920e] text-[#14213D] rounded-lg text-sm font-bold transition-colors whitespace-nowrap"
+              aria-label="Join directory"
+              title="Join directory"
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-blue-700 transition-colors hover:bg-blue-100 sm:inline-flex"
             >
-              Join directory
+              <UserPlus className="h-4 w-4" />
             </Link>
 
             {/* Mobile Nav Toggle */}
@@ -287,32 +317,11 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setIsMobileNavOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="md:hidden h-11 w-11 rounded-lg border border-[#DDE2EA] bg-white text-[#14213D] flex items-center justify-center cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#14213D] cursor-pointer lg:hidden"
             >
               {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-        </div>
-
-        {/* Horizontal Midnight Navy Navigation Bar */}
-        <nav aria-label="Primary Navigation" className="bg-[#14213D] text-white">
-          <div className="max-w-[1152px] mx-auto px-4 sm:px-6 hidden md:flex flex-wrap items-center gap-8">
-            {ALUMNI_NAV_LINKS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`py-3.5 text-sm font-medium transition-colors border-b-2 ${
-                    active
-                      ? "text-[#FCA311] border-[#FCA311] font-bold"
-                      : "text-white/90 hover:text-white border-transparent"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
           </div>
 
           {/* Mobile Collapsible Nav */}
@@ -322,22 +331,25 @@ export const Header: React.FC<HeaderProps> = ({
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                className="md:hidden overflow-hidden border-t border-white/10"
+                className="overflow-hidden lg:hidden"
               >
-                <div className="px-4 py-3 flex flex-col gap-1">
+                <nav aria-label="Primary Navigation" className="mx-3 mt-2 rounded-2xl border border-white/80 bg-white/95 p-3 shadow-lg backdrop-blur-xl sm:mx-6">
+                  <div className="flex flex-col gap-1">
                   {ALUMNI_NAV_LINKS.map((item) => {
                     const active = isActive(item.href);
+                    const Icon = item.icon;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setIsMobileNavOpen(false)}
-                        className={`px-3 py-2.5 rounded-lg text-sm font-semibold ${
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold ${
                           active
-                            ? "bg-white/10 text-[#FCA311]"
-                            : "text-white/90 hover:bg-white/5"
+                            ? "bg-blue-50 text-blue-700"
+                            : "text-slate-700 hover:bg-slate-50"
                         }`}
                       >
+                        <Icon className="h-4 w-4" />
                         {item.label}
                       </Link>
                     );
@@ -345,15 +357,16 @@ export const Header: React.FC<HeaderProps> = ({
                   <Link
                     href="/directory/create"
                     onClick={() => setIsMobileNavOpen(false)}
-                    className="mt-2 py-2.5 text-center rounded-lg bg-[#FCA311] text-[#14213D] text-sm font-bold"
+                    className="mt-2 rounded-xl bg-[#14213D] py-2.5 text-center text-sm font-bold text-white"
                   >
                     Join directory
                   </Link>
                 </div>
+                </nav>
               </motion.div>
             )}
           </AnimatePresence>
-        </nav>
+        </div>
       </header>
 
       {/* User Login Modal */}
