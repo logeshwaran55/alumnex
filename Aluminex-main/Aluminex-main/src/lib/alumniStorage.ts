@@ -4,7 +4,7 @@ import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 
 export const STORAGE_KEY = "alumnex_custom_alumni_profiles";
 
-export function mergeInstitutionAlumniProfiles(profiles: AlumniProfile[]): AlumniProfile[] {
+export function mergeMissingCustomAlumniProfiles(profiles: AlumniProfile[]): AlumniProfile[] {
   const merged = [...profiles];
   const ids = new Set(merged.map((profile) => profile.id));
   const identities = new Set(
@@ -14,7 +14,7 @@ export function mergeInstitutionAlumniProfiles(profiles: AlumniProfile[]): Alumn
     })
   );
 
-  for (const profile of INSTITUTION_ALUMNI_PROFILES) {
+  for (const profile of INSTITUTION_ALUMNI_PROFILES.filter((item) => item.id.startsWith("custom-alumni-"))) {
     const batchYear = profile.batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || profile.batchYear;
     const identity = `${profile.name.trim().toLowerCase()}:${profile.collegeId.trim().toLowerCase()}:${batchYear.trim().toLowerCase()}`;
     if (ids.has(profile.id) || identities.has(identity)) continue;

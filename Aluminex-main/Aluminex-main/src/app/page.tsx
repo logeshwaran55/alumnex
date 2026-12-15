@@ -32,7 +32,7 @@ import {
 } from "@/lib/adminDataStore";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 import { STAFF_TRIBUTES } from "@/data/mockData";
-import { getAllAlumniProfiles, mergeInstitutionAlumniProfiles } from "@/lib/alumniStorage";
+import { getAllAlumniProfiles, mergeMissingCustomAlumniProfiles } from "@/lib/alumniStorage";
 import {
   fetchAlumniFromSupabase,
   fetchNewsFromSupabase,
@@ -91,7 +91,7 @@ export default function Home() {
 
     const cachedAlumni = getAllAlumniProfiles();
     if (cachedAlumni.length > 0) {
-      const merged = mergeInstitutionAlumniProfiles(cachedAlumni);
+      const merged = mergeMissingCustomAlumniProfiles(cachedAlumni);
       setAllAlumni(merged);
       setAlumni(merged.slice(0, 3));
     }
@@ -118,7 +118,7 @@ export default function Home() {
 
     fetchAlumniFromSupabase().then((live) => {
       if (live && live.length > 0) {
-        const merged = mergeInstitutionAlumniProfiles(live);
+        const merged = mergeMissingCustomAlumniProfiles(live);
         setAllAlumni(merged);
         setAlumni(merged.slice(0, 3));
       }
@@ -251,7 +251,7 @@ export default function Home() {
                               fill
                               sizes="64px"
                               unoptimized
-                              className="object-cover"
+                              className="object-cover object-[50%_20%]"
                               onError={() =>
                                 setFailedCarouselAvatars((prev) => ({ ...prev, [alum.id]: true }))
                               }

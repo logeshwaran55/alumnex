@@ -115,7 +115,6 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
   const [formLocation, setFormLocation] = useState("Coimbatore, Tamil Nadu");
   const [formAvatar, setFormAvatar] = useState("");
   const [formBio, setFormBio] = useState("");
-  const [formStarRating, setFormStarRating] = useState(7.0);
   const [formApprovalStatus, setFormApprovalStatus] = useState<"approved" | "pending" | "rejected">("approved");
   const [formIsModalUploading, setFormIsModalUploading] = useState(false);
 
@@ -191,10 +190,10 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
         `${alum.name} graduated from ${alum.collegeShort || "PPGIT"} in ${alum.batchYear} and currently works as ${alum.currentRole} at ${alum.company}. Open to alumni networking and student mentorship.`,
       degree: alum.degree || "B.E. Computer Science & Engineering",
       location: alum.location || "Coimbatore, Tamil Nadu",
-      rating: `${(alum.starRating || 7.0).toFixed(1)}/10.0 Rating`,
+      rating: `${(alum.starRating || 0).toFixed(1)}/10.0 Rating`,
       profileImage: alum.avatarUrl || heroConfig.profileImage,
       badgeText: alum.collegeName ? alum.collegeName.toUpperCase() : heroConfig.badgeText,
-      primaryCtaHref: `/directory`,
+      primaryCtaHref: `/directory/${encodeURIComponent(alum.id)}`,
     };
 
     // Ensure this alumnus is also placed first in the carousel list
@@ -389,7 +388,6 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
     setFormLocation("Coimbatore, Tamil Nadu");
     setFormAvatar("https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80");
     setFormBio("");
-    setFormStarRating(7.0);
     setFormApprovalStatus("approved");
     setIsAlumniModalOpen(true);
   };
@@ -407,7 +405,6 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
     setFormLocation(alum.location || "Coimbatore, Tamil Nadu");
     setFormAvatar(alum.avatarUrl || "");
     setFormBio(alum.bio || "");
-    setFormStarRating(alum.starRating || 7.0);
     setFormApprovalStatus(alum.approvalStatus || "approved");
     setIsAlumniModalOpen(true);
   };
@@ -434,7 +431,6 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
         location: formLocation.trim(),
         avatarUrl: formAvatar.trim(),
         bio: formBio.trim(),
-        starRating: Number(formStarRating),
         approvalStatus: formApprovalStatus,
       };
 
@@ -459,8 +455,8 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
         location: formLocation.trim(),
         avatarUrl: formAvatar.trim() || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
         bio: formBio.trim() || `${formName} graduated from ${formCollege} in ${formBatch} and works as ${formRole} at ${formCompany}.`,
-        starRating: Number(formStarRating),
-        overallScore: Math.round(Number(formStarRating) * 10),
+        starRating: 0,
+        overallScore: 0,
         approvalStatus: formApprovalStatus,
         rank: alumniList.length + 1,
         fallbackInitials: formName.slice(0, 2).toUpperCase(),
@@ -1498,7 +1494,7 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
                           <td className="py-3.5 px-4 align-middle whitespace-nowrap text-center">
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
                               <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                              {(alum.starRating || 7.0).toFixed(1)}/10.0
+                              {(alum.starRating || 0).toFixed(1)}/10.0
                             </span>
                           </td>
 
@@ -1904,23 +1900,6 @@ export const DirectoryPageManagementPanel: React.FC<DirectoryPageManagementPanel
                       onChange={(e) => setFormLocation(e.target.value)}
                       placeholder="e.g. Bengaluru, Karnataka"
                       className="w-full px-3 py-2 rounded-xl bg-[#0F172A] border border-emerald-500/25 text-white focus:outline-none focus:border-emerald-400"
-                    />
-                  </div>
-
-                  {/* Star Rating */}
-                  <div>
-                    <label className="block font-bold text-emerald-200 mb-1 flex items-center justify-between">
-                      <span>Star Rating (0.0 to 10.0)</span>
-                      <span className="text-amber-400 font-mono font-bold">★ {Number(formStarRating).toFixed(1)}/10.0</span>
-                    </label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      min="0"
-                      max="10"
-                      value={formStarRating}
-                      onChange={(e) => setFormStarRating(parseFloat(e.target.value) || 0)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0F172A] border border-emerald-500/25 text-white font-mono focus:outline-none focus:border-emerald-400"
                     />
                   </div>
 

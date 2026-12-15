@@ -8,11 +8,9 @@ import {
   ShieldCheck,
   ArrowRight,
   GraduationCap,
-  Building2,
   MapPin,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   UserPlus,
   Star
 } from "lucide-react";
@@ -34,19 +32,17 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
   customHeroData,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [imgError, setImgError] = useState(false);
-  const [heroConfig, setHeroConfig] = useState<FeaturedAlumniHero>(customHeroData || DEFAULT_FEATURED_ALUMNI_HERO);
+  const [imgErrorId, setImgErrorId] = useState<string | null>(null);
+  const [storedHeroConfig, setStoredHeroConfig] = useState<FeaturedAlumniHero>(DEFAULT_FEATURED_ALUMNI_HERO);
+  const heroConfig = customHeroData || storedHeroConfig;
 
   useEffect(() => {
-    if (customHeroData) {
-      setHeroConfig(customHeroData);
-      return;
-    }
+    if (customHeroData) return;
     const loadConfig = () => {
       try {
         const stored = getStoredHero();
         if (stored?.featuredAlumniHero) {
-          setHeroConfig(stored.featuredAlumniHero);
+          setStoredHeroConfig(stored.featuredAlumniHero);
         }
       } catch {}
     };
@@ -56,7 +52,7 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.featuredAlumniHero) {
-          setHeroConfig(data.featuredAlumniHero);
+          setStoredHeroConfig(data.featuredAlumniHero);
         }
       })
       .catch(() => {});
@@ -88,15 +84,16 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
     const configuredProfile = configuredName
       ? alumniList.find((profile) => profile.name.trim().toLowerCase() === configuredName)
       : undefined;
-    if (!heroConfig?.featuredAlumniIds?.length) add(configuredProfile);
+    if (!ordered.length) add(configuredProfile);
 
     for (const profile of alumniList) add(profile);
     return ordered;
-  }, [alumniList, heroConfig?.featuredAlumniIds]);
-  const currentAlumni = validList[currentIndex] || validList[0];
+  }, [alumniList, heroConfig?.featuredAlumniIds, heroConfig?.alumniName]);
+  const activeIndex = validList.length ? currentIndex % validList.length : 0;
+  const currentAlumni = validList[activeIndex];
 
   // When currentIndex === 0, prioritize the admin-configured Hero
-  const isCustomActive = currentIndex === 0 && Boolean(heroConfig);
+  const isCustomActive = activeIndex === 0 && Boolean(heroConfig);
 
   const displayName = currentAlumni?.name || "PPG Alumnus";
   const displayRole = currentAlumni?.currentRole || "Alumnus";
@@ -125,23 +122,14 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
   const displaySecondaryLabel = isCustomActive ? heroConfig.secondaryCtaLabel : "Add Your Profile";
   const displaySecondaryHref = isCustomActive ? (heroConfig.secondaryCtaHref || "/directory/create") : "/directory/create";
 
-  useEffect(() => {
-    setImgError(false);
-  }, [currentIndex, displayImage]);
-
-  // Reset index when alumniList changes significantly
-  useEffect(() => {
-    setCurrentIndex(0);
-  }, [selectedCollegeName]);
-
   const handleNext = () => {
     if (validList.length <= 1) return;
-    setCurrentIndex((prev) => (prev + 1) % validList.length);
+    setCurrentIndex((activeIndex + 1) % validList.length);
   };
 
   const handlePrev = () => {
     if (validList.length <= 1) return;
-    setCurrentIndex((prev) => (prev - 1 + validList.length) % validList.length);
+    setCurrentIndex((activeIndex - 1 + validList.length) % validList.length);
   };
 
   if (heroConfig?.isVisible === false) return null;
@@ -306,10 +294,12 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
                       <div
                         key={duplicate}
                         aria-hidden={duplicate === 1}
-                        className="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0 py-2"
+                        className={`flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0 py-2 ${
+                          duplicate === 1 ? "pointer-events-none" : ""
+                        }`}
                       >
                         {validList.map((alumnus, idx) => {
-                          const isActive = idx === currentIndex;
+                          const                           isActive = idx === activeIndex;
                           return (
                             <button
                               key={`${duplicate}-${alumnus.id}`}
@@ -409,7 +399,7 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
                       transition={{ duration: 0.3 }}
                       className="w-full h-full relative"
                     >
-                      {!imgError && Boolean(displayImage) ? (
+                      {imgErrorId !== currentAlumni.id && Boolean(displayImage) ? (
                         <Image
                           src={withBasePath(displayImage)}
                           alt={displayName}
@@ -418,7 +408,7 @@ export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
                           priority
                           unoptimized
                           className="object-cover object-[50%_22%]"
-                          onError={() => setImgError(true)}
+                          onError={() => setImgErrorId(currentAlumni.id)}
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-tr from-[#14213D] to-[#16A6A0] text-white flex flex-col items-center justify-center font-bold text-4xl sm:text-5xl font-display">

@@ -31,8 +31,6 @@ import { StarRatingBar } from "@/components/showcase/StarRatingBar";
 import {
   getAllAlumniProfiles,
   deduplicateParticipations,
-  calculateAlumniStarRating,
-  getLocalTributeCommentCountForAlumnus,
 } from "@/lib/alumniStorage";
 import { TOP_ALUMNI_PROFILES } from "@/data/mockData";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
@@ -142,17 +140,8 @@ export default function AlumniIndividualProfilePage() {
   // Calculate dynamic participation star rating:
   // Rating = (Events Attended × 0.5) + (Faculty Tribute Comments × 0.1), max 10.0
   const uniqueEvents = deduplicateParticipations(alumni.participatedEvents);
-  const localComments = getLocalTributeCommentCountForAlumnus(
-    alumni.id,
-    alumni.email,
-    alumni.name
-  );
   const participationCount = uniqueEvents.length;
-  const computedLocalRating = calculateAlumniStarRating(uniqueEvents, localComments);
-  const effectiveRating =
-    typeof alumni.starRating === "number" && !isNaN(alumni.starRating)
-      ? Math.max(computedLocalRating, Math.min(10.0, alumni.starRating))
-      : computedLocalRating;
+  const effectiveRating = Math.min(10, Math.max(0, Number(alumni.starRating) || 0));
   
 
   return (
@@ -473,7 +462,7 @@ export default function AlumniIndividualProfilePage() {
           </div>
 
           {/* Official College Management Endorsement */}
-          {alumni.endorsement && (
+          {alumni.endorsement?.quote?.trim() && (
             <div className="p-6 rounded-3xl bg-[#F7F9FC] border-l-4 border-[#14213D]">
               <div className="flex items-start gap-3">
                 <Quote className="w-6 h-6 text-[#14213D] shrink-0 mt-0.5" />

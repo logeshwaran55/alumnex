@@ -11,7 +11,7 @@ import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { AlumniCard } from "@/components/showcase/AlumniCard";
 import { AlumniHeroSpotlight } from "@/components/showcase/AlumniHeroSpotlight";
-import { getAllAlumniProfiles, mergeInstitutionAlumniProfiles } from "@/lib/alumniStorage";
+import { getAllAlumniProfiles, mergeMissingCustomAlumniProfiles } from "@/lib/alumniStorage";
 import { getStoredDirectoryDomains } from "@/lib/adminDataStore";
 import { COLLEGES_DATA } from "@/data/mockData";
 import { isAlumniFromCollege, isAlumniFromCategory, normalizeCollegeId, getCollegeNameById } from "@/lib/collegeUtils";
@@ -66,7 +66,7 @@ export default function DirectoryPage() {
     // 1. Initial hydration from local cache
     const cached = getAllAlumniProfiles();
     if (cached.length > 0) {
-      setAllProfiles(mergeInstitutionAlumniProfiles(cached));
+      setAllProfiles(mergeMissingCustomAlumniProfiles(cached));
     }
     setAvailableDomains(getStoredDirectoryDomains());
 
@@ -75,7 +75,7 @@ export default function DirectoryPage() {
       try {
         const live = await fetchAlumniFromSupabase();
         if (live && live.length > 0) {
-          const merged = mergeInstitutionAlumniProfiles(live);
+          const merged = mergeMissingCustomAlumniProfiles(live);
           setAllProfiles(merged);
           try {
             localStorage.setItem("alumnex_ppgit_alumni_data", JSON.stringify(merged));

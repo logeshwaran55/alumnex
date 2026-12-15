@@ -1,7 +1,13 @@
 import { turso, safeJsonParse, safeJsonStringify } from "./turso";
 import { AlumniProfile, StaffTributePost, FooterData, HeroData } from "@/types/alumnex";
-import { calculateAlumniStarRating, deduplicateParticipations } from "./algorithms/scorecardAlgorithm";
-import { getTributeCommentCountsMap } from "./serverRatingSync";
+import {
+  calculateParticipationStarRating,
+  deduplicateParticipations,
+} from "./algorithms/scorecardAlgorithm";
+import {
+  getAlumniEventAttendanceMap,
+  getTributeCommentCountsMap,
+} from "./serverRatingSync";
 
 // 1. Alumni Profiles
 export async function tursoGetAlumni(collegeId?: string, status: string = "approved"): Promise<AlumniProfile[]> {
@@ -29,9 +35,10 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
 
   sql += " ORDER BY a.rank ASC";
 
-  const [{ rows }, commentCounts] = await Promise.all([
+  const [{ rows }, commentCounts, eventAttendance] = await Promise.all([
     turso.execute({ sql, args }),
     getTributeCommentCountsMap(),
+    getAlumniEventAttendanceMap(),
   ]);
 
   return rows.map((r: any) => {
@@ -41,7 +48,18 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
     const commentCount =
       (commentCounts.byAlumniId.get(String(r.id)) || 0) +
       (emailNorm ? commentCounts.byEmail.get(emailNorm) || 0 : 0);
-    const computedRating = calculateAlumniStarRating(uniqueEvents, commentCount);
+    const eventKeys = new Set(
+      uniqueEvents
+        .map((event) => {
+          const title = (event.eventTitle || "").trim().toLowerCase().replace(/\s+/g, " ");
+          return title || (event.eventId || "").trim().toLowerCase();
+        })
+        .filter(Boolean)
+    );
+    for (const eventKey of eventAttendance.get(String(r.id)) || []) {
+      eventKeys.add(eventKey);
+    }
+    const computedRating = calculateParticipationStarRating(eventKeys.size, commentCount);
 
     return {
       id: r.id,

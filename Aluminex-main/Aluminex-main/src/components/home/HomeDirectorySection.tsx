@@ -351,7 +351,7 @@ export const HomeDirectorySection: React.FC<HomeDirectorySectionProps> = ({ onSe
               {visible.map(({ alum, index }, i) => {
                 const theme = CARD_THEMES[index % CARD_THEMES.length];
                 const ThemeIcon = theme.icon;
-                const starValue = typeof alum.starRating === "number" ? alum.starRating.toFixed(1) : "9.8";
+                const starValue = typeof alum.starRating === "number" ? alum.starRating.toFixed(1) : "0.0";
                 return (
                   <motion.article
                     key={alum.id || index}

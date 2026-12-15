@@ -62,10 +62,10 @@ export const FeaturedAlumniHeroEditor: React.FC<FeaturedAlumniHeroEditorProps> =
         `${alum.name} graduated from ${alum.collegeShort || "PPGIT"} in ${alum.batchYear} and currently works as ${alum.currentRole} at ${alum.company}. Open to alumni networking and student mentorship.`,
       degree: alum.degree || "B.E. Computer Science & Engineering",
       location: alum.location || "Coimbatore, Tamil Nadu",
-      rating: `${(alum.starRating || 7.0).toFixed(1)}/10.0 Rating`,
+      rating: `${(alum.starRating || 0).toFixed(1)}/10.0 Rating`,
       profileImage: alum.avatarUrl || data.profileImage,
       badgeText: alum.collegeName ? alum.collegeName.toUpperCase() : data.badgeText,
-      primaryCtaHref: `/directory`,
+      primaryCtaHref: `/directory/${encodeURIComponent(alum.id)}`,
     };
 
     onChange(updated);

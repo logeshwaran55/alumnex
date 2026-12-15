@@ -161,28 +161,11 @@ export function shouldShowPopAnimation(starRating: number): boolean {
 }
 
 
-/** Rating reward for each admin-approved event attendance (half-star increments: 7 → 7.5 → 8). */
+/** Rating reward for each admin-approved event attendance. */
 export const EVENT_ATTENDANCE_STAR_BONUS = 0.5;
-export const DEFAULT_BASE_ALUMNI_RATING = 7.0;
 
 export function clampStars(value: number): number {
   return Math.min(10.0, Math.max(0.0, Math.round(value * 10) / 10));
-}
-
-/**
- * Calculates displayed rating according to PRD rule:
- * Displayed Rating = Original Rating + (Number of Approved Unique Events × 0.5)
- * Initial rating defaults to 7.0 ★, capped at 10.0 ★.
- */
-export function calculateDisplayedRating(
-  originalRating: number = DEFAULT_BASE_ALUMNI_RATING,
-  uniqueApprovedEventsCount: number = 0
-): number {
-  const base = typeof originalRating === "number" && !isNaN(originalRating) && originalRating > 0
-    ? originalRating
-    : DEFAULT_BASE_ALUMNI_RATING;
-  const count = Math.max(0, Number(uniqueApprovedEventsCount) || 0);
-  return clampStars(base + (count * EVENT_ATTENDANCE_STAR_BONUS));
 }
 
 function sameEvent(p: AlumniEventParticipation, eventIdOrTitle: string): boolean {

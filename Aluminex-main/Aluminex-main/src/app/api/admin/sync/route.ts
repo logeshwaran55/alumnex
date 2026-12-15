@@ -4,20 +4,17 @@ import { calculateAlumniStarRating, deduplicateParticipations } from "@/lib/algo
 import { verifyAdminAuth } from "@/lib/auth";
 import { turso } from "@/lib/turso";
 import { tursoUpsertRow, tursoDeleteWhere, tursoUpdateRow, tursoRawRows, tursoRawAlumniWithRelations } from "@/lib/tursoSync";
+import { recomputeAlumniStarRating } from "@/lib/serverRatingSync";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 
 // Map frontend AlumniProfile to Supabase alumni_profiles row
 function mapAlumniProfile(p: any) {
   const initials = p.fallbackInitials || (p.name ? p.name.split(" ").slice(0, 2).map((w: string) => w[0]?.toUpperCase()).join("") : "AL");
 
-  // Star Rating is the primary metric: prioritize explicit starRating (0.0 - 10.0 ★)
-  let starRating = 0.0;
-  if (p.starRating !== undefined && p.starRating !== null && !isNaN(Number(p.starRating))) {
-    starRating = Math.min(10.0, Math.max(0.0, Number(p.starRating)));
-  } else if (Array.isArray(p.participatedEvents) && p.participatedEvents.length > 0) {
-    const unique = deduplicateParticipations(p.participatedEvents);
-    starRating = calculateAlumniStarRating(unique);
-  }
+  const uniqueEvents = deduplicateParticipations(
+    Array.isArray(p.participatedEvents) ? p.participatedEvents : []
+  );
+  const starRating = calculateAlumniStarRating(uniqueEvents);
 
   return {
     id: p.id,
@@ -36,7 +33,7 @@ function mapAlumniProfile(p: any) {
     domain: p.domain || "DeepTech / AI",
     // Email links event attendance requests to this profile; stored lowercased (unique per profile)
     ...(typeof p.email === "string" && p.email.trim() ? { email: p.email.trim().toLowerCase() } : {}),
-    overall_score: Number(p.overallScore) || 90,
+    overall_score: Math.round(starRating * 10),
     star_rating: starRating,
     bio: p.bio || `${p.name} graduated from PPGIT.`,
     mentorship_available: Boolean(p.mentorshipAvailable !== false),
@@ -232,6 +229,7 @@ export async function POST(req: NextRequest) {
           }
         }
         await tursoUpsertRow("alumni_profiles", profileRow);
+        await recomputeAlumniStarRating(String(profileRow.id));
 
         if (payload.scorecard) {
           await tursoUpsertRow(
@@ -276,7 +274,9 @@ export async function POST(req: NextRequest) {
       case "update_alumni_status": {
         const { id, status, profile } = payload;
         if (profile) {
-          await tursoUpsertRow("alumni_profiles", mapAlumniProfile({ ...profile, approvalStatus: status }));
+          const profileRow = mapAlumniProfile({ ...profile, approvalStatus: status });
+          await tursoUpsertRow("alumni_profiles", profileRow);
+          await recomputeAlumniStarRating(String(profileRow.id));
         } else {
           await tursoUpdateRow("alumni_profiles", id, { approval_status: status });
         }
@@ -287,7 +287,11 @@ export async function POST(req: NextRequest) {
       case "sync_all": {
         const { alumni = [], articles = [], events = [], news = [], tributes = [] } = payload || {};
         const results: Record<string, number> = { alumni: 0, articles: 0, events: 0, news: 0, tributes: 0 };
-        for (const a of alumni) { await tursoUpsertRow("alumni_profiles", mapAlumniProfile(a)); results.alumni++; }
+        for (const a of alumni) {
+          await tursoUpsertRow("alumni_profiles", mapAlumniProfile(a));
+          await recomputeAlumniStarRating(String(a.id));
+          results.alumni++;
+        }
         for (const a of articles) { await tursoUpsertRow("alumni_articles", mapArticle(a)); results.articles++; }
         for (const e of events) { await tursoUpsertRow("events", mapEvent(e)); results.events++; }
         for (const n of news) { await tursoUpsertRow("news_items", mapNews(n)); results.news++; }

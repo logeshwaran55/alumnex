@@ -58,8 +58,10 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
   const rawEvents = safeJsonParse(prof.participated_events, []);
   const uniqueParticipations = deduplicateParticipations(Array.isArray(rawEvents) ? rawEvents : []);
   const eventKeys = new Set<string>(
-    uniqueParticipations
-      .map((e) => (e.eventTitle || e.eventId || "").trim().toLowerCase().replace(/\s+/g, " "))
+    uniqueParticipations.map((event) => {
+      const title = (event.eventTitle || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return title || (event.eventId || "").trim().toLowerCase();
+    })
       .filter(Boolean)
   );
 
@@ -83,15 +85,17 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
     const email = String(prof.email || "").trim().toLowerCase();
     const cRes = email
       ? await turso.execute({
-          sql: `SELECT COUNT(*) AS cnt FROM tribute_comments
+          sql: `SELECT tribute_id, comment_normalized FROM tribute_comments
                 WHERE alumni_id = ? OR LOWER(TRIM(COALESCE(author_email, ''))) = ?`,
           args: [alumniId, email],
         })
       : await turso.execute({
-          sql: `SELECT COUNT(*) AS cnt FROM tribute_comments WHERE alumni_id = ?`,
+          sql: `SELECT tribute_id, comment_normalized FROM tribute_comments WHERE alumni_id = ?`,
           args: [alumniId],
         });
-    commentsCount = Number((cRes.rows[0] as any)?.cnt || 0);
+    commentsCount = new Set(
+      cRes.rows.map((row: any) => `${row.tribute_id}\u0000${row.comment_normalized}`)
+    ).size;
   } catch {
     commentsCount = 0;
   }
@@ -111,6 +115,33 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
   return { rating, eventsCount, commentsCount };
 }
 
+export async function getAlumniEventAttendanceMap(): Promise<Map<string, Set<string>>> {
+  const eventsByAlumni = new Map<string, Set<string>>();
+  if (!turso) return eventsByAlumni;
+
+  try {
+    const res = await turso.execute(
+      "SELECT alumni_id, event_name_normalized FROM event_attendance_rewards"
+    );
+    for (const row of res.rows as any[]) {
+      const alumniId = String(row.alumni_id || "");
+      const eventName = String(row.event_name_normalized || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+      if (!alumniId || !eventName) continue;
+
+      const events = eventsByAlumni.get(alumniId) || new Set<string>();
+      events.add(eventName);
+      eventsByAlumni.set(alumniId, events);
+    }
+  } catch (error) {
+    console.warn("Could not read the event attendance ledger; using profile participation history.", error);
+  }
+
+  return eventsByAlumni;
+}
+
 /**
  * Loads tribute comment counts grouped by alumni_id and author_email so tursoGetAlumni
  * can compute live dynamic ratings for all alumni in a single query.
@@ -126,16 +157,39 @@ export async function getTributeCommentCountsMap(): Promise<{
   try {
     await ensureTributeCommentsTable();
     const res = await turso.execute(
-      `SELECT alumni_id, LOWER(TRIM(COALESCE(author_email, ''))) AS email_norm FROM tribute_comments`
+      `SELECT tc.tribute_id, tc.comment_normalized,
+              LOWER(TRIM(COALESCE(tc.author_email, ''))) AS email_norm,
+              COALESCE(
+                tc.alumni_id,
+                (SELECT ap.id FROM alumni_profiles ap
+                 WHERE NULLIF(TRIM(COALESCE(tc.author_email, '')), '') IS NOT NULL
+                   AND LOWER(TRIM(COALESCE(ap.email, ''))) = LOWER(TRIM(COALESCE(tc.author_email, '')))
+                 LIMIT 1)
+              ) AS profile_id
+       FROM tribute_comments tc`
     );
+    const commentsByProfile = new Map<string, Set<string>>();
+    const commentsByEmail = new Map<string, Set<string>>();
     for (const row of res.rows as any[]) {
-      if (row.alumni_id) {
-        const id = String(row.alumni_id);
-        byAlumniId.set(id, (byAlumniId.get(id) || 0) + 1);
-      } else if (row.email_norm) {
-        const em = String(row.email_norm);
-        byEmail.set(em, (byEmail.get(em) || 0) + 1);
-      }
+      const profileId = row.profile_id ? String(row.profile_id) : "";
+      const email = String(row.email_norm || "");
+      const target = profileId
+        ? commentsByProfile
+        : email
+          ? commentsByEmail
+          : null;
+      const identity = profileId || email;
+      if (!target || !identity) continue;
+
+      const comments = target.get(identity) || new Set<string>();
+      comments.add(`${row.tribute_id}\u0000${row.comment_normalized}`);
+      target.set(identity, comments);
+    }
+    for (const [id, comments] of commentsByProfile) {
+      byAlumniId.set(id, comments.size);
+    }
+    for (const [email, comments] of commentsByEmail) {
+      byEmail.set(email, comments.size);
     }
   } catch {
     // Graceful fallback if table cannot be read

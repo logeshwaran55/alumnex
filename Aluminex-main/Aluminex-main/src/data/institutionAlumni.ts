@@ -28,6 +28,12 @@ export const INSTITUTION_ALUMNI_PROFILES: AlumniProfile[] = [
       industryImpact: 22,
       almaMaterSupport: 18,
     },
+    endorsement: {
+      quote: "",
+      endorsedBy: "",
+      designation: "",
+      date: "",
+    },
     bio: "Jegankumar Perumal graduated from PPGIT (Engineering) in 2023 and currently works as founder at Tech Key Monk. Open to alumni networking and student mentorship.",
     careerMilestones: [
       { year: "2023", title: "Graduate B.E. CSE", company: "PPG Institute of Technology" },

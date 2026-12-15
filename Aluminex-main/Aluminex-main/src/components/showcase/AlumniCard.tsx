@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -17,11 +17,8 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
   alumni,
   priority = false,
 }) => {
-  const [imageError, setImageError] = useState(false);
-
-  useEffect(() => {
-    setImageError(false);
-  }, [alumni.avatarUrl]);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+  const imageError = failedImageUrl === alumni.avatarUrl;
 
   const profileHref = `/directory/${encodeURIComponent(alumni.id)}`;
 
@@ -38,7 +35,7 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
             unoptimized
             sizes="(max-width: 640px) 100vw, 320px"
             className="object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500 ease-out"
-            onError={() => setImageError(true)}
+            onError={() => setFailedImageUrl(alumni.avatarUrl)}
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#14213D] to-[#3157A4] text-white font-extrabold text-4xl tracking-tight">

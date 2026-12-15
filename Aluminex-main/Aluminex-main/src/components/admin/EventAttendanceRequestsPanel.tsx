@@ -712,7 +712,7 @@ export const EventAttendanceRequestsPanel: React.FC<Props> = ({
                         <option value="">-- Select Alumnus Profile to Link --</option>
                         {alumniList.map((a) => (
                           <option key={a.id} value={a.id}>
-                            {a.name} ({a.company} • Batch {a.batchYear}) - Current {Number(a.starRating || 7.0).toFixed(1)}★
+                            {a.name} ({a.company} • Batch {a.batchYear}) - Current {Number(a.starRating || 0).toFixed(1)}★
                           </option>
                         ))}
                       </select>

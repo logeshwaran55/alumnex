@@ -198,7 +198,8 @@ h1, h2, h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-featured-thumbnails {
+  .animate-featured-thumbnails,
+  .animate-alumni-carousel {
     animation: none;
   }
 }
