@@ -21,6 +21,14 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
   const imageError = failedImageUrl === alumni.avatarUrl;
 
   const profileHref = `/directory/${encodeURIComponent(alumni.id)}`;
+  const designation = alumni.currentRole?.trim() || "";
+  const storedCompany = alumni.company?.trim() || "";
+  const company = ["independent", "independent / tech"].includes(storedCompany.toLowerCase())
+    ? ""
+    : storedCompany;
+  const position = designation && company
+    ? `${designation} at ${company}`
+    : designation || company;
 
   return (
     <article className="group bg-white rounded-2xl border border-[#DDE2EA] shadow-[0_6px_24px_-12px_rgba(20,33,61,0.14)] hover:shadow-[0_16px_36px_-14px_rgba(20,33,61,0.24)] hover:-translate-y-1 transition-all duration-200 overflow-hidden flex flex-col h-full">
@@ -54,10 +62,10 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
             {alumni.name}
           </h3>
           <p
-            className="mt-1.5 text-sm font-medium text-[#4A5568] line-clamp-2"
-            title={alumni.currentRole}
+            className="mt-1.5 break-words text-sm font-medium text-[#4A5568]"
+            title={position}
           >
-            {alumni.currentRole}
+            {position}
           </p>
         </div>
 
