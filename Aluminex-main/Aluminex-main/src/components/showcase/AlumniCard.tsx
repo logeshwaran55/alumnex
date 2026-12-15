@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AlumniProfile } from "@/types/alumnex";
 import { withBasePath } from "@/lib/basePath";
+import { StarRatingBar } from "@/components/showcase/StarRatingBar";
 
 interface AlumniCardProps {
   alumni: AlumniProfile;
@@ -22,6 +23,9 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const imageError = failedImageUrl === alumni.avatarUrl;
   const isDirectoryCard = variant === "directory";
+  const starRating = Number.isFinite(alumni.starRating)
+    ? Math.min(10, Math.max(0, alumni.starRating))
+    : 0;
 
   const profileHref = `/directory/${encodeURIComponent(alumni.id)}`;
   const storedCompany = alumni.company?.trim() || "";
@@ -156,6 +160,9 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
               {alumni.location}
             </p>
           )}
+          <div className={isDirectoryCard ? "mt-2" : "mt-1.5"}>
+            <StarRatingBar rating={starRating} size="sm" />
+          </div>
         </div>
 
         <div
