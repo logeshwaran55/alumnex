@@ -10,12 +10,10 @@ import {
   Bookmark,
   FileText,
   LogOut,
-  Search,
   Award,
   Menu,
   X,
 } from "lucide-react";
-import { NotificationDropdown } from "@/components/layout/NotificationDropdown";
 import { UserLoginModal, ActiveUser } from "@/components/modals/UserLoginModal";
 import { clearUserToken, OPEN_LOGIN_EVENT } from "@/lib/userContent";
 import { EventAttendanceSubmissionModal } from "@/components/modals/EventAttendanceSubmissionModal";
@@ -147,23 +145,6 @@ export const Header: React.FC<HeaderProps> = ({
           </Link>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Quick Search Icon Button */}
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search Alumni Directory"
-              title="Search (Ctrl+K)"
-              className="h-11 w-11 rounded-lg border border-[#DDE2EA] bg-white hover:bg-[#F5F6F8] text-[#14213D] flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-
-            {/* Notifications */}
-            <NotificationDropdown
-              onSelectTribute={() => router.push("/tributes")}
-              onSelectReferral={() => router.push("/directory")}
-            />
-
             {/* Log in / User Profile */}
             {!isAuthChecked ? (
               <div className="h-11 px-5 invisible" aria-hidden="true">

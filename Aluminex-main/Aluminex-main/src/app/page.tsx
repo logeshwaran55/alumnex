@@ -337,6 +337,53 @@ export default function Home() {
       />
 
       <main className="flex-1 w-full max-w-[1152px] mx-auto px-4 sm:px-6 py-7 flex flex-col gap-9">
+        {/* Welcome hero */}
+        <section className="relative isolate overflow-hidden rounded-2xl bg-[#14213D] px-7 py-9 sm:px-10 sm:py-12 text-white">
+          <div
+            className="absolute inset-0 -z-10 opacity-35"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, rgba(20,33,61,0.98) 0%, rgba(20,33,61,0.82) 62%, rgba(49,87,164,0.72) 100%)",
+            }}
+          />
+          <div className="absolute inset-y-0 right-0 -z-10 w-2/5 bg-gradient-to-l from-[#3157A4]/45 to-transparent" />
+
+          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#FCA311]">
+            PPG Institute of Technology · Alumni Network
+          </span>
+          <h1 className="mt-4 max-w-[720px] text-[34px] sm:text-[44px] font-bold leading-[1.08] tracking-tight">
+            Welcome home to
+            <span className="mt-1 block text-[#FCA311]">12,500+ PPGIT alumni.</span>
+          </h1>
+          <p className="mt-5 max-w-[620px] text-sm sm:text-[15px] leading-6 text-[#D5DBE8]">
+            Reconnect with classmates, find mentors and celebrate the graduates
+            who built careers across the world.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/directory"
+              className="inline-flex items-center justify-center rounded-lg bg-[#FCA311] px-5 py-3 text-sm font-bold text-[#14213D] transition-colors hover:bg-[#e5920e]"
+            >
+              Explore the directory
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsJoinModalOpen(true)}
+              className="inline-flex items-center justify-center rounded-lg border border-white/35 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
+            >
+              Join the network
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(true)}
+            className="absolute bottom-5 right-5 hidden items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-[11px] font-bold text-[#14213D] sm:flex"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14213D] text-xs text-white">⌕</span>
+            Campus film
+          </button>
+        </section>
+
         {/* 1. Top Story Hero + Campus Gazette Aside */}
         <div className="flex flex-wrap gap-5">
           <div className="flex-[2_1_520px] bg-[#14213D] text-white rounded-2xl p-7 sm:p-10 flex flex-col gap-4.5">
