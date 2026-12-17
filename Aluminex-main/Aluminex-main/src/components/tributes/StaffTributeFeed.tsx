@@ -1,159 +1,249 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Heart,
-  PenTool,
-  MessageSquareHeart,
-  ArrowRight,
-  Sparkles
-} from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { ArrowRight, Code2, Cog, Cpu, PenTool } from "lucide-react";
 import { StaffTributePost } from "@/types/alumnex";
-import { CardFolderTribute } from "@/components/tributes/CardFolderTribute";
 import { TributeDetailModal } from "@/components/modals/TributeDetailModal";
 
 interface StaffTributeFeedProps {
   tributes: StaffTributePost[];
   selectedCollege: string;
-  onSelectCollege?: (collegeId: string) => void;
   onOpenSubmitModal: () => void;
   onTributeUpdated: (updated: StaffTributePost) => void;
 }
 
+const getDepartmentPresentation = (department: string) => {
+  const normalized = department.toLowerCase();
+
+  if (normalized.includes("electronics") || normalized.includes("ece")) {
+    return {
+      label: "ECE",
+      banner: "from-[#0B6E69] to-[#14213D]",
+      accent: "border-[#0B6E69]",
+      button: "bg-[#0B6E69] hover:bg-[#095A56]",
+      Icon: Cpu,
+    };
+  }
+
+  if (normalized.includes("computer science") || normalized.includes("cse")) {
+    return {
+      label: "Computer Science",
+      banner: "from-[#1F5FBF] to-[#14213D]",
+      accent: "border-[#1F5FBF]",
+      button: "bg-[#1F5FBF] hover:bg-[#194D9C]",
+      Icon: Code2,
+    };
+  }
+
+  if (normalized.includes("mechanical") || normalized.includes("mechatronic")) {
+    return {
+      label: "Mechanical",
+      banner: "from-[#9A4F08] to-[#14213D]",
+      accent: "border-[#9A4F08]",
+      button: "bg-[#9A4F08] hover:bg-[#7D4007]",
+      Icon: Cog,
+    };
+  }
+
+  return {
+    label: department.replace(/^Department of\s*/i, "").split("&")[0].trim() || "Faculty",
+    banner: "from-[#14213D] to-[#263B68]",
+    accent: "border-[#14213D]",
+    button: "bg-[#14213D] hover:bg-[#263B68]",
+    Icon: Cpu,
+  };
+};
+
+const getProfessorInitials = (name: string) => {
+  const parts = name.replace(/^Dr\.?\s*/i, "").replace(/\./g, "").trim().split(/\s+/);
+  if (parts.length < 2) return parts[0]?.slice(0, 2).toUpperCase() || "PP";
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
 export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
   tributes,
   selectedCollege,
-  onSelectCollege: _onSelectCollege,
   onOpenSubmitModal,
   onTributeUpdated,
 }) => {
+  const [selectedDepartment, setSelectedDepartment] = useState("All departments");
   const [selectedTribute, setSelectedTribute] = useState<StaffTributePost | null>(null);
 
-  const filteredTributes = useMemo(() => {
-    const approved = tributes.filter((t) => !t.approvalStatus || t.approvalStatus === "approved");
-    if (!selectedCollege || selectedCollege === "all") {
-      return approved;
-    }
-    return approved.filter((t) => t.collegeId === selectedCollege);
-  }, [tributes, selectedCollege]);
+  const collegeTributes = useMemo(
+    () =>
+      tributes.filter(
+        (tribute) =>
+          (!tribute.approvalStatus || tribute.approvalStatus === "approved") &&
+          (!selectedCollege || selectedCollege === "all" || tribute.collegeId === selectedCollege)
+      ),
+    [tributes, selectedCollege]
+  );
 
-  const handleModalTributeUpdated = (updated: StaffTributePost) => {
+  const departments = useMemo(
+    () =>
+      Array.from(
+        new Set(collegeTributes.map((tribute) => getDepartmentPresentation(tribute.department).label))
+      ),
+    [collegeTributes]
+  );
+
+  const filteredTributes = useMemo(
+    () =>
+      selectedDepartment === "All departments"
+        ? collegeTributes
+        : collegeTributes.filter(
+            (tribute) => getDepartmentPresentation(tribute.department).label === selectedDepartment
+          ),
+    [collegeTributes, selectedDepartment]
+  );
+
+  const handleTributeUpdated = (updated: StaffTributePost) => {
     setSelectedTribute(updated);
     onTributeUpdated(updated);
   };
 
   return (
-    <section id="tributes" className="py-16 sm:py-24 bg-[#F7F9FC] text-slate-900 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200">
+    <section id="tributes" className="px-4 pb-8 pt-4 sm:px-6 sm:pb-10 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div>
+          <h2 className="font-display text-xl font-bold leading-tight text-[#14213D] sm:text-2xl">
+            Honoring the Titans of Coimbatore Academia
+          </h2>
+          <p className="mt-1 text-[11px] leading-4 text-[#4A5568] sm:text-xs">
+            Heartfelt gratitude letters from graduates to the faculty who shaped their engineering journey.
+          </p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Filter tributes by department">
+          {["All departments", ...departments].map((department) => {
+            const isSelected = selectedDepartment === department;
+            return (
+              <button
+                key={department}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedDepartment(department)}
+                className={`min-h-8 rounded-full border px-3 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA311] focus-visible:ring-offset-2 ${
+                  isSelected
+                    ? "border-[#14213D] bg-[#14213D] text-white"
+                    : "border-[#CBD5E1] bg-white text-[#14213D] hover:bg-[#F1F4F8]"
+                }`}
+              >
+                {department}
+              </button>
+            );
+          })}
+        </div>
+
+        {filteredTributes.length > 0 ? (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 min-[700px]:grid-cols-3 sm:gap-4">
+            {filteredTributes.map((tribute) => {
+                const presentation = getDepartmentPresentation(tribute.department);
+                const DepartmentIcon = presentation.Icon;
+
+                return (
+                  <button
+                    key={tribute.id}
+                    type="button"
+                    onClick={() => setSelectedTribute(tribute)}
+                    aria-label={`Read tribute for ${tribute.professorName}, shared by ${tribute.authorName}`}
+                    className="group flex min-h-[232px] w-full flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#AAB6C7] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+                  >
+                    <div className={`relative h-[84px] w-full shrink-0 overflow-hidden bg-gradient-to-br ${presentation.banner}`}>
+                      <div
+                        className="absolute inset-0 opacity-20"
+                        aria-hidden="true"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(to right, #ffffff35 1px, transparent 1px), linear-gradient(to bottom, #ffffff35 1px, transparent 1px)",
+                          backgroundSize: "22px 22px",
+                        }}
+                      />
+                      <span className="absolute left-2.5 top-2.5 rounded bg-white px-2 py-1 text-[8px] font-extrabold uppercase tracking-wide text-[#14213D]">
+                        {presentation.label}
+                      </span>
+                      <DepartmentIcon
+                        className="absolute right-4 top-1/2 h-12 w-12 -translate-y-1/2 text-white/30"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <div className="flex flex-1 flex-col px-3 pb-3">
+                      <span className="relative -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-white text-sm font-bold text-[#0B6E69] shadow-sm">
+                        {getProfessorInitials(tribute.professorName)}
+                      </span>
+
+                      <h3 className="mt-1.5 truncate text-[13px] font-bold leading-4 text-[#14213D]">
+                        {tribute.professorName}
+                      </h3>
+                      <p className="mt-0.5 truncate text-[10px] leading-4 text-[#4A5568]">
+                        {tribute.professorTitle}
+                      </p>
+
+                      <div className={`mt-2 border-l-2 ${presentation.accent} rounded-r-md bg-[#F5F6F8] px-2.5 py-2`}>
+                        <p className="line-clamp-2 text-[10px] leading-[1.45] text-[#4A5568]">
+                          {tribute.tributeStory}
+                        </p>
+                      </div>
+
+                      <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-[9px] font-bold leading-3 text-[#14213D]">
+                            {tribute.authorName}
+                          </p>
+                          <p className="truncate text-[9px] leading-3 text-[#4A5568]">
+                            {tribute.authorBatch}
+                          </p>
+                        </div>
+                        <span
+                          className={`inline-flex min-h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[9px] font-bold text-white transition-colors ${presentation.button}`}
+                        >
+                          Read tribute <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+        ) : (
+          <p className="mt-4 rounded-lg border border-[#DDE2EA] bg-white px-4 py-6 text-center text-sm text-[#4A5568]">
+            No tributes found for this department.
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-xl bg-[#14213D] p-5 text-white sm:flex-row sm:items-center sm:px-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/80 text-xs font-bold font-mono uppercase tracking-wider mb-3">
-              <Heart className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" />
-              Campus Chronicles & Professor Tributes
-            </div>
-
-            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#202938] tracking-tight">
-              Honoring the Titans of Coimbatore Academia
-            </h2>
-
-            <p className="mt-3 text-sm sm:text-base text-[#475569] max-w-2xl leading-relaxed">
-              Memories, gratitude letters, and timeless classroom lessons penned by alumni to the legendary professors and staff who forged PPG&apos;s finest engineering and arts minds.
+            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#FCA311]">
+              Alumni campaign
+            </p>
+            <h3 className="mt-1 font-display text-base font-bold leading-tight sm:text-lg">
+              Remember a professor who changed your life?
+            </h3>
+            <p className="mt-1 max-w-xl text-[11px] leading-4 text-[#D5DBE8]">
+              Share a few lines about the teacher who shaped your journey. Your tribute will appear
+              here for the whole community to read.
             </p>
           </div>
-
-          {/* Call-to-action button */}
-          <motion.button
-            whileHover={{ y: -3, scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
+          <button
+            type="button"
             onClick={onOpenSubmitModal}
-            className="px-6 py-3.5 rounded-2xl font-bold font-sans text-xs sm:text-sm text-white bg-[#14213D] hover:bg-[#3157A4] hover:shadow-lg shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md bg-[#FCA311] px-4 text-xs font-bold text-[#14213D] transition-colors hover:bg-[#FFB32C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#14213D]"
           >
-            <PenTool className="w-4 h-4 text-white" />
-            <span>Write a Staff Tribute Story</span>
-          </motion.button>
+            <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
+            Submit your tribute
+          </button>
         </div>
-
-        {/* PPGIT Tribute Tag */}
-        <div className="mt-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-[#CBD5E1] text-xs font-semibold text-[#202938]">
-          <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-          <span>Honoring the Esteemed Engineering Professors & Lab Mentors of PPG Institute of Technology</span>
-        </div>
-
-        {/* Dynamic Animated Tributes Feed (Folder Grid with Zero Overlap) */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {/* Submit Tribute Callout Folder Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ y: -6, transition: { duration: 0.25 } }}
-            className="relative w-full h-[520px] rounded-[30px] overflow-hidden cursor-pointer border-[8px] sm:border-[10px] border-[#0E0E14] dark:border-slate-800 shadow-2xl transition-all duration-300 select-none flex flex-col justify-between bg-gradient-to-br from-[#1E1114] via-[#0E0E14] to-[#0A0A0E] text-white p-6 sm:p-7 group"
-            onClick={onOpenSubmitModal}
-          >
-            {/* Top Folder Index Pill */}
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold tracking-widest uppercase text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded border border-amber-400/25">
-                ALUMNI CALLOUT
-              </span>
-              <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20 text-amber-400">
-                <MessageSquareHeart className="w-5 h-5" />
-              </div>
-            </div>
-
-            {/* Middle Content */}
-            <div className="my-auto">
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug text-white">
-                Remember a Professor who changed your life?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
-                Whether it was late hours in the machine shop, a life-altering recommendation letter, or words of encouragement during campus placement — pen your tribute today and place it in the campus archive.
-              </p>
-            </div>
-
-            {/* Bottom Folder Button */}
-            <div className="pt-4 border-t border-white/15">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenSubmitModal();
-                }}
-                className="w-full py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold font-sans text-white bg-gradient-to-r from-[#14213D] via-[#BA382C] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#D4471B] shadow-lg shadow-rose-950/40 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <PenTool className="w-4 h-4 text-white" />
-                <span>Submit Your Tribute Now</span>
-                <ArrowRight className="w-4 h-4 ml-1" />
-              </button>
-            </div>
-          </motion.div>
-
-          {/* Dynamic Card Folder Tributes */}
-          <AnimatePresence mode="popLayout">
-            {filteredTributes.map((tribute, idx) => (
-              <CardFolderTribute
-                key={tribute.id}
-                tribute={tribute}
-                index={idx}
-                onSelect={(trib) => setSelectedTribute(trib)}
-                onTributeUpdated={onTributeUpdated}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
-
-        {/* Complete Tribute Story Reader Modal */}
-        <TributeDetailModal
-          tribute={selectedTribute}
-          isOpen={Boolean(selectedTribute)}
-          onClose={() => setSelectedTribute(null)}
-          onTributeUpdated={handleModalTributeUpdated}
-          onOpenWriteTribute={onOpenSubmitModal}
-        />
-
       </div>
+
+      <TributeDetailModal
+        tribute={selectedTribute}
+        isOpen={Boolean(selectedTribute)}
+        onClose={() => setSelectedTribute(null)}
+        onTributeUpdated={handleTributeUpdated}
+        onOpenWriteTribute={onOpenSubmitModal}
+      />
     </section>
   );
 };

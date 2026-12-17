@@ -3,9 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { TributesHeroSection } from "@/components/tributes/TributesHeroSection";
+import { TributesPageHero } from "@/components/tributes/TributesPageHero";
 import { StaffTributeFeed } from "@/components/tributes/StaffTributeFeed";
-import { TributeDetailModal } from "@/components/modals/TributeDetailModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
@@ -22,7 +21,6 @@ export default function TributesPage() {
   const [isSubmitTributeOpen, setIsSubmitTributeOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const [heroSelectedTribute, setHeroSelectedTribute] = useState<StaffTributePost | null>(null);
 
   useEffect(() => {
     const cached = getStoredTributes().filter(
@@ -67,9 +65,6 @@ export default function TributesPage() {
     const next = all.map((t) => (t.id === updated.id ? updated : t));
     saveStoredTributes(next);
     setTributes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-    if (heroSelectedTribute && heroSelectedTribute.id === updated.id) {
-      setHeroSelectedTribute(updated);
-    }
   };
 
   return (
@@ -81,36 +76,9 @@ export default function TributesPage() {
         onFilterCollege={(colId) => setSelectedCollege(colId)}
       />
 
-      {/* Fresh Premium Editorial Split Layout Hero */}
-      <TributesHeroSection
+      <TributesPageHero
         tributes={tributes}
         onOpenSubmitModal={() => setIsSubmitTributeOpen(true)}
-        onSelectTribute={(item) => {
-          const match = tributes.find((x) => x.id === item.id);
-          if (match) {
-            setHeroSelectedTribute(match);
-          } else {
-            setHeroSelectedTribute({
-              id: item.id,
-              professorName: item.professorName,
-              professorTitle: item.professorTitle,
-              department: item.department,
-              collegeId: "ppgit",
-              collegeName: item.collegeName || "PPG Institute of Technology",
-              authorName: item.authorName,
-              authorBatch: item.authorBatch,
-              authorDegree: "Alumnus",
-              authorCompany: "PPG Alumni Network",
-              authorInitials: ("authorInitials" in item && item.authorInitials) ? item.authorInitials : "AL",
-              tags: ["FacultySpotlight", "PPGITMentor"],
-              tributeStory: "quoteText" in item ? item.quoteText : (item as any).tributeStory,
-              throwbackPhotoUrl: "photoUrl" in item ? item.photoUrl : (item as any).throwbackPhotoUrl,
-              celebrationCount: item.celebrationCount,
-              date: "Featured Spotlight",
-            });
-          }
-        }}
-        onTributeUpdated={handleTributeUpdated}
       />
 
       {/* Tributes Feed */}
@@ -118,22 +86,12 @@ export default function TributesPage() {
         <StaffTributeFeed
           tributes={tributes}
           selectedCollege={selectedCollege}
-          onSelectCollege={(colId) => setSelectedCollege(colId)}
           onOpenSubmitModal={() => setIsSubmitTributeOpen(true)}
           onTributeUpdated={handleTributeUpdated}
         />
       </div>
 
       <Footer />
-
-      {/* Hero Tribute Story Reader Modal */}
-      <TributeDetailModal
-        tribute={heroSelectedTribute}
-        isOpen={Boolean(heroSelectedTribute)}
-        onClose={() => setHeroSelectedTribute(null)}
-        onTributeUpdated={handleTributeUpdated}
-        onOpenWriteTribute={() => setIsSubmitTributeOpen(true)}
-      />
 
       <SubmitTributeModal
         isOpen={isSubmitTributeOpen}
