@@ -46,6 +46,11 @@ import {
 
 const HOME_SECTION_CARD_COUNT = 4;
 
+const getNewsTimestamp = (date: string) => {
+  const timestamp = Date.parse(date);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+};
+
 const getCardAccent = (field: string) => {
   const value = field.toLowerCase();
   if (value.includes("health")) return "#A81F52";
@@ -307,6 +312,10 @@ export default function Home() {
 
   const topStory = news[0] || DEFAULT_PPGIT_NEWS[0];
   const gazetteItems = news.slice(1, 5);
+  const latestCampusNews = [...news]
+    .filter((item) => item.status !== "draft")
+    .sort((first, second) => getNewsTimestamp(second.date) - getNewsTimestamp(first.date))
+    .slice(0, HOME_SECTION_CARD_COUNT);
   const carouselAlumni = allAlumni.filter((a) => Boolean(a.avatarUrl));
   const hallOfFameHonourees = allAlumni.filter(
     (alumnus) => Number.isFinite(alumnus.starRating) && alumnus.starRating >= 10
@@ -576,6 +585,44 @@ export default function Home() {
                   className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
                 >
                   Read article →
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. Latest Campus News */}
+        <section id="campus-news" className="flex flex-col gap-4">
+          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
+            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Latest campus news</h2>
+            <Link href="/news" className="text-sm font-bold text-[#14213D] hover:underline">
+              All news →
+            </Link>
+          </div>
+          <div
+            className="grid gap-5"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
+          >
+            {latestCampusNews.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col gap-2.5 rounded-xl border border-[#DDE2EA] bg-white p-5"
+              >
+                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                  {item.category} · {item.date}
+                </span>
+                <h3 className="m-0 line-clamp-3 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                  {item.title}
+                </h3>
+                <p className="m-0 line-clamp-3 flex-1 text-sm leading-relaxed text-[#4A5568]">
+                  {item.summary}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedNews(item)}
+                  className="self-start py-2 text-sm font-bold text-[#14213D] hover:underline"
+                >
+                  Read story →
                 </button>
               </article>
             ))}
