@@ -15,6 +15,8 @@ import { getStoredDirectoryDomains } from "@/lib/adminDataStore";
 import { COLLEGES_DATA } from "@/data/mockData";
 import { isAlumniFromCollege, isAlumniFromCategory } from "@/lib/collegeUtils";
 import { AlumniProfile } from "@/types/alumnex";
+import { compareAlumniPriority, computeAlumniRanks } from "@/lib/algorithms/rankingAlgorithm";
+import { getAlumniRatingSummary } from "@/lib/algorithms/scorecardAlgorithm";
 import { fetchAlumniFromSupabase, subscribeToTableUpdates } from "@/services/supabaseSync";
 import { Search, Users, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -132,7 +134,7 @@ export default function DirectoryPage() {
       deduped.push(p);
     }
 
-    let list = deduped;
+    let list = computeAlumniRanks(deduped);
 
     if (selectedCollege !== "all") {
       list = list.filter((a) => isAlumniFromCollege(a, selectedCollege));
@@ -170,9 +172,14 @@ export default function DirectoryPage() {
     }
 
     if (sortOrder === "rank") {
-      list.sort((a, b) => a.rank - b.rank);
+      list.sort((a, b) => {
+        const aHomepageStar = getAlumniRatingSummary(a.starRating, a.participatedEvents).effectiveRating >= 10;
+        const bHomepageStar = getAlumniRatingSummary(b.starRating, b.participatedEvents).effectiveRating >= 10;
+        if (aHomepageStar !== bHomepageStar) return aHomepageStar ? -1 : 1;
+        return a.rank - b.rank;
+      });
     } else if (sortOrder === "stars") {
-      list.sort((a, b) => (b.starRating || 0) - (a.starRating || 0));
+      list.sort(compareAlumniPriority);
     } else if (sortOrder === "batch") {
       list.sort((a, b) => a.batchYear.localeCompare(b.batchYear));
     }
@@ -187,11 +194,13 @@ export default function DirectoryPage() {
     return filteredAlumni.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredAlumni, safeCurrentPage]);
   const hallOfFameHonourees = useMemo(
-    () => allProfiles
-      .filter((alumni) => Number.isFinite(alumni.starRating) && alumni.starRating >= 10)
-      .sort((a, b) => a.rank - b.rank),
+    () => computeAlumniRanks(allProfiles)
+      .filter((alumni) => getAlumniRatingSummary(alumni.starRating, alumni.participatedEvents).effectiveRating >= 10),
     [allProfiles]
   );
+  const homepageStarCount = filteredAlumni.filter(
+    (alumni) => getAlumniRatingSummary(alumni.starRating, alumni.participatedEvents).effectiveRating >= 10
+  ).length;
 
   return (
     <main className="min-h-screen flex flex-col bg-[#F7F9FC] text-[#202938]">
@@ -332,9 +341,9 @@ export default function DirectoryPage() {
                   }}
                   className="ml-2 h-9 rounded-lg border border-[#DDE2EA] bg-white px-2.5 text-xs text-[#14213D]"
                 >
-                  <option value="rank">Rank</option>
-                  <option value="stars">Star rating</option>
-                  <option value="batch">Batch</option>
+                  <option value="rank">Management Rank (#1 - #10)</option>
+                  <option value="stars">Highest Star Rating (0 - 10 ★)</option>
+                  <option value="batch">Graduation Batch Year</option>
                 </select>
               </label>
 
@@ -356,7 +365,10 @@ export default function DirectoryPage() {
       <section className="mx-auto w-full max-w-[1152px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-5 flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-[#4A5568]">
-            {filteredAlumni.length} alumni {filteredAlumni.length === 1 ? "profile" : "profiles"}
+            {filteredAlumni.length} ranked alumni {filteredAlumni.length === 1 ? "profile" : "profiles"}
+          </p>
+          <p className="text-xs font-medium text-amber-800">
+            {homepageStarCount} Homepage {homepageStarCount === 1 ? "Star" : "Stars"}
           </p>
           {selectedCollege !== "all" && (
             <button

@@ -1,6 +1,7 @@
 import { AlumniProfile, College, AlumniEventParticipation } from "@/types/alumnex";
 import { COLLEGES_DATA } from "@/data/mockData";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
+import { computeAlumniRanks } from "@/lib/algorithms/rankingAlgorithm";
 
 export const STORAGE_KEY = "alumnex_custom_alumni_profiles";
 
@@ -201,6 +202,7 @@ export function saveCustomAlumni(input: CreateAlumniInput): AlumniProfile {
     domain: input.domain || "DeepTech / AI",
     overallScore: 94,
     starRating: 0.0,
+    originalRating: 0.0,
     participatedEvents: [],
     scorecard: {
       leadershipInnovation: 27,
@@ -240,7 +242,7 @@ export function saveCustomAlumni(input: CreateAlumniInput): AlumniProfile {
       input.mentorshipAreas && input.mentorshipAreas.length > 0
         ? input.mentorshipAreas
         : ["Career Guidance", "Campus-to-Corporate Transition", "Mock Interviews"],
-    featured: true,
+    featured: false,
     linkedinUrl: input.linkedinUrl?.trim() || undefined,
     // Default user-created profile to pending approval
     approvalStatus: input.approvalStatus || "pending",
@@ -267,6 +269,7 @@ export function saveCustomAlumni(input: CreateAlumniInput): AlumniProfile {
 import {
   deduplicateParticipations,
   calculateAlumniStarRating,
+  getAlumniRatingSummary,
   HOMEPAGE_FEATURED_STAR_THRESHOLD,
   POP_ANIMATION_MAX_STAR_THRESHOLD,
   shouldQualifyForHomepage,
@@ -275,6 +278,7 @@ import {
 export {
   deduplicateParticipations,
   calculateAlumniStarRating,
+  getAlumniRatingSummary,
   HOMEPAGE_FEATURED_STAR_THRESHOLD,
   POP_ANIMATION_MAX_STAR_THRESHOLD,
   shouldQualifyForHomepage,
@@ -411,7 +415,7 @@ export function removeAlumniEventParticipation(
 }
 
 export function getAllAlumniProfiles(includePending: boolean = false): AlumniProfile[] {
-  if (typeof window === "undefined") return INSTITUTION_ALUMNI_PROFILES;
+  if (typeof window === "undefined") return computeAlumniRanks(INSTITUTION_ALUMNI_PROFILES);
   try {
     const deletedRaw = localStorage.getItem("alumnex_deleted_alumni_ids");
     const deletedIdsList: string[] = deletedRaw ? JSON.parse(deletedRaw) : [];
@@ -500,23 +504,25 @@ export function getAllAlumniProfiles(includePending: boolean = false): AlumniPro
         profile.email,
         profile.name
       );
-      const computedRating = calculateAlumniStarRating(uniqueEvents, commentCount);
+      const { effectiveRating } = getAlumniRatingSummary(profile.starRating, uniqueEvents);
 
       sanitizedList.push({
         ...profile,
         participatedEvents: uniqueEvents,
-        starRating: computedRating,
+        starRating: effectiveRating,
+        featured: Boolean(profile.featured) || effectiveRating >= 10,
+        tributeCommentsCount: commentCount,
       });
     }
 
     if (includePending) {
-      return sanitizedList;
+      return computeAlumniRanks(sanitizedList);
     }
 
     // Public website ONLY shows approved profiles
-    return sanitizedList.filter(
+    return computeAlumniRanks(sanitizedList.filter(
       (profile) => !profile.approvalStatus || profile.approvalStatus === "approved"
-    );
+    ));
   } catch {
     return [];
   }

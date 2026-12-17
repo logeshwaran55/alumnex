@@ -15,26 +15,23 @@ export const StarRatingBar: React.FC<StarRatingBarProps> = ({
   showNumeric = true,
 }) => {
   const iconSize = size === "sm" ? 14 : 16;
+  const safeRating = Number.isFinite(rating)
+    ? Math.min(maxStars, Math.max(0, rating))
+    : 0;
 
-  // Render 10 stars with partial filling for fractional points
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <div className="flex items-center gap-0.5 max-sm:leading-none">
         {Array.from({ length: maxStars }).map((_, index) => {
-          const fillPercentage = Math.min(
-            100,
-            Math.max(0, (rating - index) * 100)
-          );
+          const fillPercentage = Math.min(100, Math.max(0, (safeRating - index) * 100));
 
           return (
-            <div key={index} className="relative inline-block" title={`${rating} / 10`}>
-              {/* Background empty star (charcoal/slate tint) */}
+            <div key={index} className="relative inline-block" title={`${safeRating.toFixed(1)} / ${maxStars}`}>
               <Star
                 size={iconSize}
                 className="text-slate-200 fill-slate-200 max-sm:block"
               />
 
-              {/* Foreground filled star with clip-path for exact fraction (e.g. 80% for 9.8 on the 10th star) */}
               {fillPercentage > 0 && (
                 <div
                   className="absolute inset-0 overflow-hidden"
@@ -53,7 +50,7 @@ export const StarRatingBar: React.FC<StarRatingBarProps> = ({
 
       {showNumeric && (
         <span className="inline-flex items-center justify-center self-center leading-none px-2 py-1 rounded-md text-xs font-bold font-mono tabular-nums whitespace-nowrap bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
-          {rating.toFixed(1)}/10.0
+          {safeRating.toFixed(1)}/10.0
         </span>
       )}
     </div>

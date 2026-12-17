@@ -8,6 +8,7 @@ import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 import { isAlumniFromCollege, normalizeCollegeId, getCollegeNameById } from "@/lib/collegeUtils";
 import { getAllAlumniProfiles } from "@/lib/alumniStorage";
 import { AlumniProfile } from "@/types/alumnex";
+import { compareAlumniPriority, computeAlumniRanks } from "@/lib/algorithms/rankingAlgorithm";
 import { AlumniCard } from "@/components/showcase/AlumniCard";
 import { CardSkeletonGrid } from "@/components/common/CardSkeleton";
 import { fetchAlumniFromSupabase, subscribeToTableUpdates } from "@/services/supabaseSync";
@@ -33,7 +34,9 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
   onSelectCollege,
   onSelectAlumni,
 }) => {
-  const [allProfiles, setAllProfiles] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES);
+  const [allProfiles, setAllProfiles] = useState<AlumniProfile[]>(() =>
+    computeAlumniRanks(INSTITUTION_ALUMNI_PROFILES)
+  );
   const [isLoaded, setIsLoaded] = useState(true);
   const [selectedDomain, setSelectedDomain] = useState<string>("All Domains");
   const [sortOrder, setSortOrder] = useState<"rank" | "stars" | "batch">("rank");
@@ -103,8 +106,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
     const seenPersons = new Set<string>();
     const deduped: AlumniProfile[] = [];
 
-    const sorted = [...allProfiles].sort((a, b) => (b.starRating || 0) - (a.starRating || 0));
-    for (const p of sorted) {
+    for (const p of computeAlumniRanks(allProfiles)) {
       if (!p || seenIds.has(p.id)) continue;
       const key = p.company && p.currentRole
         ? `${p.company.trim().toLowerCase()}:${p.currentRole.trim().toLowerCase()}`
@@ -116,7 +118,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
       deduped.push(p);
     }
 
-    let list = deduped;
+    let list = computeAlumniRanks(deduped);
 
     if (selectedCollege !== "all") {
       list = list.filter((a) => isAlumniFromCollege(a, selectedCollege));
@@ -140,12 +142,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
         return a.rank - b.rank;
       });
     } else if (sortOrder === "stars") {
-      list.sort((a, b) => {
-        const aStar10 = (a.starRating || 0) >= 10.0;
-        const bStar10 = (b.starRating || 0) >= 10.0;
-        if (aStar10 !== bStar10) return aStar10 ? -1 : 1;
-        return (b.starRating || 0) - (a.starRating || 0);
-      });
+      list.sort(compareAlumniPriority);
     } else if (sortOrder === "batch") {
       list.sort((a, b) => a.batchYear.localeCompare(b.batchYear));
     }
@@ -282,7 +279,7 @@ export const TopAlumniShowcase: React.FC<TopAlumniShowcaseProps> = ({
             <span className="text-xs text-slate-500 font-medium font-sans">Sort by:</span>
             <select
               value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as any)}
+              onChange={(e) => setSortOrder(e.target.value as "rank" | "stars" | "batch")}
               className="text-base sm:text-xs font-semibold font-sans text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
             >
               <option value="rank">Management Rank (#1 - #10)</option>

@@ -16,7 +16,10 @@ export async function GET(req: NextRequest) {
       const { isTursoConfigured } = await import("@/lib/turso");
       if (isTursoConfigured) {
         const { tursoGetAlumni } = await import("@/lib/tursoSync");
-        let alumni = await tursoGetAlumni(collegeId && collegeId !== "all" ? collegeId : undefined, status);
+        let alumni = await tursoGetAlumni(undefined, status);
+        if (collegeId) {
+          alumni = alumni.filter((profile) => normalizeCollegeId(profile.collegeId) === collegeId);
+        }
         if (domain && domain !== "all") {
           alumni = alumni.filter((a) => a.domain?.toLowerCase() === domain.toLowerCase());
         }
@@ -109,6 +112,8 @@ export async function POST(req: NextRequest) {
       domain: DOMAINS.includes(String(body.domain)) ? String(body.domain) : clip(body.domain, 64) || "DeepTech / AI",
       overall_score: 0,
       star_rating: 0,
+      original_rating: 0,
+      participated_events: JSON.stringify([]),
       bio: clip(body.bio, 4000),
       mentorship_available: body.mentorshipAvailable !== false ? 1 : 0,
       mentorship_areas: JSON.stringify(Array.isArray(body.mentorshipAreas) ? body.mentorshipAreas.slice(0, 12).map((a: unknown) => clip(a, 80)) : []),

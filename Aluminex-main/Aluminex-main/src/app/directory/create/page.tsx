@@ -137,6 +137,7 @@ export default function CreateAlumniPage() {
       domain: domain || "DeepTech / AI",
       overallScore: 95,
       starRating: 0.0,
+      originalRating: 0.0,
       participatedEvents: [],
       scorecard: {
         leadershipInnovation: 28,
@@ -169,7 +170,7 @@ export default function CreateAlumniPage() {
       ],
       mentorshipAvailable: canMentor,
       mentorshipAreas: ["Career Guidance", "Tech Roadmaps", "Placement Prep"],
-      featured: true,
+      featured: false,
       linkedinUrl,
     };
   }, [

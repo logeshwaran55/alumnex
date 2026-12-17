@@ -49,8 +49,8 @@ export async function ensureTributeCommentsTable(): Promise<void> {
 }
 
 /**
- * Recomputes an alumnus's star rating from actual Turso database records:
- * Rating = min(10.0, (Unique Events Attended * 0.5) + (Unique Tribute Comments * 0.1))
+ * Preserves a persisted rating as authoritative; when it is absent, derives
+ * the rating from unique verified event attendances (+0.5 ★ each).
  */
 export async function recomputeAlumniStarRating(alumniId: string): Promise<{
   rating: number;
@@ -95,12 +95,13 @@ export async function recomputeAlumniStarRating(alumniId: string): Promise<{
     0;
 
   const eventsCount = eventKeys.size;
-  const rating = calculateParticipationStarRating(eventsCount, commentsCount);
-  const storedRating = Number(prof.star_rating) || 0;
-  if (eventsCount === 0 && commentsCount === 0 && storedRating > 0) {
-    console.warn("Rating recalculation preserved the stored rating because no participation history was found.", alumniId);
-    return { rating: storedRating, eventsCount, commentsCount };
-  }
+  const hasStoredRating =
+    prof.star_rating !== null &&
+    prof.star_rating !== undefined &&
+    Number.isFinite(Number(prof.star_rating));
+  const rating = hasStoredRating
+    ? Math.min(10, Math.max(0, Number(prof.star_rating)))
+    : calculateParticipationStarRating(eventsCount);
   const overallScore = Math.round(rating * 10);
   const isFeatured = Boolean(Number(prof.featured)) || rating >= 10.0 ? 1 : 0;
 
@@ -155,8 +156,7 @@ export async function getAlumniEventAttendanceMap(): Promise<EventAttendanceMap>
 }
 
 /**
- * Loads tribute comment counts grouped by alumni_id and author_email so tursoGetAlumni
- * can compute live dynamic ratings for all alumni in a single query.
+ * Loads tribute comment counts grouped by alumni_id and author_email for profile metadata.
  */
 export async function getTributeCommentCountsMap(): Promise<{
   available: boolean;
@@ -240,7 +240,7 @@ export async function getCommentsForTribute(tributeId: string): Promise<TributeC
 }
 
 /**
- * Adds a unique Faculty Tribute comment and automatically updates the alumnus's star rating (+0.1★).
+ * Adds a unique Faculty Tribute comment and refreshes the alumnus's persisted event rating.
  */
 export async function addTributeCommentAndUpdateRating(params: {
   tributeId: string;

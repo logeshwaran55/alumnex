@@ -5,6 +5,7 @@ import { verifyAdminAuth } from "@/lib/auth";
 import { safeJsonParse, turso } from "@/lib/turso";
 import { tursoUpsertRow, tursoDeleteWhere, tursoUpdateRow, tursoRawRows, tursoRawAlumniWithRelations } from "@/lib/tursoSync";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
+import { computeAlumniRanks } from "@/lib/algorithms/rankingAlgorithm";
 
 // Map only fields present in the request so profile edits preserve participation and rating data.
 function mapAlumniProfile(p: any) {
@@ -27,6 +28,9 @@ function mapAlumniProfile(p: any) {
   copy("location", "location");
   copy("domain", "domain");
   copy("email", "email", (value) => typeof value === "string" ? value.trim().toLowerCase() : value);
+  copy("starRating", "star_rating", Number);
+  copy("originalRating", "original_rating", Number);
+  copy("participatedEvents", "participated_events");
   copy("bio", "bio");
   copy("mentorshipAvailable", "mentorship_available", Boolean);
   copy("mentorshipAreas", "mentorship_areas");
@@ -413,6 +417,12 @@ export async function GET(req: NextRequest) {
             : uniqueEvents.length > 0
             ? computedRating
             : 0.0,
+        originalRating:
+          row.original_rating !== null &&
+          row.original_rating !== undefined &&
+          Number.isFinite(Number(row.original_rating))
+            ? Number(row.original_rating)
+            : undefined,
         participatedEvents: uniqueEvents,
         scorecard: scorecardData
           ? {
@@ -439,7 +449,7 @@ export async function GET(req: NextRequest) {
         })),
         mentorshipAvailable: Boolean(row.mentorship_available !== false),
         mentorshipAreas: Array.isArray(row.mentorship_areas) ? row.mentorship_areas : ["Career Guidance"],
-        featured: Boolean(row.featured !== false),
+        featured: Boolean(row.featured) || Number(row.star_rating) >= 10,
         linkedinUrl: row.linkedin_url || undefined,
         approvalStatus: row.approval_status || "approved",
         submittedAt: row.submitted_at || row.created_at || undefined,
@@ -519,7 +529,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         articles,
-        alumni: mappedAlumni,
+        alumni: computeAlumniRanks(mappedAlumni),
         events,
         news,
         tributes,

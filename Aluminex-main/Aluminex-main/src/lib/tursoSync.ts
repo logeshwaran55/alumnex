@@ -4,6 +4,7 @@ import {
   calculateParticipationStarRating,
   deduplicateParticipations,
 } from "./algorithms/scorecardAlgorithm";
+import { computeAlumniRanks } from "./algorithms/rankingAlgorithm";
 import {
   getAlumniEventAttendanceMap,
   getTributeCommentCountsMap,
@@ -12,6 +13,7 @@ import {
 // 1. Alumni Profiles
 export async function tursoGetAlumni(collegeId?: string, status: string = "approved"): Promise<AlumniProfile[]> {
   if (!turso) return [];
+  await ensureAlumniRollNumberColumn();
 
   let sql = `
     SELECT a.*, 
@@ -41,7 +43,7 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
     getAlumniEventAttendanceMap(),
   ]);
 
-  return rows.map((r: any) => {
+  const profiles = rows.map((r: any) => {
     const rawEvents = safeJsonParse(r.participated_events, []);
     const uniqueEvents = deduplicateParticipations(Array.isArray(rawEvents) ? rawEvents : []);
     const ledgerEvents = eventAttendance.byAlumniId.get(String(r.id));
@@ -53,20 +55,13 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
     const commentCount =
       (commentCounts.byAlumniId.get(String(r.id)) || 0) +
       (emailNorm ? commentCounts.byEmail.get(emailNorm) || 0 : 0);
-    const eventKeys = new Set(
-      participatedEvents
-        .map((event) => {
-          const title = (event.eventTitle || "").trim().toLowerCase().replace(/\s+/g, " ");
-          return title || (event.eventId || "").trim().toLowerCase();
-        })
-        .filter(Boolean)
-    );
-    const sourcesAvailable = eventAttendance.available && commentCounts.available;
-    const storedRating = Number(r.star_rating) || 0;
-    const computedRating =
-      sourcesAvailable && (eventKeys.size > 0 || commentCount > 0)
-        ? calculateParticipationStarRating(eventKeys.size, commentCount)
-        : storedRating;
+    const hasStoredRating =
+      r.star_rating !== null &&
+      r.star_rating !== undefined &&
+      Number.isFinite(Number(r.star_rating));
+    const computedRating = hasStoredRating
+      ? Math.min(10, Math.max(0, Number(r.star_rating)))
+      : calculateParticipationStarRating(participatedEvents.length);
 
     return {
       id: r.id,
@@ -86,6 +81,12 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
       email: r.email || undefined,
       overallScore: Math.round(computedRating * 10),
       starRating: computedRating,
+      originalRating:
+        r.original_rating !== null &&
+        r.original_rating !== undefined &&
+        Number.isFinite(Number(r.original_rating))
+          ? Number(r.original_rating)
+          : undefined,
       participatedEvents,
       tributeCommentsCount: commentCount,
       scorecard: {
@@ -110,6 +111,7 @@ export async function tursoGetAlumni(collegeId?: string, status: string = "appro
       submittedAt: r.submitted_at,
     };
   });
+  return computeAlumniRanks(profiles);
 }
 
 // 2. Staff Tributes
@@ -662,22 +664,27 @@ const NEWS_CMS_COLUMNS: [string, string][] = [
   ["ticker_text", "TEXT"],
 ];
 let schemaUpgraded = false;
-let alumniRollNumberColumnReady = false;
+let alumniProfileColumnsReady = false;
 
 export async function ensureAlumniRollNumberColumn(): Promise<void> {
-  if (!turso || alumniRollNumberColumnReady) return;
+  if (!turso || alumniProfileColumnsReady) return;
   const alumniInfo = await turso.execute("PRAGMA table_info(alumni_profiles)");
   const alumniColumns = new Set(alumniInfo.rows.map((row) => String(row.name)));
-  if (!alumniColumns.has("college_roll_number")) {
-    try {
-      await turso.execute("ALTER TABLE alumni_profiles ADD COLUMN college_roll_number TEXT");
-    } catch (error) {
-      const refreshedInfo = await turso.execute("PRAGMA table_info(alumni_profiles)");
-      const columnExists = refreshedInfo.rows.some((row) => String(row.name) === "college_roll_number");
-      if (!columnExists) throw error;
+  for (const [name, definition] of [
+    ["college_roll_number", "TEXT"],
+    ["original_rating", "REAL"],
+  ]) {
+    if (!alumniColumns.has(name)) {
+      try {
+        await turso.execute(`ALTER TABLE alumni_profiles ADD COLUMN ${name} ${definition}`);
+      } catch (error) {
+        const refreshedInfo = await turso.execute("PRAGMA table_info(alumni_profiles)");
+        const columnExists = refreshedInfo.rows.some((row) => String(row.name) === name);
+        if (!columnExists) throw error;
+      }
     }
   }
-  alumniRollNumberColumnReady = true;
+  alumniProfileColumnsReady = true;
 }
 
 export async function ensureTursoSchema(): Promise<void> {

@@ -30,8 +30,9 @@ import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
 import { StarRatingBar } from "@/components/showcase/StarRatingBar";
 import {
   getAllAlumniProfiles,
-  deduplicateParticipations,
 } from "@/lib/alumniStorage";
+import { getAlumniRatingSummary } from "@/lib/algorithms/scorecardAlgorithm";
+import { computeAlumniRanks } from "@/lib/algorithms/rankingAlgorithm";
 import { TOP_ALUMNI_PROFILES } from "@/data/mockData";
 import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
 import { AlumniProfile } from "@/types/alumnex";
@@ -56,15 +57,15 @@ export default function AlumniIndividualProfilePage() {
     if (!alumnusId) return;
 
     // 1. Check local storage / seeded store
-    const all = getAllAlumniProfiles();
+    const all = computeAlumniRanks(getAllAlumniProfiles());
     let found = all.find((a: AlumniProfile) => a.id === alumnusId);
 
     // 2. Fallback to mock data or institution profiles
     if (!found) {
-      found = TOP_ALUMNI_PROFILES.find((a) => a.id === alumnusId);
+      found = computeAlumniRanks(TOP_ALUMNI_PROFILES).find((a) => a.id === alumnusId);
     }
     if (!found) {
-      found = INSTITUTION_ALUMNI_PROFILES.find((a) => a.id === alumnusId);
+      found = computeAlumniRanks(INSTITUTION_ALUMNI_PROFILES).find((a) => a.id === alumnusId);
     }
 
     if (found) {
@@ -139,9 +140,11 @@ export default function AlumniIndividualProfilePage() {
 
   // Calculate dynamic participation star rating:
   // Rating = (Events Attended × 0.5) + (Faculty Tribute Comments × 0.1), max 10.0
-  const uniqueEvents = deduplicateParticipations(alumni.participatedEvents);
+  const { uniqueEvents, effectiveRating } = getAlumniRatingSummary(
+    alumni.starRating,
+    alumni.participatedEvents
+  );
   const participationCount = uniqueEvents.length;
-  const effectiveRating = Math.min(10, Math.max(0, Number(alumni.starRating) || 0));
   
 
   return (
@@ -242,6 +245,14 @@ export default function AlumniIndividualProfilePage() {
 
                 {/* Badges */}
                 <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold shadow-2xs">
+                    Rank #{alumni.rank}
+                  </span>
+                  {effectiveRating >= 10 && (
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500 text-white font-bold shadow-2xs">
+                      ⭐ Featured
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-2xs">
                     <GraduationCap className="w-3.5 h-3.5 text-[#14213D]" />
                     {alumni.degree}
@@ -426,7 +437,7 @@ export default function AlumniIndividualProfilePage() {
             </div>
 
             {/* List of Unique Participated Events */}
-            {uniqueEvents.length > 0 && (
+            {uniqueEvents.length > 0 ? (
               <div className="pt-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
                   Verified Event Records
@@ -443,12 +454,17 @@ export default function AlumniIndividualProfilePage() {
                             {event.eventType}
                           </span>
                           <span className="px-2 py-0.5 rounded text-[10px] font-black font-sans bg-amber-100 text-amber-900 border border-amber-300">
-                            +{event.starBonus.toFixed(1)} ★
+                            +{Number(event.starBonus || 0.5).toFixed(1)} ★
                           </span>
                         </div>
                         <h5 className="text-xs font-bold text-slate-900">
                           {event.eventTitle}
                         </h5>
+                        {event.notes && (
+                          <p className="mt-1 text-[11px] italic text-slate-500">
+                            {event.notes}
+                          </p>
+                        )}
                       </div>
                       <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                         <span>Role: <strong className="text-slate-700">{event.role}</strong></span>
@@ -457,6 +473,10 @@ export default function AlumniIndividualProfilePage() {
                     </div>
                   ))}
                 </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-4 text-center text-xs text-slate-500">
+                No verified event participation records are available yet. Current stored rating: {effectiveRating.toFixed(1)}/10.0.
               </div>
             )}
           </div>

@@ -3,14 +3,14 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { ArticlesHeroSection } from "@/components/articles/ArticlesHeroSection";
-import { NeobrutalistArticleCard } from "@/components/articles/NeobrutalistArticleCard";
+import { ArticleEditorialCard } from "@/components/articles/ArticleEditorialCard";
 import { ArticleReaderModal } from "@/components/modals/ArticleReaderModal";
 import { SubmitArticleModal } from "@/components/modals/SubmitArticleModal";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
-import { BookOpen, FileText } from "lucide-react";
+import { Search } from "lucide-react";
+import { CategoryContentBar } from "@/components/common/CategoryContentBar";
 import { getStoredArticles, saveStoredArticles, DATA_SYNC_EVENT, AlumniArticle, DEFAULT_PPGIT_ARTICLES } from "@/lib/adminDataStore";
 import { fetchArticlesFromSupabase, subscribeToTableUpdates } from "@/services/supabaseSync";
 
@@ -67,7 +67,9 @@ export default function ArticlesPage() {
         (a) =>
           a.title.toLowerCase().includes(q) ||
           a.abstract.toLowerCase().includes(q) ||
-          a.authorName.toLowerCase().includes(q)
+          a.authorName.toLowerCase().includes(q) ||
+          a.domain.toLowerCase().includes(q) ||
+          a.tags.some((tag) => tag.toLowerCase().includes(q))
       );
     }
     return list;
@@ -81,49 +83,59 @@ export default function ArticlesPage() {
         onOpenJoinModal={() => setIsJoinModalOpen(true)}
       />
 
-      {/* Fresh Premium Academic Journal Editorial Split Hero */}
-      <ArticlesHeroSection
-        articles={articlesList}
-        searchQuery={searchQuery}
-        onSearchChange={(q) => setSearchQuery(q)}
-        onOpenSubmitArticle={() => setIsSubmitArticleOpen(true)}
-        onSelectArticle={(art) => setSelectedArticle(art)}
-        totalArticlesCount={articlesList.length}
-      />
-
-      {/* Publications Feed */}
-      <section id="publications" className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 w-full">
-        {/* Section Header */}
-        <div className="flex items-center justify-between pb-4 mb-8 border-b border-slate-200">
-          <div className="flex items-center gap-2 border-l-4 border-[#14213D] pl-3">
-            <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-wide text-slate-900 font-sans">
-              Peer-Reviewed Technical Monographs & White Papers ({filteredArticles.length})
-            </h2>
-          </div>
-        </div>
-
-        {/* Neobrutalist Articles & White Papers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredArticles.length > 0 ? (
-            filteredArticles.map((art, idx) => (
-              <NeobrutalistArticleCard
-                key={art.id || idx}
-                article={art}
-                index={idx}
-                onSelect={(article) => setSelectedArticle(article)}
-              />
-            ))
-          ) : (
-            <div className="col-span-full p-12 text-center bg-white dark:bg-slate-900 border-[3.5px] border-black shadow-[8px_8px_0px_#000000]">
-              <BookOpen className="w-12 h-12 mx-auto text-black dark:text-white stroke-[2.5] mb-3" />
-              <h3 className="text-xl font-black font-sans uppercase tracking-tight text-black dark:text-white">
-                No Technical Papers Found
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 font-mono">
-                Try searching for another technical domain, topic keyword, or alumni author.
+      <section id="publications" className="flex-1 bg-[#F5F6F8]">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#14213D]">
+                Alumni Articles
+              </h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Research, ideas and stories from the PPGIT alumni community.
               </p>
             </div>
-          )}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label className="relative block w-full sm:w-56">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search articles"
+                  aria-label="Search articles"
+                  className="h-10 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-[#3157A4] focus:ring-2 focus:ring-[#3157A4]/20"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setIsSubmitArticleOpen(true)}
+                className="h-10 rounded-lg bg-[#FCA311] px-4 text-sm font-bold text-[#14213D] transition hover:bg-[#e5920e]"
+              >
+                Submit article
+              </button>
+              <CategoryContentBar category="article" showAdd={false} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 sm:gap-5">
+            {filteredArticles.length > 0 ? (
+              filteredArticles.map((article, index) => (
+                <ArticleEditorialCard
+                  key={article.id || index}
+                  article={article}
+                  index={index}
+                  onSelect={setSelectedArticle}
+                />
+              ))
+            ) : (
+              <div className="col-span-full rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+                <h2 className="text-lg font-semibold text-[#14213D]">No articles found</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Try a different title, topic or author.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

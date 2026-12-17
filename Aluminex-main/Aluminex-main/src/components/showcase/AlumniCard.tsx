@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AlumniProfile } from "@/types/alumnex";
 import { withBasePath } from "@/lib/basePath";
 import { StarRatingBar } from "@/components/showcase/StarRatingBar";
+import { getAlumniRatingSummary } from "@/lib/algorithms/scorecardAlgorithm";
 
 interface AlumniCardProps {
   alumni: AlumniProfile;
@@ -23,9 +24,12 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const imageError = failedImageUrl === alumni.avatarUrl;
   const isDirectoryCard = variant === "directory";
-  const starRating = Number.isFinite(alumni.starRating)
-    ? Math.min(10, Math.max(0, alumni.starRating))
-    : 0;
+  const { effectiveRating, eventCount } = getAlumniRatingSummary(
+    alumni.starRating,
+    alumni.participatedEvents
+  );
+  const isHomepageStar = effectiveRating >= 10;
+  const isNewAlumnus = alumni.id.startsWith("custom-");
 
   const profileHref = `/directory/${encodeURIComponent(alumni.id)}`;
   const storedCompany = alumni.company?.trim() || "";
@@ -63,7 +67,7 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
   return (
     <article
       className={`group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-        isDirectoryCard ? "min-h-[290px] sm:min-h-[310px]" : "min-h-[218px]"
+        isDirectoryCard ? "min-h-[340px] sm:min-h-[360px]" : "min-h-[270px]"
       }`}
     >
       <div
@@ -124,6 +128,27 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
         </div>
 
         <div className="min-w-0">
+          <div className="mb-1.5 flex flex-wrap items-center gap-1">
+            <span
+              className={`rounded-full border px-1.5 py-0.5 font-bold leading-none ${
+                alumni.rank <= 3
+                  ? "border-amber-300 bg-amber-100 text-amber-900"
+                  : "border-slate-200 bg-slate-100 text-slate-700"
+              } ${isDirectoryCard ? "text-[10px]" : "text-[8px]"}`}
+            >
+              #{alumni.rank}
+            </span>
+            {isNewAlumnus && (
+              <span className={`rounded-full bg-blue-50 font-bold text-blue-800 ${isDirectoryCard ? "px-1.5 py-0.5 text-[9px]" : "px-1 py-0.5 text-[7px]"}`}>
+                NEW
+              </span>
+            )}
+            {isHomepageStar && (
+              <span className={`rounded-full bg-amber-100 font-bold text-amber-900 ${isDirectoryCard ? "px-1.5 py-0.5 text-[9px]" : "px-1 py-0.5 text-[7px]"}`}>
+                HOMEPAGE STAR
+              </span>
+            )}
+          </div>
           <h3
             className={`truncate font-bold leading-tight text-[#14213D] ${
               isDirectoryCard ? "text-sm sm:text-base" : "text-[11px] sm:text-xs"
@@ -161,7 +186,17 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
             </p>
           )}
           <div className={isDirectoryCard ? "mt-2" : "mt-1.5"}>
-            <StarRatingBar rating={starRating} size="sm" />
+            <div className={`rounded-lg border border-amber-200 bg-amber-50/70 ${isDirectoryCard ? "p-2" : "p-1.5"}`}>
+              <div className="mb-1 flex items-center justify-between gap-1">
+                <span className={`font-semibold text-slate-700 ${isDirectoryCard ? "text-[10px]" : "text-[8px]"}`}>
+                  Event Star Rating
+                </span>
+                <span className={`whitespace-nowrap rounded-full bg-white px-1.5 py-0.5 font-bold text-amber-900 ${isDirectoryCard ? "text-[9px]" : "text-[7px]"}`}>
+                  {eventCount} {eventCount === 1 ? "Event Attended" : "Events Attended"}
+                </span>
+              </div>
+              <StarRatingBar rating={effectiveRating} size="sm" />
+            </div>
           </div>
         </div>
 

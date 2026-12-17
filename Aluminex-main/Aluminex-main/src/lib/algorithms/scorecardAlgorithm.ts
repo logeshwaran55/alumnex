@@ -117,31 +117,42 @@ export function deduplicateParticipations(events?: AlumniEventParticipation[]): 
  * - N events participated = N * 0.5 ★ (or sum of verified event bonuses, in 0.5 increments)
  * - Maximum scale: 0.0 to 10.0 ★
  */
-/**
- * Calculates dynamic star rating based on verified participation:
- * Rating = (Events Attended × 0.5) + (Faculty Tribute Comments × 0.1)
- * Maximum rating = 10.0 / 10.
- */
-export const TRIBUTE_COMMENT_STAR_BONUS = 0.1;
-
 export function calculateParticipationStarRating(
-  eventsAttended: number = 0,
-  tributeCommentsCount: number = 0
+  eventsAttended: number = 0
 ): number {
   const events = Math.max(0, Number(eventsAttended) || 0);
-  const comments = Math.max(0, Number(tributeCommentsCount) || 0);
-  const raw = events * EVENT_ATTENDANCE_STAR_BONUS + comments * TRIBUTE_COMMENT_STAR_BONUS;
-  const rounded = Math.round(raw * 10) / 10;
-  return Math.min(10.0, Math.max(0.0, rounded));
+  const totalBonus = events * EVENT_ATTENDANCE_STAR_BONUS;
+  return Math.min(10.0, Math.max(0.0, Math.round(totalBonus * 2) / 2));
 }
 
 export function calculateAlumniStarRating(
-  participations?: AlumniEventParticipation[],
-  tributeCommentsCount: number = 0
+  participations?: AlumniEventParticipation[]
 ): number {
   const unique = deduplicateParticipations(participations);
-  const eventsCount = unique ? unique.length : 0;
-  return calculateParticipationStarRating(eventsCount, tributeCommentsCount);
+  return calculateParticipationStarRating(unique.length);
+}
+
+export function getAlumniRatingSummary(
+  starRating: number | null | undefined,
+  participations?: AlumniEventParticipation[]
+): {
+  uniqueEvents: AlumniEventParticipation[];
+  effectiveRating: number;
+  eventCount: number;
+} {
+  const uniqueEvents = deduplicateParticipations(participations);
+  const effectiveRating =
+    typeof starRating === "number" && !Number.isNaN(starRating)
+      ? Math.min(10, Math.max(0, starRating))
+      : calculateAlumniStarRating(uniqueEvents);
+
+  return {
+    uniqueEvents,
+    effectiveRating,
+    eventCount: uniqueEvents.length > 0
+      ? uniqueEvents.length
+      : Math.round(effectiveRating / EVENT_ATTENDANCE_STAR_BONUS),
+  };
 }
 
 /**
@@ -165,7 +176,7 @@ export function shouldShowPopAnimation(starRating: number): boolean {
 export const EVENT_ATTENDANCE_STAR_BONUS = 0.5;
 
 export function clampStars(value: number): number {
-  return Math.min(10.0, Math.max(0.0, Math.round(value * 10) / 10));
+  return Math.min(10.0, Math.max(0.0, Math.round(value * 2) / 2));
 }
 
 function sameEvent(p: AlumniEventParticipation, eventIdOrTitle: string): boolean {

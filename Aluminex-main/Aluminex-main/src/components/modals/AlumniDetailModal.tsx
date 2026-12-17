@@ -20,11 +20,7 @@ import {
 } from "lucide-react";
 import { AlumniProfile } from "@/types/alumnex";
 import { StarRatingBar } from "@/components/showcase/StarRatingBar";
-import {
-  deduplicateParticipations,
-  calculateAlumniStarRating,
-  shouldQualifyForHomepage,
-} from "@/lib/alumniStorage";
+import { getAlumniRatingSummary } from "@/lib/algorithms/scorecardAlgorithm";
 import { withBasePath } from "@/lib/basePath";
 
 interface AlumniDetailModalProps {
@@ -38,11 +34,11 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
 
-  // Star Rating sourced directly from alumni profile or event algorithm
-  const uniqueEvents = deduplicateParticipations(alumni?.participatedEvents);
-  const effectiveRating = typeof alumni?.starRating === "number" && !isNaN(alumni.starRating)
-    ? alumni.starRating
-    : calculateAlumniStarRating(uniqueEvents);
+  const { uniqueEvents, effectiveRating } = getAlumniRatingSummary(
+    alumni?.starRating,
+    alumni?.participatedEvents
+  );
+  const participationCount = uniqueEvents.length;
 
   return (
     <AnimatePresence>
@@ -118,6 +114,11 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                       <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-xs font-black font-tech bg-[#FBBF24] text-[#202938]">
                         Rank #{alumni.rank}
                       </span>
+                      {effectiveRating >= 10 && (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-xs font-bold font-tech bg-amber-100 text-amber-900 border border-amber-300">
+                          ⭐ Featured
+                        </span>
+                      )}
                       <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-xs font-bold font-sans bg-white/15 text-white border border-white/20 flex items-center gap-0.5 sm:gap-1">
                         <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-300 shrink-0" />
                         <span className="truncate max-w-[120px] sm:max-w-none">{alumni.collegeName}</span>
@@ -178,9 +179,6 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
 
                 {/* College Alumni Event Participation & Star Rating */}
                 {(() => {
-                  const uniqueEvents = deduplicateParticipations(alumni.participatedEvents);
-                  const participationCount = uniqueEvents.length;
-
                   return (
                     <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-500/10 via-slate-50 to-emerald-500/10 border border-amber-200/80 shadow-xs space-y-2.5 sm:space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3 border-b border-amber-200/60">
@@ -236,15 +234,9 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                           Participated College Events ({participationCount})
                         </p>
                         {uniqueEvents.length === 0 ? (
-                          effectiveRating > 0 ? (
-                            <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 border border-amber-200 text-center text-[11px] sm:text-xs text-amber-900">
-                              Verified institutional alumni standing equivalent to {participationCount} college alumni events ({effectiveRating.toFixed(1)} ★).
-                            </div>
-                          ) : (
-                            <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 border border-dashed border-slate-300 text-center text-[11px] sm:text-xs text-slate-500">
-                              No college events attended yet. Attend PPG conclaves or reunions to earn event bonuses.
-                            </div>
-                          )
+                          <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-white/80 border border-dashed border-slate-300 text-center text-[11px] sm:text-xs text-slate-500">
+                            No verified event participation records are available yet. Current stored rating: {effectiveRating.toFixed(1)}/10.0.
+                          </div>
                         ) : (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             {uniqueEvents.map((event) => (
@@ -258,7 +250,7 @@ export const AlumniDetailModal: React.FC<AlumniDetailModalProps> = ({
                                       {event.eventType}
                                     </span>
                                     <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black font-tech bg-amber-100 text-amber-900 border border-amber-300">
-                                      +{event.starBonus.toFixed(1)} ★
+                                      +{Number(event.starBonus || 0.5).toFixed(1)} ★
                                     </span>
                                   </div>
                                   <h5 className="text-[11px] sm:text-xs font-bold text-slate-900 line-clamp-2">

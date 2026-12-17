@@ -65,7 +65,7 @@ export interface AlumniEventParticipation {
   eventDate: string;
   eventType: string;
   role: string;
-  starBonus: number; // e.g. 0.5 (Half Star), 1.0 (Full Star), 1.5
+  starBonus: number; // +0.5 per verified event
   verifiedAt?: string;
   notes?: string;
 }
@@ -75,6 +75,7 @@ export interface AlumniProfile {
   rank: number;
   name: string;
   avatarUrl: string;
+  image?: string;
   fallbackInitials: string;
   collegeId: string;
   collegeName: string;
@@ -88,8 +89,8 @@ export interface AlumniProfile {
   location: string;
   domain: "DeepTech / AI" | "Enterprise SaaS" | "Core Engineering & Automotive" | "FinTech" | "Semiconductors" | "Aerospace" | "Healthcare" | "Pharma & Life Sciences" | "Business & Finance" | "Education & Pedagogy" | string;
   overallScore: number; // e.g. 98/100
-  starRating: number; // e.g. 9.8 / 10
-  originalRating?: number; // Base rating before event attendance rewards (default 7.0)
+  starRating: number; // 0.0-10.0, in 0.5 increments
+  originalRating?: number; // Optional base rating before verified-event bonuses
   email?: string;
   participatedEvents?: AlumniEventParticipation[];
   tributeCommentsCount?: number;
@@ -117,6 +118,7 @@ export interface StaffTributePost {
   authorDegree: string;
   authorCompany: string;
   authorAvatar?: string;
+  image?: string;
   authorInitials: string;
   tributeStory: string;
   throwbackPhotoUrl?: string;

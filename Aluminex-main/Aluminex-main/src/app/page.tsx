@@ -44,6 +44,130 @@ import {
   subscribeToTableUpdates,
 } from "@/services/supabaseSync";
 
+const getCardAccent = (field: string) => {
+  const value = field.toLowerCase();
+  if (value.includes("health")) return "#A81F52";
+  if (value.includes("ai") || value.includes("deeptech")) return "#5B49C2";
+  if (value.includes("pharma") || value.includes("life sciences")) return "#9A4F08";
+  if (value.includes("ece") || value.includes("electronics") || value.includes("communication")) return "#0B6E69";
+  if (value.includes("cse") || value.includes("computer science")) return "#1F5FBF";
+  if (value.includes("mechanical") || value.includes("mechatronics")) return "#2F7D32";
+  return "#14213D";
+};
+
+const getClassYear = (batchYear: string) =>
+  batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || batchYear.replace(/^Batch of\s*/i, "");
+
+const getDepartmentChip = (department: string) => {
+  const value = department.toLowerCase();
+  if (value.includes("ece") || (value.includes("electronics") && value.includes("communication"))) return "ECE";
+  if (value.includes("cse") || value.includes("computer science")) return "CSE";
+  if (value.includes("mechanical")) return "Mechanical";
+  return department.replace(/^Department of\s*/i, "").trim();
+};
+
+const AlumniLeaderCard: React.FC<{ alum: AlumniProfile }> = ({ alum }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const image = alum.image || alum.avatarUrl;
+  const classYear = getClassYear(alum.batchYear);
+  const accent = getCardAccent(`${alum.domain} ${alum.degree}`);
+
+  return (
+    <Link
+      href={`/directory/${encodeURIComponent(alum.id)}`}
+      className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[#DDE2EA] bg-white text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+    >
+      <div
+        className="relative h-[170px] w-full shrink-0"
+        style={{ background: `linear-gradient(135deg, ${accent}, #14213D)` }}
+      >
+        {image && !imageFailed && (
+          <Image
+            src={withBasePath(image)}
+            alt={alum.name}
+            fill
+            loading="lazy"
+            unoptimized
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover object-top"
+            onError={() => setImageFailed(true)}
+          />
+        )}
+        <span className="absolute left-3 top-3 rounded-md bg-white px-[10px] py-[5px] text-[11px] font-bold text-[#14213D]">
+          Class of {classYear}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-[10px] p-[18px]">
+        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A8570A]">
+          {alum.domain || "Engineering"} · CLASS OF {classYear}
+        </span>
+        <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+          {alum.name}
+        </h3>
+        <p className="m-0 text-sm leading-relaxed text-[#4A5568]">
+          {alum.currentRole}{alum.company ? `, ${alum.company}` : ""}
+        </p>
+        <span className="mt-auto pt-1 text-sm font-bold text-[#14213D] group-hover:underline">
+          View profile →
+        </span>
+      </div>
+    </Link>
+  );
+};
+
+const FacultyTributeCard: React.FC<{
+  tribute: StaffTributePost;
+  onSelect: (tribute: StaffTributePost) => void;
+}> = ({ tribute, onSelect }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const image = tribute.image || tribute.throwbackPhotoUrl;
+  const department = getDepartmentChip(tribute.department);
+  const accent = getCardAccent(tribute.department);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(tribute)}
+      className="group flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[#DDE2EA] bg-white text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+    >
+      <div
+        className="relative h-[170px] w-full shrink-0"
+        style={{ background: `linear-gradient(135deg, ${accent}, #14213D)` }}
+      >
+        {image && !imageFailed && (
+          <Image
+            src={withBasePath(image)}
+            alt={tribute.professorName}
+            fill
+            loading="lazy"
+            unoptimized
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover object-top"
+            onError={() => setImageFailed(true)}
+          />
+        )}
+        <span className="absolute left-3 top-3 rounded-md bg-white px-[10px] py-[5px] text-[11px] font-bold text-[#14213D]">
+          {department}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-[10px] p-[18px]">
+        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A8570A]">
+          {tribute.department}
+        </span>
+        <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+          {tribute.professorName}
+        </h3>
+        <p className="m-0 text-sm leading-relaxed text-[#4A5568]">
+          {tribute.professorTitle || `Remembered by ${tribute.authorName}`}
+        </p>
+        <span className="mt-auto pt-1 text-sm font-bold text-[#14213D] group-hover:underline">
+          Read tribute →
+        </span>
+      </div>
+    </button>
+  );
+};
+
 export default function Home() {
   // Live data states with instant SSR-safe defaults
   const [news, setNews] = useState<NewsItem[]>(DEFAULT_PPGIT_NEWS);
@@ -338,28 +462,12 @@ export default function Home() {
               View all →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div
+            className="grid gap-6"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}
+          >
             {alumni.map((alum) => (
-              <article
-                key={alum.id}
-                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
-              >
-                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                  {alum.domain || "ENGINEERING"} · CLASS OF {alum.batchYear}
-                </span>
-                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                  {alum.name}
-                </h3>
-                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
-                  {alum.currentRole}{alum.company ? `, ${alum.company}` : ""}
-                </p>
-                <Link
-                  href={`/directory/${encodeURIComponent(alum.id)}`}
-                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline"
-                >
-                  View profile →
-                </Link>
-              </article>
+              <AlumniLeaderCard key={alum.id} alum={alum} />
             ))}
           </div>
         </section>
@@ -407,29 +515,16 @@ export default function Home() {
               All tributes →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div
+            className="grid gap-6"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}
+          >
             {tributes.map((trib) => (
-              <article
+              <FacultyTributeCard
                 key={trib.id}
-                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
-              >
-                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                  {trib.department}
-                </span>
-                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                  {trib.professorName}
-                </h3>
-                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
-                  {trib.professorTitle || `Remembered by ${trib.authorName}`}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTribute(trib)}
-                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
-                >
-                  Read tribute →
-                </button>
-              </article>
+                tribute={trib}
+                onSelect={setSelectedTribute}
+              />
             ))}
           </div>
         </section>
