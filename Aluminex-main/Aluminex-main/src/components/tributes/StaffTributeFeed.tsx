@@ -136,7 +136,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
           })}
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1280px]:grid-cols-4 sm:gap-4">
+        <div className="mt-3 grid grid-cols-1 gap-0 sm:grid-cols-2 lg:grid-cols-4">
           {filteredTributes.map((tribute) => {
             const presentation = getDepartmentPresentation(tribute.department);
             const DepartmentIcon = presentation.Icon;
@@ -147,7 +147,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
                 type="button"
                 onClick={() => setSelectedTribute(tribute)}
                 aria-label={`Read tribute for ${tribute.professorName}, shared by ${tribute.authorName}`}
-                className="group flex min-h-[232px] w-full flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#AAB6C7] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+                className="group flex min-h-[232px] w-full flex-col overflow-hidden rounded-none border border-[#DDE2EA] bg-white text-left transition duration-200 hover:border-[#AAB6C7] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4]"
               >
                 <div className={`relative h-[84px] w-full shrink-0 overflow-hidden bg-gradient-to-br ${presentation.banner}`}>
                   <div
@@ -211,7 +211,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
             <div
               key={`empty-tribute-slot-${index}`}
               aria-hidden="true"
-              className="flex min-h-[232px] flex-col overflow-hidden rounded-xl border border-dashed border-[#CBD5E1] bg-white"
+              className="flex min-h-[232px] flex-col overflow-hidden rounded-none border border-dashed border-[#CBD5E1] bg-white"
             >
               <div className="h-[84px] shrink-0 bg-gradient-to-br from-[#F1F4F8] to-[#E8EDF4]" />
               <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
