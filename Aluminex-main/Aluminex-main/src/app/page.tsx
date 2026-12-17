@@ -364,7 +364,7 @@ export default function Home() {
             className="absolute inset-0 z-[1]"
             style={{
               background:
-                "linear-gradient(90deg, rgba(20,33,61,0.96) 0%, rgba(20,33,61,0.84) 62%, rgba(20,33,61,0.68) 100%)",
+                "linear-gradient(90deg, rgba(20,33,61,0.88) 0%, rgba(20,33,61,0.84) 58%, rgba(20,33,61,0.24) 100%), linear-gradient(180deg, rgba(20,33,61,0.08) 0%, rgba(20,33,61,0.18) 45%, rgba(20,33,61,0.78) 100%)",
             }}
           />
 
