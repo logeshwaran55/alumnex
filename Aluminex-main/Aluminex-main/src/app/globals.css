@@ -70,6 +70,107 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+
+.hero-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #1E2A44;
+  pointer-events: none;
+}
+
+.hero-slideshow__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  will-change: opacity, transform;
+  animation-name: hero-slideshow-opacity, hero-slideshow-motion;
+  animation-duration: 28s, 28s;
+  animation-timing-function: linear, linear;
+  animation-iteration-count: infinite, infinite;
+  animation-delay:
+    calc((var(--hero-slide-index) - 4) * 7s),
+    calc((var(--hero-slide-index) - 4) * 7s);
+}
+
+.hero-slideshow[data-paused="true"] .hero-slideshow__image {
+  animation-play-state: paused, paused;
+}
+
+.hero-slideshow__image--1 {
+  --hero-slide-index: 0;
+  --hero-drift-from-x: -8px;
+  --hero-drift-from-y: 0px;
+  --hero-drift-to-x: 8px;
+  --hero-drift-to-y: 0px;
+}
+
+.hero-slideshow__image--2 {
+  --hero-slide-index: 1;
+  --hero-drift-from-x: 8px;
+  --hero-drift-from-y: 0px;
+  --hero-drift-to-x: -8px;
+  --hero-drift-to-y: 0px;
+}
+
+.hero-slideshow__image--3 {
+  --hero-slide-index: 2;
+  --hero-drift-from-x: 0px;
+  --hero-drift-from-y: 8px;
+  --hero-drift-to-x: 0px;
+  --hero-drift-to-y: -8px;
+}
+
+.hero-slideshow__image--4 {
+  --hero-slide-index: 3;
+  --hero-drift-from-x: 0px;
+  --hero-drift-from-y: -8px;
+  --hero-drift-to-x: 0px;
+  --hero-drift-to-y: 8px;
+}
+
+@keyframes hero-slideshow-opacity {
+  0%,
+  19.6429% {
+    opacity: 1;
+  }
+  25%,
+  94.6429% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-slideshow-motion {
+  0%,
+  94.6429%,
+  100% {
+    transform: scale(1) translate3d(var(--hero-drift-from-x), var(--hero-drift-from-y), 0);
+  }
+  25%,
+  32.1429% {
+    transform: scale(1.12) translate3d(var(--hero-drift-to-x), var(--hero-drift-to-y), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slideshow__image {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  .hero-slideshow__image:first-of-type {
+    opacity: 1;
+  }
+}
+
 /* Typography Classes with Fontshare Erode */
 h1, h2, h3 {
   font-family: var(--font-body);

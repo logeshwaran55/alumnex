@@ -14,6 +14,7 @@ import { NewsArticleModal } from "@/components/news/NewsArticleModal";
 import { EventRsvpModal } from "@/components/modals/EventRsvpModal";
 import { TributeDetailModal } from "@/components/modals/TributeDetailModal";
 import { ArticleReaderModal } from "@/components/modals/ArticleReaderModal";
+import { HeroSlideshow } from "@/components/hero/HeroSlideshow";
 import { AlumniProfile, StaffTributePost } from "@/types/alumnex";
 import {
   NewsItem,
@@ -72,6 +73,24 @@ const getDepartmentChip = (department: string) => {
   if (value.includes("mechanical")) return "Mechanical";
   return department.replace(/^Department of\s*/i, "").trim();
 };
+
+const HomeCardImage: React.FC<{ src: string; objectPosition?: string }> = ({
+  src,
+  objectPosition = "center",
+}) => (
+  <div aria-hidden="true" className="relative h-32 w-full overflow-hidden bg-[#1E2A44]">
+    <Image
+      src={withBasePath(src)}
+      alt=""
+      fill
+      loading="lazy"
+      unoptimized
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+      className="object-cover"
+      style={{ objectPosition }}
+    />
+  </div>
+);
 
 const AlumniLeaderCard: React.FC<{ alum: AlumniProfile }> = ({ alum }) => {
   const [imageFailed, setImageFailed] = useState(false);
@@ -338,50 +357,45 @@ export default function Home() {
 
       <main className="flex-1 w-full max-w-[1152px] mx-auto px-4 sm:px-6 py-7 flex flex-col gap-9">
         {/* Welcome hero */}
-        <section className="relative isolate overflow-hidden rounded-2xl bg-[#14213D] px-7 py-9 sm:px-10 sm:py-12 text-white">
+        <section className="relative isolate flex h-[420px] items-center overflow-hidden rounded-2xl bg-[#1E2A44] px-7 text-white sm:h-[480px] sm:px-10">
+          <HeroSlideshow />
           <div
-            className="absolute inset-0 -z-10 opacity-35"
+            aria-hidden="true"
+            className="absolute inset-0 z-[1]"
             style={{
-              backgroundImage:
-                "linear-gradient(90deg, rgba(20,33,61,0.98) 0%, rgba(20,33,61,0.82) 62%, rgba(49,87,164,0.72) 100%)",
+              background:
+                "linear-gradient(90deg, rgba(20,33,61,0.96) 0%, rgba(20,33,61,0.84) 62%, rgba(20,33,61,0.68) 100%)",
             }}
           />
-          <div className="absolute inset-y-0 right-0 -z-10 w-2/5 bg-gradient-to-l from-[#3157A4]/45 to-transparent" />
 
-          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#FCA311]">
-            PPG Institute of Technology · Alumni Network
-          </span>
-          <h1 className="mt-4 max-w-[720px] text-[34px] sm:text-[44px] font-bold leading-[1.08] tracking-tight">
-            Welcome home to
-            <span className="mt-1 block text-[#FCA311]">12,500+ PPGIT alumni.</span>
-          </h1>
-          <p className="mt-5 max-w-[620px] text-sm sm:text-[15px] leading-6 text-[#D5DBE8]">
-            Reconnect with classmates, find mentors and celebrate the graduates
-            who built careers across the world.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/directory"
-              className="inline-flex items-center justify-center rounded-lg bg-[#FCA311] px-5 py-3 text-sm font-bold text-[#14213D] transition-colors hover:bg-[#e5920e]"
-            >
-              Explore the directory
-            </Link>
-            <button
-              type="button"
-              onClick={() => setIsJoinModalOpen(true)}
-              className="inline-flex items-center justify-center rounded-lg border border-white/35 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
-            >
-              Join the network
-            </button>
+          <div className="relative z-10 w-full">
+            <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#FCA311]">
+              PPG Institute of Technology · Alumni Network
+            </span>
+            <h1 className="mt-4 max-w-[720px] text-[34px] sm:text-[44px] font-bold leading-[1.08] tracking-tight">
+              Welcome home to
+              <span className="mt-1 block text-[#FCA311]">12,500+ PPGIT alumni.</span>
+            </h1>
+            <p className="mt-5 max-w-[620px] text-sm sm:text-[15px] leading-6 text-[#D5DBE8]">
+              Reconnect with classmates, find mentors and celebrate the graduates
+              who built careers across the world.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/directory"
+                className="inline-flex items-center justify-center rounded-lg bg-[#FCA311] px-5 py-3 text-sm font-bold text-[#14213D] transition-colors hover:bg-[#e5920e]"
+              >
+                Explore the directory
+              </Link>
+              <button
+                type="button"
+                onClick={() => setIsJoinModalOpen(true)}
+                className="inline-flex items-center justify-center rounded-lg border border-white/35 bg-white/10 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/15"
+              >
+                Join the network
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsSearchOpen(true)}
-            className="absolute bottom-5 right-5 hidden items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-[11px] font-bold text-[#14213D] sm:flex"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#14213D] text-xs text-white">⌕</span>
-            Campus film
-          </button>
         </section>
 
         {/* 1. Top Story Hero + Campus Gazette Aside */}
@@ -555,24 +569,27 @@ export default function Home() {
             {events.map((ev) => (
               <article
                 key={ev.id}
-                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
+                className="overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
               >
-                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                  {ev.date} · {ev.type}
-                </span>
-                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                  {ev.title}
-                </h3>
-                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
-                  {ev.location}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(ev)}
-                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
-                >
-                  Event recap →
-                </button>
+                <HomeCardImage src={ev.imageUrl || "/images/ppg-tech-campus.jpg"} />
+                <div className="flex flex-col gap-2.5 p-5">
+                  <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                    {ev.date} · {ev.type}
+                  </span>
+                  <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                    {ev.title}
+                  </h3>
+                  <p className="m-0 flex-1 text-sm leading-relaxed text-[#4A5568]">
+                    {ev.location}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEvent(ev)}
+                    className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                  >
+                    Event recap →
+                  </button>
+                </div>
               </article>
             ))}
           </div>
@@ -615,24 +632,30 @@ export default function Home() {
             {articles.map((art) => (
               <article
                 key={art.id}
-                className="bg-white border border-[#DDE2EA] rounded-xl p-5 flex flex-col gap-2.5"
+                className="overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
               >
-                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                  {(art.tags && art.tags[0]) || "RESEARCH"} · {art.readTime || "5 MIN"}
-                </span>
-                <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                  {art.title}
-                </h3>
-                <p className="m-0 text-sm text-[#4A5568] leading-relaxed flex-1">
-                  {art.authorName}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedArticle(art)}
-                  className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
-                >
-                  Read article →
-                </button>
+                <HomeCardImage
+                  src={art.authorAvatar || "/images/hero-campus.jpg"}
+                  objectPosition="center 30%"
+                />
+                <div className="flex flex-col gap-2.5 p-5">
+                  <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                    {(art.tags && art.tags[0]) || "RESEARCH"} · {art.readTime || "5 MIN"}
+                  </span>
+                  <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                    {art.title}
+                  </h3>
+                  <p className="m-0 flex-1 text-sm leading-relaxed text-[#4A5568]">
+                    {art.authorName}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArticle(art)}
+                    className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                  >
+                    Read article →
+                  </button>
+                </div>
               </article>
             ))}
           </div>
@@ -653,24 +676,27 @@ export default function Home() {
             {latestCampusNews.map((item) => (
               <article
                 key={item.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-[#DDE2EA] bg-white p-5"
+                className="overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
               >
-                <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                  {item.category} · {item.date}
-                </span>
-                <h3 className="m-0 line-clamp-3 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                  {item.title}
-                </h3>
-                <p className="m-0 line-clamp-3 flex-1 text-sm leading-relaxed text-[#4A5568]">
-                  {item.summary}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedNews(item)}
-                  className="self-start py-2 text-sm font-bold text-[#14213D] hover:underline"
-                >
-                  Read story →
-                </button>
+                <HomeCardImage src={item.imageUrl || "/images/ppg-tech-campus.jpg"} />
+                <div className="flex flex-col gap-2.5 p-5">
+                  <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
+                    {item.category} · {item.date}
+                  </span>
+                  <h3 className="m-0 line-clamp-3 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                    {item.title}
+                  </h3>
+                  <p className="m-0 line-clamp-3 flex-1 text-sm leading-relaxed text-[#4A5568]">
+                    {item.summary}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNews(item)}
+                    className="self-start py-2 text-sm font-bold text-[#14213D] hover:underline"
+                  >
+                    Read story →
+                  </button>
+                </div>
               </article>
             ))}
           </div>
