@@ -96,8 +96,6 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
           ),
     [collegeTributes, selectedDepartment]
   );
-  const emptySlotCount = Math.max(0, 16 - filteredTributes.length);
-
   const handleTributeUpdated = (updated: StaffTributePost) => {
     setSelectedTribute(updated);
     onTributeUpdated(updated);
@@ -207,21 +205,6 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
             );
           })}
 
-          {Array.from({ length: emptySlotCount }, (_, index) => (
-            <div
-              key={`empty-tribute-slot-${index}`}
-              aria-hidden="true"
-              className="flex min-h-[232px] flex-col overflow-hidden rounded-none border border-dashed border-[#CBD5E1] bg-white"
-            >
-              <div className="h-[84px] shrink-0 bg-gradient-to-br from-[#F1F4F8] to-[#E8EDF4]" />
-              <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
-                <div className="h-9 w-9 rounded-full border border-[#DDE2EA] bg-[#F7F9FC]" />
-                <span className="text-[10px] font-medium text-[#4A5568]">
-                  More tributes coming soon
-                </span>
-              </div>
-            </div>
-          ))}
         </div>
 
         <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-xl bg-[#14213D] p-5 text-white sm:flex-row sm:items-center sm:px-6">
