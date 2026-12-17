@@ -96,6 +96,7 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
           ),
     [collegeTributes, selectedDepartment]
   );
+  const emptySlotCount = Math.max(0, 16 - filteredTributes.length);
 
   const handleTributeUpdated = (updated: StaffTributePost) => {
     setSelectedTribute(updated);
@@ -135,83 +136,93 @@ export const StaffTributeFeed: React.FC<StaffTributeFeedProps> = ({
           })}
         </div>
 
-        {filteredTributes.length > 0 ? (
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 min-[700px]:grid-cols-3 sm:gap-4">
-            {filteredTributes.map((tribute) => {
-                const presentation = getDepartmentPresentation(tribute.department);
-                const DepartmentIcon = presentation.Icon;
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 min-[1280px]:grid-cols-4 sm:gap-4">
+          {filteredTributes.map((tribute) => {
+            const presentation = getDepartmentPresentation(tribute.department);
+            const DepartmentIcon = presentation.Icon;
 
-                return (
-                  <button
-                    key={tribute.id}
-                    type="button"
-                    onClick={() => setSelectedTribute(tribute)}
-                    aria-label={`Read tribute for ${tribute.professorName}, shared by ${tribute.authorName}`}
-                    className="group flex min-h-[232px] w-full flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#AAB6C7] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
-                  >
-                    <div className={`relative h-[84px] w-full shrink-0 overflow-hidden bg-gradient-to-br ${presentation.banner}`}>
-                      <div
-                        className="absolute inset-0 opacity-20"
-                        aria-hidden="true"
-                        style={{
-                          backgroundImage:
-                            "linear-gradient(to right, #ffffff35 1px, transparent 1px), linear-gradient(to bottom, #ffffff35 1px, transparent 1px)",
-                          backgroundSize: "22px 22px",
-                        }}
-                      />
-                      <span className="absolute left-2.5 top-2.5 rounded bg-white px-2 py-1 text-[8px] font-extrabold uppercase tracking-wide text-[#14213D]">
-                        {presentation.label}
-                      </span>
-                      <DepartmentIcon
-                        className="absolute right-4 top-1/2 h-12 w-12 -translate-y-1/2 text-white/30"
-                        strokeWidth={2.5}
-                        aria-hidden="true"
-                      />
-                    </div>
+            return (
+              <button
+                key={tribute.id}
+                type="button"
+                onClick={() => setSelectedTribute(tribute)}
+                aria-label={`Read tribute for ${tribute.professorName}, shared by ${tribute.authorName}`}
+                className="group flex min-h-[232px] w-full flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#AAB6C7] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+              >
+                <div className={`relative h-[84px] w-full shrink-0 overflow-hidden bg-gradient-to-br ${presentation.banner}`}>
+                  <div
+                    className="absolute inset-0 opacity-20"
+                    aria-hidden="true"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to right, #ffffff35 1px, transparent 1px), linear-gradient(to bottom, #ffffff35 1px, transparent 1px)",
+                      backgroundSize: "22px 22px",
+                    }}
+                  />
+                  <span className="absolute left-2.5 top-2.5 rounded bg-white px-2 py-1 text-[8px] font-extrabold uppercase tracking-wide text-[#14213D]">
+                    {presentation.label}
+                  </span>
+                  <DepartmentIcon
+                    className="absolute right-4 top-1/2 h-12 w-12 -translate-y-1/2 text-white/30"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                </div>
 
-                    <div className="flex flex-1 flex-col px-3 pb-3">
-                      <span className="relative -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-white text-sm font-bold text-[#0B6E69] shadow-sm">
-                        {getProfessorInitials(tribute.professorName)}
-                      </span>
+                <div className="flex flex-1 flex-col px-3 pb-3">
+                  <span className="relative -mt-6 flex h-12 w-12 items-center justify-center rounded-full border-4 border-white bg-white text-sm font-bold text-[#0B6E69] shadow-sm">
+                    {getProfessorInitials(tribute.professorName)}
+                  </span>
 
-                      <h3 className="mt-1.5 truncate text-[13px] font-bold leading-4 text-[#14213D]">
-                        {tribute.professorName}
-                      </h3>
-                      <p className="mt-0.5 truncate text-[10px] leading-4 text-[#4A5568]">
-                        {tribute.professorTitle}
+                  <h3 className="mt-1.5 truncate text-[13px] font-bold leading-4 text-[#14213D]">
+                    {tribute.professorName}
+                  </h3>
+                  <p className="mt-0.5 truncate text-[10px] leading-4 text-[#4A5568]">
+                    {tribute.professorTitle}
+                  </p>
+
+                  <div className={`mt-2 rounded-r-md border-l-2 ${presentation.accent} bg-[#F5F6F8] px-2.5 py-2`}>
+                    <p className="line-clamp-2 text-[10px] leading-[1.45] text-[#4A5568]">
+                      {tribute.tributeStory}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-[9px] font-bold leading-3 text-[#14213D]">
+                        {tribute.authorName}
                       </p>
-
-                      <div className={`mt-2 border-l-2 ${presentation.accent} rounded-r-md bg-[#F5F6F8] px-2.5 py-2`}>
-                        <p className="line-clamp-2 text-[10px] leading-[1.45] text-[#4A5568]">
-                          {tribute.tributeStory}
-                        </p>
-                      </div>
-
-                      <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-[9px] font-bold leading-3 text-[#14213D]">
-                            {tribute.authorName}
-                          </p>
-                          <p className="truncate text-[9px] leading-3 text-[#4A5568]">
-                            {tribute.authorBatch}
-                          </p>
-                        </div>
-                        <span
-                          className={`inline-flex min-h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[9px] font-bold text-white transition-colors ${presentation.button}`}
-                        >
-                          Read tribute <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                        </span>
-                      </div>
+                      <p className="truncate text-[9px] leading-3 text-[#4A5568]">
+                        {tribute.authorBatch}
+                      </p>
                     </div>
-                  </button>
-                );
-              })}
-          </div>
-        ) : (
-          <p className="mt-4 rounded-lg border border-[#DDE2EA] bg-white px-4 py-6 text-center text-sm text-[#4A5568]">
-            No tributes found for this department.
-          </p>
-        )}
+                    <span
+                      className={`inline-flex min-h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[9px] font-bold text-white transition-colors ${presentation.button}`}
+                    >
+                      Read tribute <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+
+          {Array.from({ length: emptySlotCount }, (_, index) => (
+            <div
+              key={`empty-tribute-slot-${index}`}
+              aria-hidden="true"
+              className="flex min-h-[232px] flex-col overflow-hidden rounded-xl border border-dashed border-[#CBD5E1] bg-white"
+            >
+              <div className="h-[84px] shrink-0 bg-gradient-to-br from-[#F1F4F8] to-[#E8EDF4]" />
+              <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
+                <div className="h-9 w-9 rounded-full border border-[#DDE2EA] bg-[#F7F9FC]" />
+                <span className="text-[10px] font-medium text-[#4A5568]">
+                  More tributes coming soon
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
 
         <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-xl bg-[#14213D] p-5 text-white sm:flex-row sm:items-center sm:px-6">
           <div>
