@@ -173,7 +173,7 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
           {/* Authentic Folder Tab (Framer Clone Shape) */}
           <div className="relative w-[150px] h-[32px] -mb-[1px]">
             <svg
-              className="w-[150px] h-[32px] text-[#0E0E14] dark:text-slate-900 fill-current"
+              className="w-[150px] h-[32px] text-white fill-current"
               viewBox="0 0 150 32"
               preserveAspectRatio="none"
               aria-hidden="true"
@@ -187,33 +187,33 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
           </div>
 
           {/* Foreground Pocket Body */}
-          <div className="w-full bg-[#0E0E14] dark:bg-slate-900 text-white rounded-tr-[24px] p-5 sm:p-6 flex flex-col justify-between shadow-2xl border-t border-white/10 min-h-[305px]">
+          <div className="w-full bg-white text-[#14213D] rounded-tr-[24px] p-5 sm:p-6 flex flex-col justify-between shadow-2xl border-t border-[#DDE2EA] min-h-[305px]">
             <div>
               {/* College & Department Chips */}
               <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
-                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-emerald-300 border border-emerald-400/20 truncate">
+                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 truncate">
                   {tribute.collegeName || "PPGIT"}
                 </span>
-                <span className="text-[10px] font-mono text-slate-400 truncate">
+                <span className="text-[10px] font-mono text-[#4A5568] truncate">
                   {tribute.department.split("&")[0]}
                 </span>
               </div>
 
               {/* Professor Name & Title */}
-              <h3 className="text-lg sm:text-xl font-bold font-sans text-white group-hover:text-amber-300 transition-colors leading-tight line-clamp-1">
+              <h3 className="text-lg sm:text-xl font-bold font-sans text-[#14213D] group-hover:text-[#A8570A] transition-colors leading-tight line-clamp-1">
                 {tribute.professorName}
               </h3>
-              <p className="text-xs font-semibold text-rose-300/90 leading-tight truncate mt-0.5">
+              <p className="text-xs font-semibold text-rose-800 leading-tight truncate mt-0.5">
                 {tribute.professorTitle}
               </p>
 
               {/* Tribute Story Quote Box (Click to read full story) */}
-              <div className="mt-3 relative bg-white/[0.05] hover:bg-white/[0.08] transition-colors rounded-xl p-3 border border-white/10">
-                <Quote className="w-3.5 h-3.5 text-amber-400/80 mb-1" />
-                <p className="text-xs text-slate-200 leading-relaxed italic line-clamp-3">
+              <div className="mt-3 relative bg-[#F7F9FC] hover:bg-[#EEF2F7] transition-colors rounded-xl p-3 border border-[#DDE2EA]">
+                <Quote className="w-3.5 h-3.5 text-amber-700 mb-1" />
+                <p className="text-xs text-[#4A5568] leading-relaxed italic line-clamp-3">
                   &ldquo;{tribute.tributeStory}&rdquo;
                 </p>
-                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-mono text-amber-400/90 group-hover:text-amber-300 font-semibold">
+                <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-mono text-[#A8570A] group-hover:text-[#823F00] font-semibold">
                   Read full archival story <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
@@ -223,7 +223,7 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
                 {tribute.tags.slice(0, 3).map((tag) => (
                   <span
                     key={tag}
-                    className="text-[9px] font-mono text-slate-400 bg-white/[0.04] px-1.5 py-0.5 rounded border border-white/5"
+                    className="text-[9px] font-mono text-[#4A5568] bg-[#F5F6F8] px-1.5 py-0.5 rounded border border-[#DDE2EA]"
                   >
                     #{tag}
                   </span>
@@ -232,17 +232,17 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
             </div>
 
             {/* Author Strip & Reaction Actions */}
-            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3 min-w-0">
+            <div className="mt-4 pt-3 border-t border-[#DDE2EA] flex items-center justify-between gap-3 min-w-0">
               {/* Author Credit */}
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14213D] to-[#16A6A0] text-white flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-white/20">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14213D] to-[#16A6A0] text-white flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-[#CBD5E1]">
                   {tribute.authorInitials || tribute.authorName.charAt(0)}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white truncate">
+                  <p className="text-xs font-bold text-[#14213D] truncate">
                     {tribute.authorName}
                   </p>
-                  <p className="text-[10px] text-slate-400 font-mono truncate">
+                  <p className="text-[10px] text-[#4A5568] font-mono truncate">
                     {tribute.authorBatch} • {tribute.authorCompany}
                   </p>
                 </div>
@@ -256,8 +256,8 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
                   onClick={handleShare}
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     isShareOpen
-                      ? "text-amber-300 bg-white/15"
-                      : "text-slate-400 hover:text-white hover:bg-white/10"
+                      ? "text-[#A8570A] bg-amber-50"
+                      : "text-[#4A5568] hover:text-[#14213D] hover:bg-[#F5F6F8]"
                   }`}
                   title="Share tribute story"
                 >
@@ -286,14 +286,14 @@ export const CardFolderTribute: React.FC<CardFolderTributeProps> = ({
                   onClick={handleCelebrate}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     celebrated
-                      ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                      : "bg-white/10 text-white hover:bg-rose-500/20 hover:text-rose-300 border border-white/15"
+                      ? "bg-rose-50 text-rose-700 border border-rose-200"
+                      : "bg-[#F5F6F8] text-[#14213D] hover:bg-rose-50 hover:text-rose-700 border border-[#CBD5E1]"
                   }`}
                   title={celebrated ? "Remove Respect" : "Honor this faculty tribute"}
                 >
                   <Heart
                     className={`w-3.5 h-3.5 transition-transform ${
-                      celebrated ? "fill-rose-400 text-rose-400 scale-110" : "text-slate-400"
+                      celebrated ? "fill-rose-500 text-rose-500 scale-110" : "text-[#6B7280]"
                     }`}
                   />
                   <span className="font-mono text-[11px]">{count}</span>
