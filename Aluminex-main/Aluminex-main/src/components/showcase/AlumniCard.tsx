@@ -63,6 +63,82 @@ export const AlumniCard: React.FC<AlumniCardProps> = ({
             : "from-indigo-800 to-slate-900";
   const batchYear = alumni.batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || alumni.batchYear;
   const mentorshipAreas = (alumni.mentorshipAreas || []).filter(Boolean).slice(0, 2);
+  const displayCompany = company || (storedCompany ? "Independent" : "");
+
+  if (isDirectoryCard) {
+    return (
+      <Link
+        href={profileHref}
+        aria-label={`View profile of ${alumni.name}`}
+        className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3157A4] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+      >
+        <div className={`relative h-14 w-full shrink-0 bg-gradient-to-r ${headerGradient}`}>
+          <div className="flex h-full items-start justify-between gap-1 px-2 pt-2">
+            <span
+              title={domainLabel}
+              className="max-w-[58%] min-w-0 truncate rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold leading-tight text-white"
+            >
+              {domainLabel}
+            </span>
+            <span className="shrink-0 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold leading-tight text-white">
+              Class of {batchYear}
+            </span>
+          </div>
+        </div>
+
+        <div className="relative z-10 -mt-8 ml-3 h-16 w-16 shrink-0 overflow-hidden rounded-full border-[3px] border-white bg-white shadow-sm">
+          {!imageError && Boolean(alumni.avatarUrl) ? (
+            <Image
+              src={withBasePath(alumni.avatarUrl)}
+              alt={alumni.name}
+              width={64}
+              height={64}
+              loading="lazy"
+              unoptimized
+              sizes="64px"
+              className="h-full w-full object-cover object-[50%_20%]"
+              onError={() => setFailedImageUrl(alumni.avatarUrl)}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-white text-base font-bold text-[#3157A4]">
+              {alumni.fallbackInitials || alumni.name.slice(0, 2).toUpperCase()}
+            </div>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col gap-3 p-3">
+          <h3
+            className="line-clamp-2 text-[15px] font-bold leading-snug text-[#14213D]"
+            title={alumni.name}
+          >
+            {alumni.name}
+          </h3>
+          <p
+            className="line-clamp-2 text-[13px] leading-snug text-[#4A5568]"
+            title={alumni.currentRole}
+          >
+            {alumni.currentRole}
+          </p>
+          {displayCompany && (
+            <p
+              className="truncate text-[13px] font-bold leading-snug text-[#14213D]"
+              title={displayCompany}
+            >
+              {displayCompany}
+            </p>
+          )}
+          {alumni.location && (
+            <p
+              className="truncate text-xs leading-snug text-[#6B7280]"
+              title={alumni.location}
+            >
+              {alumni.location}
+            </p>
+          )}
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <article

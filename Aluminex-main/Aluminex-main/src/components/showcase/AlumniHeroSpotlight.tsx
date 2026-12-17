@@ -1,432 +1,203 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ShieldCheck,
-  ArrowRight,
-  GraduationCap,
-  MapPin,
-  ChevronLeft,
-  ChevronRight,
-  UserPlus,
-  Star
-} from "lucide-react";
-import { AlumniProfile, FeaturedAlumniHero } from "@/types/alumnex";
+import { motion, useReducedMotion } from "framer-motion";
+import { AlumniProfile } from "@/types/alumnex";
+import { getAlumniRatingSummary } from "@/lib/algorithms/scorecardAlgorithm";
 import { withBasePath } from "@/lib/basePath";
-import { getStoredHero, DEFAULT_FEATURED_ALUMNI_HERO } from "@/lib/adminDataStore";
+import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
+
+const ALUMNI_NETWORK_STATS = [
+  { value: "12,500+", label: "graduates" },
+  { value: "38+", label: "countries" },
+  { value: "500+", label: "companies" },
+];
+
+const AVATAR_POSITIONS = [
+  "left-[50%] top-[51%] h-[68px] w-[68px] sm:top-[50%] sm:h-[88px] sm:w-[88px]",
+  "left-[17%] top-[23%] h-[50px] w-[50px] sm:left-[13%] sm:top-[19%] sm:h-[60px] sm:w-[60px]",
+  "left-[83%] top-[23%] h-[50px] w-[50px] sm:left-[84%] sm:top-[20%] sm:h-[60px] sm:w-[60px]",
+  "left-[17%] top-[76%] h-[50px] w-[50px] sm:left-[18%] sm:top-[70%] sm:h-[58px] sm:w-[58px]",
+  "left-[83%] top-[76%] h-[52px] w-[52px] sm:left-[82%] sm:top-[70%] sm:h-[64px] sm:w-[64px]",
+  "left-[50%] top-[9%] h-[48px] w-[48px] sm:top-[10%] sm:h-[52px] sm:w-[52px]",
+  "left-[50%] top-[90%] h-[56px] w-[56px]",
+  "left-[6%] top-[47%] h-[48px] w-[48px]",
+  "left-[94%] top-[47%] h-[52px] w-[52px]",
+  "left-[68%] top-[90%] h-[48px] w-[48px]",
+];
+
+const getEffectiveRating = (alumni: AlumniProfile) =>
+  getAlumniRatingSummary(alumni.starRating, alumni.participatedEvents).effectiveRating;
+
+const sortByRating = (a: AlumniProfile, b: AlumniProfile) => {
+  const aRating = getEffectiveRating(a);
+  const bRating = getEffectiveRating(b);
+  const aIsTenStar = aRating >= 10;
+  const bIsTenStar = bRating >= 10;
+  if (aIsTenStar !== bIsTenStar) return aIsTenStar ? -1 : 1;
+  return bRating - aRating;
+};
+
+const NetworkAvatar: React.FC<{
+  alumni: AlumniProfile;
+  index: number;
+  prefersReducedMotion: boolean;
+}> = ({ alumni, index, prefersReducedMotion }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const role = alumni.currentRole || "Alumnus";
+  const company = alumni.company || "PPG Alumni Network";
+  const initials = alumni.fallbackInitials || alumni.name.slice(0, 2).toUpperCase();
+
+  return (
+    <motion.div
+      className={`group absolute z-10 -translate-x-1/2 -translate-y-1/2 ${AVATAR_POSITIONS[index]} ${
+        index >= 6 ? "hidden sm:block" : ""
+      }`}
+      animate={prefersReducedMotion ? undefined : { y: [0, -5, 0] }}
+      transition={{
+        duration: 3.2,
+        repeat: prefersReducedMotion ? 0 : Infinity,
+        ease: "easeInOut",
+        delay: (index % 4) * 0.3,
+      }}
+    >
+      <button
+        type="button"
+        aria-label={`${alumni.name}, ${role} at ${company}`}
+        className={`h-full w-full rounded-full bg-white p-1 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA311] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14213D] ${
+          index === 0 ? "ring-2 ring-[#FCA311]" : ""
+        }`}
+      >
+        <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold text-[#14213D]">
+          {alumni.avatarUrl && !imageFailed ? (
+            <Image
+              src={withBasePath(alumni.avatarUrl)}
+              alt={alumni.name}
+              fill
+              loading="lazy"
+              unoptimized
+              sizes="88px"
+              className="object-cover object-top"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            initials
+          )}
+        </span>
+      </button>
+
+      <div className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-48 -translate-x-1/2 rounded-lg border border-[#DDE2EA] bg-white p-3 text-left opacity-0 shadow-xl transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+        <p className="text-xs font-bold text-[#14213D]">{alumni.name}</p>
+        <p className="mt-1 text-[11px] leading-snug text-[#4A5568]">
+          {role}, {company}
+        </p>
+        <Link
+          href={`/directory/${encodeURIComponent(alumni.id)}`}
+          className="mt-2 inline-flex min-h-8 items-center text-xs font-bold text-[#14213D] underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4]"
+        >
+          View profile →
+        </Link>
+      </div>
+    </motion.div>
+  );
+};
 
 interface AlumniHeroSpotlightProps {
   alumniList?: AlumniProfile[];
-  onSelectAlumni?: (alumni: AlumniProfile) => void;
-  selectedCollegeName?: string;
-  customHeroData?: FeaturedAlumniHero;
 }
 
 export const AlumniHeroSpotlight: React.FC<AlumniHeroSpotlightProps> = ({
   alumniList = [],
-  onSelectAlumni,
-  selectedCollegeName,
-  customHeroData,
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [imgErrorId, setImgErrorId] = useState<string | null>(null);
-  const [storedHeroConfig, setStoredHeroConfig] = useState<FeaturedAlumniHero>(DEFAULT_FEATURED_ALUMNI_HERO);
-  const heroConfig = customHeroData || storedHeroConfig;
+  const prefersReducedMotion = useReducedMotion();
+  const reduceMotion = prefersReducedMotion !== false;
+  const profiles = alumniList.length > 0 ? alumniList : INSTITUTION_ALUMNI_PROFILES;
+  const networkAlumni = useMemo(() => {
+    const uniqueProfiles = Array.from(new Map(profiles.map((profile) => [profile.id, profile])).values());
+    const featured = uniqueProfiles.filter((profile) => profile.featured).sort(sortByRating);
+    const remaining = uniqueProfiles.filter((profile) => !profile.featured).sort(sortByRating);
+    return [...featured, ...remaining].slice(0, 10);
+  }, [profiles]);
 
-  useEffect(() => {
-    if (customHeroData) return;
-    const loadConfig = () => {
-      try {
-        const stored = getStoredHero();
-        if (stored?.featuredAlumniHero) {
-          setStoredHeroConfig(stored.featuredAlumniHero);
-        }
-      } catch {}
-    };
-    loadConfig();
-
-    fetch(withBasePath("/api/hero"))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.featuredAlumniHero) {
-          setStoredHeroConfig(data.featuredAlumniHero);
-        }
-      })
-      .catch(() => {});
-
-    window.addEventListener("alumnex_data_sync", loadConfig);
-    window.addEventListener("storage", loadConfig);
-    return () => {
-      window.removeEventListener("alumnex_data_sync", loadConfig);
-      window.removeEventListener("storage", loadConfig);
-    };
-  }, [customHeroData]);
-
-  // Filter valid profiles with custom admin ordering support
-  const validList = useMemo(() => {
-    if (!alumniList || alumniList.length === 0) return [];
-    const ordered: AlumniProfile[] = [];
-    const seenIds = new Set<string>();
-    const add = (profile?: AlumniProfile) => {
-      if (!profile || seenIds.has(profile.id) || ordered.length >= 8) return;
-      ordered.push(profile);
-      seenIds.add(profile.id);
-    };
-
-    for (const id of heroConfig?.featuredAlumniIds || []) {
-      add(alumniList.find((profile) => profile.id === id));
-    }
-
-    const configuredName = heroConfig?.alumniName.trim().toLowerCase();
-    const configuredProfile = configuredName
-      ? alumniList.find((profile) => profile.name.trim().toLowerCase() === configuredName)
-      : undefined;
-    if (!ordered.length) add(configuredProfile);
-
-    for (const profile of alumniList) add(profile);
-    return ordered;
-  }, [alumniList, heroConfig?.featuredAlumniIds, heroConfig?.alumniName]);
-  const activeIndex = validList.length ? currentIndex % validList.length : 0;
-  const currentAlumni = validList[activeIndex];
-
-  // When currentIndex === 0, prioritize the admin-configured Hero
-  const isCustomActive = activeIndex === 0 && Boolean(heroConfig);
-
-  const displayName = currentAlumni?.name || "PPG Alumnus";
-  const displayRole = currentAlumni?.currentRole || "Alumnus";
-  const displayCompany = currentAlumni?.company || "PPG Alumni Network";
-  const displayBatch = currentAlumni?.batchYear || "2023";
-  const displayDescription =
-    currentAlumni?.bio || (currentAlumni?.endorsement && currentAlumni.endorsement.quote) ||
-      "Distinguished PPG alumnus leading breakthrough transformations, mentoring the next generation of engineers and research innovators.";
-  const displayDegree = currentAlumni?.degree || currentAlumni?.collegeShort || "B.E. Computer Science & Engineering";
-  const displayLocation = currentAlumni?.location || "Coimbatore, Tamil Nadu";
-  const displayRating = `${(currentAlumni?.starRating || 0).toFixed(1)}/10.0 Rating`;
-  const displayImage = currentAlumni?.avatarUrl || "";
-  const displayHeadlinePrefix = isCustomActive ? heroConfig.headlinePrefix : "Get ready for";
-  const displayHeadlineHighlight = isCustomActive ? heroConfig.headlineHighlight : "next Stage";
-  const displayVerificationTitle = isCustomActive ? heroConfig.verificationTitle : "100% Verified";
-  const displayVerificationSubtitle = isCustomActive ? heroConfig.verificationSubtitle : "PPG Alumni Directorate";
-  const displayPrimaryLabel = isCustomActive ? heroConfig.primaryCtaLabel : "Explore Profile";
-  const profileHref = currentAlumni
-    ? `/directory/${encodeURIComponent(currentAlumni.id)}`
-    : "/directory";
-  const isExploreProfile = displayPrimaryLabel.trim().toLowerCase() === "explore profile";
-  const displayPrimaryHref =
-    isExploreProfile || !isCustomActive
-      ? profileHref
-      : heroConfig.primaryCtaHref || profileHref;
-  const displaySecondaryLabel = isCustomActive ? heroConfig.secondaryCtaLabel : "Add Your Profile";
-  const displaySecondaryHref = isCustomActive ? (heroConfig.secondaryCtaHref || "/directory/create") : "/directory/create";
-
-  const handleNext = () => {
-    if (validList.length <= 1) return;
-    setCurrentIndex((activeIndex + 1) % validList.length);
+  const scrollToDirectory = () => {
+    document.getElementById("directory-search")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
-
-  const handlePrev = () => {
-    if (validList.length <= 1) return;
-    setCurrentIndex((activeIndex - 1 + validList.length) % validList.length);
-  };
-
-  if (heroConfig?.isVisible === false) return null;
-  if (!currentAlumni) return null;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#FCFCFD] to-[#F7F9FC] border-b border-slate-200/80 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pb-20">
-      {/* Subtle ambient lighting */}
-      <div className="absolute top-10 right-10 w-96 h-96 bg-gradient-to-bl from-orange-100/40 via-rose-100/30 to-transparent blur-3xl pointer-events-none -z-10 rounded-full" />
-      <div className="absolute bottom-0 left-10 w-96 h-96 bg-gradient-to-tr from-sky-100/40 via-amber-100/30 to-transparent blur-3xl pointer-events-none -z-10 rounded-full" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          
-          {/* LEFT COLUMN: Headline, Story & Action Buttons (Inspired by Reference Design) */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left z-10">
-            
-            {/* Playful Floating Yellow Accent Dot */}
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFAE00] shadow-sm shadow-amber-400/30 mb-3"
-            />
-
-            {/* Playful Squiggle Vector Above Headline */}
-            <svg
-              className="w-12 h-4 sm:w-14 sm:h-5 text-sky-400 mb-2"
-              viewBox="0 0 54 18"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
+    <section className="bg-white py-6 sm:py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-8 rounded-2xl bg-[#14213D] p-6 text-white sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="flex flex-col items-start">
+            <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-[#FCA311]">
+              GLOBAL REACH
+            </p>
+            <h1
+              className="mt-2 text-[44px] font-bold leading-[1.1] tracking-tight text-white"
+              style={{ fontFamily: '"Space Grotesk", var(--font-body)' }}
             >
-              <path
-                d="M2 9C8 3 14 3 20 9C26 15 32 15 38 9C44 3 50 3 52 9"
-                stroke="currentColor"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+              Alumni Network
+            </h1>
+            <p className="mt-3 text-lg text-[#D5DBE8]">
+              Our alumni, across the world
+            </p>
 
-            {/* Institutional Tag / Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F7F9FC] border border-[#CBD5E1] mb-3">
-              <span className="w-2 h-2 rounded-full bg-[#14213D] animate-pulse" />
-              <span className="text-[11px] sm:text-xs font-bold text-[#14213D] uppercase tracking-wider font-sans flex items-center gap-1">
-                {(() => {
-                  const text = isCustomActive
-                    ? (heroConfig.badgeText || "PPG INSTITUTE OF TECHNOLOGY")
-                    : (selectedCollegeName || currentAlumni?.collegeName || "PPG Group of Institutions");
-                  const highlight = isCustomActive ? (heroConfig.badgeHighlight || "INSTITUTE") : "INSTITUTE";
-                  if (highlight && text.toUpperCase().includes(highlight.toUpperCase())) {
-                    const parts = text.split(new RegExp(`(${highlight})`, "gi"));
-                    return parts.map((part, i) =>
-                      part.toUpperCase() === highlight.toUpperCase() ? (
-                        <span key={i} className="px-1.5 py-0.5 rounded bg-[#14213D] text-white font-black text-[10px] tracking-widest">
-                          {part}
-                        </span>
-                      ) : (
-                        <span key={i}>{part}</span>
-                      )
-                    );
-                  }
-                  return text;
-                })()}
-              </span>
+            <div className="mt-6 grid w-full grid-cols-3 divide-x divide-white/25">
+              {ALUMNI_NETWORK_STATS.map((stat) => (
+                <div key={stat.label} className="px-2 first:pl-0 last:pr-0 sm:px-4">
+                  <p className="whitespace-nowrap text-[22px] font-bold leading-tight text-white sm:text-[28px]">
+                    {stat.value}
+                  </p>
+                  <p className="mt-1 text-xs text-[#D5DBE8] sm:text-sm">{stat.label}</p>
+                </div>
+              ))}
             </div>
 
-            {/* Main Headline (Matching the Reference Composition "Get ready for next Stage") */}
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#202938] leading-[1.08] max-w-xl">
-              {displayHeadlinePrefix}{" "}
-              <span className="bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] bg-clip-text text-transparent">
-                {displayHeadlineHighlight}
-              </span>
-            </h1>
-
-            {/* Alumnus Identity & Summary */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={isCustomActive ? "custom-featured" : currentAlumni?.id || "fallback"}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3 }}
-                className="mt-4 sm:mt-5 max-w-xl"
+            <div className="mt-7 flex w-full flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={scrollToDirectory}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#FCA311] px-5 py-3 text-sm font-bold text-[#14213D] transition-colors hover:bg-[#e5920e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#14213D] sm:w-auto"
               >
-                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
-                  <span className="text-[#14213D] text-sm sm:text-base font-extrabold">
-                    {displayName}
-                  </span>
-                  <span className="text-slate-400">•</span>
-                  <span className="text-slate-600 font-medium">
-                    {displayRole} at <strong className="text-slate-900 font-semibold">{displayCompany}</strong>
-                  </span>
-                  <span className="text-slate-400">•</span>
-                  <span className="text-slate-500 font-medium">
-                    {displayBatch}
-                  </span>
-                </div>
-
-                <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-                  {displayDescription}
-                </p>
-
-                {/* College & Location micro-badges */}
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-                  <span className="flex items-center gap-1 font-semibold text-slate-700">
-                    <GraduationCap className="w-3.5 h-3.5 text-[#14213D]" />
-                    {displayDegree}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    {displayLocation}
-                  </span>
-                  <span className="flex items-center gap-1 font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                    {displayRating}
-                  </span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Two Action Buttons (Exact Pair from Reference Image) */}
-            <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
-              {displayPrimaryHref.startsWith("/") || displayPrimaryHref.startsWith("#") ? (
-                <Link
-                  href={displayPrimaryHref}
-                  className="px-7 sm:px-8 py-3.5 rounded-full text-white font-bold text-xs sm:text-sm bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#E04D1F] shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 active:scale-98 transition-all duration-300 flex items-center gap-2 cursor-pointer"
-                >
-                  <span>{displayPrimaryLabel}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => currentAlumni && onSelectAlumni?.(currentAlumni)}
-                  className="px-7 sm:px-8 py-3.5 rounded-full text-white font-bold text-xs sm:text-sm bg-gradient-to-r from-[#14213D] via-[#C93B32] to-[#16A6A0] hover:from-[#3157A4] hover:to-[#E04D1F] shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 active:scale-98 transition-all duration-300 flex items-center gap-2 cursor-pointer"
-                >
-                  <span>{displayPrimaryLabel}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-
+                Explore the directory
+              </button>
               <Link
-                href={displaySecondaryHref}
-                className="px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm bg-white hover:bg-slate-50 border border-slate-300/90 hover:border-slate-400 text-slate-700 shadow-2xs hover:shadow-xs active:scale-98 transition-all duration-300 flex items-center gap-2 cursor-pointer"
+                href="/directory/create"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCA311] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14213D] sm:w-auto"
               >
-                <UserPlus className="w-4 h-4 text-[#14213D]" />
-                <span>{displaySecondaryLabel}</span>
+                Add your profile
               </Link>
             </div>
-
-            {/* Quick Alumni Switcher Carousel (Thumbnail Bar) */}
-            {validList.length > 1 && (
-              <div className="mt-8 pt-5 border-t border-slate-200/80 w-full max-w-xl flex items-center gap-3">
-                <div
-                  className="min-w-0 flex-1 overflow-hidden"
-                  aria-label="Featured alumni profiles"
-                >
-                  <div className="animate-featured-thumbnails flex w-max items-center">
-                    {[0, 1].map((duplicate) => (
-                      <div
-                        key={duplicate}
-                        aria-hidden={duplicate === 1}
-                        className={`flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0 py-2 ${
-                          duplicate === 1 ? "pointer-events-none" : ""
-                        }`}
-                      >
-                        {validList.map((alumnus, idx) => {
-                          const                           isActive = idx === activeIndex;
-                          return (
-                            <button
-                              key={`${duplicate}-${alumnus.id}`}
-                              type="button"
-                              onClick={() => setCurrentIndex(idx)}
-                              tabIndex={duplicate === 1 ? -1 : undefined}
-                              className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 overflow-hidden shrink-0 transition-all cursor-pointer ${
-                                isActive
-                                  ? "border-[#FCA311] ring-2 ring-[#FCA311]/30 ring-offset-2 shadow-md"
-                                  : "border-slate-200 opacity-75 hover:opacity-100 hover:border-[#14213D]"
-                              }`}
-                              title={`${alumnus.name} (${alumnus.currentRole})`}
-                              aria-label={`Show ${alumnus.name}`}
-                              aria-pressed={isActive}
-                            >
-                              {alumnus.avatarUrl ? (
-                                <Image
-                                  src={withBasePath(alumnus.avatarUrl)}
-                                  alt={duplicate === 1 ? "" : alumnus.name}
-                                  fill
-                                  sizes="48px"
-                                  className="object-cover object-[50%_22%]"
-                                  unoptimized={alumnus.avatarUrl.startsWith("data:") || alumnus.avatarUrl.startsWith("blob:") || !alumnus.avatarUrl.includes("unsplash.com")}
-                                />
-                              ) : (
-                                <div className="w-full h-full bg-[#F7F9FC] text-[#14213D] font-bold text-xs flex items-center justify-center font-sans">
-                                  {alumnus.fallbackInitials}
-                                </div>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    aria-label="Previous featured profile"
-                    className="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors shadow-2xs cursor-pointer"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    aria-label="Next featured profile"
-                    className="p-2 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors shadow-2xs cursor-pointer"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
-
           </div>
 
-          {/* RIGHT COLUMN: Circular Portrait with Orbital Gradient Rings, Floating Shield & Accents (Exact Reference Image Layout) */}
-          <div className="lg:col-span-5 flex justify-center items-center relative mt-4 lg:mt-0">
-            <div className="relative w-[min(82vw,410px)] aspect-square flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-[#14213D]/[0.035] blur-2xl pointer-events-none" />
-              <div className="absolute inset-0 rounded-full border border-[#CBD5E1]" />
-              <div className="absolute inset-[4%] rounded-full border border-[#CBD5E1]/70" />
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8, x: -10 }}
-                animate={{ opacity: 1, scale: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="absolute top-[7%] left-0 z-20 bg-white border border-slate-200 shadow-lg rounded-xl p-2 sm:p-2.5 flex items-center gap-2"
-              >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#14213D] to-[#16A6A0] flex items-center justify-center text-white shadow-sm shrink-0">
-                  <ShieldCheck className="w-5 h-5 text-white" />
-                </div>
-                <div className="pr-1">
-                  <div className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-900 font-sans">
-                    {displayVerificationTitle}
-                  </div>
-                  <div className="text-[9px] sm:text-[10px] font-semibold text-[#14213D]">
-                    {displayVerificationSubtitle}
-                  </div>
-                </div>
-              </motion.div>
-
-              <div className="absolute bottom-[8%] right-[8%] z-20 w-3 h-3 rounded-full bg-[#FCA311] ring-4 ring-white shadow-sm" />
-
-              <div className="relative w-[78%] aspect-square rounded-full p-[7px] bg-[#14213D] shadow-xl">
-                <div className="w-full h-full rounded-full overflow-hidden relative bg-gradient-to-b from-slate-100 to-slate-200">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={isCustomActive ? "custom-portrait" : currentAlumni?.id || "fallback-img"}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ duration: 0.3 }}
-                      className="w-full h-full relative"
-                    >
-                      {imgErrorId !== currentAlumni.id && Boolean(displayImage) ? (
-                        <Image
-                          src={withBasePath(displayImage)}
-                          alt={displayName}
-                          fill
-                          sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 340px"
-                          priority
-                          unoptimized
-                          className="object-cover object-[50%_22%]"
-                          onError={() => setImgErrorId(currentAlumni.id)}
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-tr from-[#14213D] to-[#16A6A0] text-white flex flex-col items-center justify-center font-bold text-4xl sm:text-5xl font-display">
-                          <span>{displayName ? displayName.slice(0, 2).toUpperCase() : "AL"}</span>
-                          <span className="text-xs font-sans font-medium opacity-80 mt-1">PPG Alumnus</span>
-                        </div>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-            </div>
+          <div className="relative mx-auto aspect-[5/4] w-full max-w-[480px] sm:aspect-[5/4]">
+            <svg
+              viewBox="0 0 400 320"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+              className="absolute inset-0 h-full w-full"
+            >
+              <g fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1">
+                <path d="M200 160 L52 74 M200 160 L332 74 M200 160 L68 243 M200 160 L332 243 M200 160 L200 30" />
+                <path className="hidden sm:block" d="M200 160 L200 288 M200 160 L24 150 M200 160 L376 150 M200 160 L272 288 M52 74 L200 30 M332 74 L376 150" />
+              </g>
+            </svg>
+            {networkAlumni.map((alumni, index) => (
+              <NetworkAvatar
+                key={alumni.id}
+                alumni={alumni}
+                index={index}
+                prefersReducedMotion={reduceMotion}
+              />
+            ))}
           </div>
-
         </div>
       </div>
     </section>
   );
 };
-

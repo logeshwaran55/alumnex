@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MarqueeTicker } from "@/components/common/MarqueeTicker";
@@ -13,19 +14,139 @@ import { NewsCardTopStoriesTicker } from "@/components/news/NewsCardTopStoriesTi
 import { NewsCardEditorialGrid } from "@/components/news/NewsCardEditorialGrid";
 import { NewsArticleModal } from "@/components/news/NewsArticleModal";
 import { useNewsSettings } from "@/lib/newsSettings";
-import { Newspaper, Calendar, ArrowRight, ShieldCheck, Sparkles, Building2, User } from "lucide-react";
-import { motion } from "framer-motion";
+import { Newspaper, ShieldCheck } from "lucide-react";
 import { getStoredNews, saveStoredNews, DATA_SYNC_EVENT, NewsItem, DEFAULT_PPGIT_NEWS } from "@/lib/adminDataStore";
 import { fetchNewsFromSupabase, subscribeToTableUpdates } from "@/services/supabaseSync";
 import { withBasePath } from "@/lib/basePath";
 
+const CATEGORY_FILTERS = [
+  { label: "Campus Life", values: ["campus life", "campus"] },
+  { label: "Placements", values: ["placement", "placements"] },
+  { label: "Research", values: ["research", "accreditation"] },
+  { label: "Alumni Events", values: ["alumni events", "alumni event"] },
+  { label: "Funding", values: ["funding", "endowment"] },
+  { label: "Industry", values: ["industry", "innovation"] },
+];
+
+const getCategoryLabel = (category: string) => {
+  const normalized = category.trim().toLowerCase();
+  return CATEGORY_FILTERS.find(({ values }) => values.includes(normalized))?.label || category;
+};
+
+const getCategoryAccent = (category: string) => {
+  const label = getCategoryLabel(category);
+  if (label === "Funding") return "#A8570A";
+  if (label === "Placements" || label === "Industry") return "#1F5FBF";
+  if (label === "Research") return "#5B49C2";
+  if (label === "Alumni Events") return "#A81F52";
+  return "#0B6E69";
+};
+
+const getNewsTimestamp = (date: string) => {
+  const timestamp = Date.parse(date);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+};
+
+const NewsDispatchCard: React.FC<{
+  news: NewsItem;
+  onSelect: (news: NewsItem) => void;
+}> = ({ news, onSelect }) => {
+  const [imageFailed, setImageFailed] = useState(false);
+  const accent = getCategoryAccent(news.category);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(news)}
+      className="group flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[#DDE2EA] bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+    >
+      <div
+        className="relative h-[170px] w-full shrink-0"
+        style={{ background: `linear-gradient(135deg, ${accent}, #14213D)` }}
+      >
+        {news.imageUrl && !imageFailed && (
+          <Image
+            src={withBasePath(news.imageUrl)}
+            alt={news.title}
+            fill
+            loading="lazy"
+            unoptimized
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
+            onError={() => setImageFailed(true)}
+          />
+        )}
+        <span className="absolute left-3 top-3 rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-[#14213D]">
+          {news.date}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-[18px]">
+        <span
+          className="text-[11px] font-bold uppercase tracking-[0.08em]"
+          style={{ color: accent }}
+        >
+          {getCategoryLabel(news.category)}
+        </span>
+        <h3 className="m-0 line-clamp-3 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+          {news.title}
+        </h3>
+        <p className="m-0 line-clamp-2 text-sm leading-relaxed text-[#4A5568]">
+          {news.summary}
+        </p>
+        <div className="mt-auto border-t border-[#DDE2EA] pt-3">
+          <p className="mb-3 text-xs text-[#4A5568]">
+            PPGIT Gazette <span aria-hidden="true">·</span> {news.readTime || "2 min read"}
+          </p>
+          <span className="flex h-10 w-full items-center justify-center rounded-md bg-[#1554A5] text-xs font-extrabold tracking-wide text-white transition group-hover:bg-[#12488E]">
+            READ MORE ›
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+};
+
 export default function NewsPage() {
   const settings = useNewsSettings();
   const [newsList, setNewsList] = useState<NewsItem[]>(DEFAULT_PPGIT_NEWS);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+  const [visibleCount, setVisibleCount] = useState(9);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isSubmitTributeOpen, setIsSubmitTributeOpen] = useState(false);
   const [selectedNewsModal, setSelectedNewsModal] = useState<NewsItem | null>(null);
+
+  const publishedNews = useMemo(
+    () => newsList.filter((item) => item.status !== "draft"),
+    [newsList]
+  );
+  const availableCategories = useMemo(() => {
+    const categories = new Set(publishedNews.map((item) => getCategoryLabel(item.category)));
+    const predefined = CATEGORY_FILTERS
+      .map(({ label }) => label)
+      .filter((label) => categories.has(label));
+    const otherCategories = [...categories].filter(
+      (category) => !CATEGORY_FILTERS.some(({ label }) => label === category)
+    );
+    return [...predefined, ...otherCategories];
+  }, [publishedNews]);
+  const filteredNews = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return [...publishedNews]
+      .filter((item) => selectedCategory === "All" || getCategoryLabel(item.category) === selectedCategory)
+      .filter((item) => {
+        if (!query) return true;
+        return [item.title, item.summary, item.category, item.author || ""]
+          .some((value) => value.toLowerCase().includes(query));
+      })
+      .sort((a, b) => {
+        const difference = getNewsTimestamp(a.date) - getNewsTimestamp(b.date);
+        return sortOrder === "newest" ? -difference : difference;
+      });
+  }, [publishedNews, searchQuery, selectedCategory, sortOrder]);
 
   useEffect(() => {
     const cached = getStoredNews();
@@ -130,6 +251,140 @@ export default function NewsPage() {
           news={newsList}
           onSelectNews={(item) => setSelectedNewsModal(item)}
         />
+      </section>
+
+      <section id="latest-dispatches" aria-labelledby="latest-dispatches-title" className="border-b border-slate-200 bg-white py-8 sm:py-10">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2
+                id="latest-dispatches-title"
+                className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"
+              >
+                Latest Dispatches
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Every story from the PPG Gazette, newest first.
+              </p>
+            </div>
+            <Link
+              href="#latest-dispatches"
+              className="self-start text-sm font-bold text-[#14213D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+            >
+              Gazette Archive →
+            </Link>
+          </div>
+
+          <div className="mb-6 flex flex-col gap-3">
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filter stories by category"
+            >
+              <button
+                type="button"
+                aria-pressed={selectedCategory === "All"}
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setVisibleCount(9);
+                }}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2 ${
+                  selectedCategory === "All"
+                    ? "border-[#14213D] bg-[#14213D] text-white"
+                    : "border-[#DDE2EA] bg-white text-[#14213D] hover:bg-slate-50"
+                }`}
+              >
+                All
+              </button>
+              {availableCategories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={selectedCategory === category}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    setVisibleCount(9);
+                  }}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2 ${
+                    selectedCategory === category
+                      ? "border-[#14213D] bg-[#14213D] text-white"
+                      : "border-[#DDE2EA] bg-white text-[#14213D] hover:bg-slate-50"
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex-1">
+                <label htmlFor="news-story-search" className="sr-only">
+                  Search stories
+                </label>
+                <input
+                  id="news-story-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => {
+                    setSearchQuery(event.target.value);
+                    setVisibleCount(9);
+                  }}
+                  placeholder="Search stories"
+                  className="h-10 w-full rounded-lg border border-[#DDE2EA] bg-white px-3 text-sm text-[#14213D] placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-1"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <label htmlFor="news-story-sort" className="text-sm font-semibold text-[#14213D]">
+                  Sort
+                </label>
+                <select
+                  id="news-story-sort"
+                  value={sortOrder}
+                  onChange={(event) => {
+                    setSortOrder(event.target.value === "oldest" ? "oldest" : "newest");
+                    setVisibleCount(9);
+                  }}
+                  className="h-10 rounded-lg border border-[#DDE2EA] bg-white px-3 text-sm text-[#14213D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-1"
+                >
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {filteredNews.length > 0 ? (
+            <>
+              <div
+                className="grid gap-6"
+                style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}
+              >
+                {filteredNews.slice(0, visibleCount).map((item) => (
+                  <NewsDispatchCard
+                    key={item.id}
+                    news={item}
+                    onSelect={setSelectedNewsModal}
+                  />
+                ))}
+              </div>
+              {filteredNews.length > visibleCount && (
+                <div className="mt-8 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((count) => count + 9)}
+                    className="rounded-lg border border-[#14213D] bg-white px-5 py-2.5 text-sm font-bold text-[#14213D] transition hover:bg-[#14213D] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
+                  >
+                    Load more stories
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="rounded-xl border border-[#DDE2EA] bg-slate-50 px-4 py-10 text-center text-sm font-medium text-[#4A5568]">
+              No stories match your search.
+            </p>
+          )}
+        </div>
       </section>
 
       {/* Infinite Real-Time Achievement Marquee Ticker */}

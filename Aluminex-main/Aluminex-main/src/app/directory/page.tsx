@@ -216,15 +216,9 @@ export default function DirectoryPage() {
 
       <AlumniHeroSpotlight
         alumniList={allProfiles}
-        onSelectAlumni={setSelectedAlumniForModal}
-        selectedCollegeName={
-          selectedCollege === "all"
-            ? undefined
-            : COLLEGES_DATA.find((college) => college.id === selectedCollege)?.name
-        }
       />
 
-      <section className="border-b border-[#DDE2EA] bg-[#F5F6F8]">
+      <section id="directory-search" className="border-b border-[#DDE2EA] bg-[#F5F6F8]">
         <div className="mx-auto max-w-[1152px] px-4 py-9 sm:px-6 sm:py-12">
           <div className="mb-6">
             <h1 className="text-3xl font-bold tracking-tight text-[#14213D] sm:text-4xl">
@@ -406,7 +400,7 @@ export default function DirectoryPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 min-[768px]:grid-cols-3 min-[1024px]:grid-cols-4 min-[1200px]:grid-cols-5 min-[1600px]:grid-cols-6">
               {paginatedAlumni.map((alumnus, index) => (
                 <AlumniCard
                   key={alumnus.id}
