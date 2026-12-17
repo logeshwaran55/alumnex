@@ -44,6 +44,8 @@ import {
   subscribeToTableUpdates,
 } from "@/services/supabaseSync";
 
+const HOME_SECTION_CARD_COUNT = 4;
+
 const getCardAccent = (field: string) => {
   const value = field.toLowerCase();
   if (value.includes("health")) return "#A81F52";
@@ -172,14 +174,24 @@ export default function Home() {
   // Live data states with instant SSR-safe defaults
   const [news, setNews] = useState<NewsItem[]>(DEFAULT_PPGIT_NEWS);
   const [allAlumni, setAllAlumni] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES);
-  const [alumni, setAlumni] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES.slice(0, 3));
+  const [alumni, setAlumni] = useState<AlumniProfile[]>(
+    INSTITUTION_ALUMNI_PROFILES.slice(0, HOME_SECTION_CARD_COUNT)
+  );
   const [failedCarouselAvatars, setFailedCarouselAvatars] = useState<Record<string, boolean>>({});
-  const [events, setEvents] = useState<EventItem[]>(DEFAULT_PPGIT_EVENTS.slice(0, 3));
+  const [events, setEvents] = useState<EventItem[]>(
+    DEFAULT_PPGIT_EVENTS.slice(0, HOME_SECTION_CARD_COUNT)
+  );
   const [tributes, setTributes] = useState<StaffTributePost[]>(
-    STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(0, 3)
+    STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(
+      0,
+      HOME_SECTION_CARD_COUNT
+    )
   );
   const [articles, setArticles] = useState<AlumniArticle[]>(
-    DEFAULT_PPGIT_ARTICLES.filter((a) => !a.approvalStatus || a.approvalStatus === "approved").slice(0, 3)
+    DEFAULT_PPGIT_ARTICLES.filter((a) => !a.approvalStatus || a.approvalStatus === "approved").slice(
+      0,
+      HOME_SECTION_CARD_COUNT
+    )
   );
   const [metrics, setMetrics] = useState<InstitutionalMetrics>(DEFAULT_INSTITUTIONAL_METRICS);
 
@@ -219,21 +231,21 @@ export default function Home() {
     if (cachedAlumni.length > 0) {
       const merged = mergeMissingCustomAlumniProfiles(cachedAlumni);
       setAllAlumni(merged);
-      setAlumni(merged.slice(0, 3));
+      setAlumni(merged.slice(0, HOME_SECTION_CARD_COUNT));
     }
 
     const cachedEvents = getStoredEvents();
-    if (cachedEvents.length > 0) setEvents(cachedEvents.slice(0, 3));
+    if (cachedEvents.length > 0) setEvents(cachedEvents.slice(0, HOME_SECTION_CARD_COUNT));
 
     const cachedTributes = getStoredTributes().filter(
       (t) => !t.approvalStatus || t.approvalStatus === "approved"
     );
-    if (cachedTributes.length > 0) setTributes(cachedTributes.slice(0, 3));
+    if (cachedTributes.length > 0) setTributes(cachedTributes.slice(0, HOME_SECTION_CARD_COUNT));
 
     const cachedArticles = getStoredArticles().filter(
       (a) => !a.approvalStatus || a.approvalStatus === "approved"
     );
-    if (cachedArticles.length > 0) setArticles(cachedArticles.slice(0, 3));
+    if (cachedArticles.length > 0) setArticles(cachedArticles.slice(0, HOME_SECTION_CARD_COUNT));
 
     const cachedMetrics = getStoredMetrics();
     if (cachedMetrics) setMetrics(cachedMetrics);
@@ -247,7 +259,7 @@ export default function Home() {
         if (live && live.length > 0) {
           const merged = mergeMissingCustomAlumniProfiles(live);
           setAllAlumni(merged);
-          setAlumni(merged.slice(0, 3));
+          setAlumni(merged.slice(0, HOME_SECTION_CARD_COUNT));
         }
       }).catch(() => {});
     };
@@ -256,7 +268,7 @@ export default function Home() {
       if (cached.length > 0) {
         const merged = mergeMissingCustomAlumniProfiles(cached);
         setAllAlumni(merged);
-        setAlumni(merged.slice(0, 3));
+        setAlumni(merged.slice(0, HOME_SECTION_CARD_COUNT));
       }
     };
     const refreshAlumni = () => {
@@ -270,15 +282,15 @@ export default function Home() {
     window.addEventListener("storage", refreshAlumni);
 
     fetchEventsFromSupabase().then((live) => {
-      if (live && live.length > 0) setEvents(live.slice(0, 3));
+      if (live && live.length > 0) setEvents(live.slice(0, HOME_SECTION_CARD_COUNT));
     }).catch(() => {});
 
     fetchTributesFromSupabase(undefined, "approved").then((live) => {
-      if (live && live.length > 0) setTributes(live.slice(0, 3));
+      if (live && live.length > 0) setTributes(live.slice(0, HOME_SECTION_CARD_COUNT));
     }).catch(() => {});
 
     fetchArticlesFromSupabase(undefined, "approved").then((live) => {
-      if (live && live.length > 0) setArticles(live.slice(0, 3));
+      if (live && live.length > 0) setArticles(live.slice(0, HOME_SECTION_CARD_COUNT));
     }).catch(() => {});
 
     fetchHeroMetrics().then((live) => {
@@ -463,8 +475,8 @@ export default function Home() {
             </Link>
           </div>
           <div
-            className="grid gap-6"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}
+            className="grid gap-5"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
           >
             {alumni.map((alum) => (
               <AlumniLeaderCard key={alum.id} alum={alum} />
@@ -480,7 +492,10 @@ export default function Home() {
               All events →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div
+            className="grid gap-5"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
+          >
             {events.map((ev) => (
               <article
                 key={ev.id}
@@ -516,8 +531,8 @@ export default function Home() {
             </Link>
           </div>
           <div
-            className="grid gap-6"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}
+            className="grid gap-5"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
           >
             {tributes.map((trib) => (
               <FacultyTributeCard
@@ -537,7 +552,10 @@ export default function Home() {
               All articles →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div
+            className="grid gap-5"
+            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
+          >
             {articles.map((art) => (
               <article
                 key={art.id}

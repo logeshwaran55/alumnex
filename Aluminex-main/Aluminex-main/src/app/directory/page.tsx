@@ -30,7 +30,7 @@ const DOMAINS = [
   "Aerospace",
 ];
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 export default function DirectoryPage() {
   const [allProfiles, setAllProfiles] = useState<AlumniProfile[]>([]);
@@ -164,11 +164,7 @@ export default function DirectoryPage() {
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (a) =>
-          (a.name && a.name.toLowerCase().includes(q)) ||
-          (a.company && a.company.toLowerCase().includes(q))
-      );
+      list = list.filter((a) => a.name?.toLowerCase().includes(q));
     }
 
     if (sortOrder === "rank") {
@@ -238,7 +234,7 @@ export default function DirectoryPage() {
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.25fr_1.1fr_0.8fr_1fr_auto] lg:items-end">
               <label className="block text-sm font-medium text-[#14213D]">
-                Name or company
+                Name
                 <input
                   type="search"
                   value={searchQuery}
@@ -246,7 +242,7 @@ export default function DirectoryPage() {
                     setSearchQuery(event.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Name or company"
+                  placeholder="Name"
                   className="mt-1.5 h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#14213D] outline-none transition focus:border-[#14213D] focus:ring-2 focus:ring-[#14213D]/15"
                 />
               </label>
