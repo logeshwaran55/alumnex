@@ -25,7 +25,6 @@
   text-decoration: none;
   box-shadow: 0 1px 2px rgba(15, 27, 61, 0.04), 0 8px 24px -12px rgba(15, 27, 61, 0.12);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s;
-  will-change: transform, opacity, filter;
 }
 
 .card:hover,
@@ -125,16 +124,8 @@
   color: #a8570a;
 }
 
-.armed .card {
+.armed .card.hidden {
   opacity: 0;
-}
-
-.armed .card.done {
-  opacity: 1;
-}
-
-.card.done {
-  opacity: 1;
 }
 
 @media (max-width: 1000px) {
@@ -162,7 +153,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card {
-    opacity: 1 !important;
     transition: none;
   }
 }

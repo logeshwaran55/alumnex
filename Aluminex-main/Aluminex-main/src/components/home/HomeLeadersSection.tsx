@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import { AlumniProfile } from "@/types/alumnex";
 import { withBasePath } from "@/lib/basePath";
 
@@ -25,11 +26,10 @@ const getCardAccent = (field: string): [string, string] => {
 interface LeaderCardProps {
   alum: AlumniProfile;
   index: number;
-  cardCount: number;
   setCardRef: (index: number, element: HTMLAnchorElement | null) => void;
 }
 
-const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, cardCount, setCardRef }) => {
+const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef }) => {
   const [imageFailed, setImageFailed] = useState(false);
   const image = alum.image || alum.avatarUrl;
   const classYear = getClassYear(alum.batchYear);
@@ -41,7 +41,7 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, cardCount, setCard
       ref={(element) => setCardRef(index, element)}
       href={`/directory/${encodeURIComponent(alum.id)}`}
       className="home-leaders-card"
-      style={{ zIndex: cardCount - index }}
+      style={{ zIndex: index + 1 }}
       aria-label={`${alum.name}, ${alum.currentRole}${alum.company ? ` at ${alum.company}` : ""}`}
     >
       <div
@@ -69,6 +69,12 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, cardCount, setCard
         <h3 className="home-leaders-card__name">{alum.name}</h3>
         <p className="home-leaders-card__role">{alum.currentRole}</p>
         {alum.company && <p className="home-leaders-card__org">{alum.company}</p>}
+        {alum.location && (
+          <p className="home-leaders-card__location">
+            <MapPin size={13} aria-hidden="true" />
+            <span>{alum.location}</span>
+          </p>
+        )}
         <span className="home-leaders-card__view">View profile →</span>
       </div>
       <span className="home-leaders-card__shade" aria-hidden="true" />
@@ -92,7 +98,7 @@ interface FanCard {
 }
 
 export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alumni }) => {
-  const leaders = useMemo(() => alumni.slice(0, 9), [alumni]);
+  const leaders = useMemo(() => alumni.slice(0, 9).reverse(), [alumni]);
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
@@ -108,7 +114,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
             el,
             shade: el.querySelector<HTMLElement>(".home-leaders-card__shade"),
             i,
-            y: 0,
+            y: -150,
             v: 0,
             s: 0,
             vs: 0,
@@ -141,11 +147,22 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       const rect = stage.getBoundingClientRect();
       sw = rect.width;
       cw = 190;
+      cards.forEach((card) => {
+        card.el.style.height = "";
+      });
+      const cardHeight = Math.max(...cards.map((card) => card.el.getBoundingClientRect().height));
+      cards.forEach((card) => {
+        card.el.style.height = `${cardHeight}px`;
+      });
+      if (mobile.matches) {
+        stage.style.height = "";
+      } else {
+        stage.style.height = `${64 + cardHeight + 64}px`;
+      }
       step = N > 1 ? Math.max(90, Math.min(150, (sw - cw - 48) / (N - 1))) : 0;
       const totalFanWidth = cw + (N - 1) * step;
       cards.forEach((card) => {
-        card.base =
-          (sw - totalFanWidth) / 2 + (N - 1 - card.i) * step;
+        card.base = (sw - totalFanWidth) / 2 + (N - 1 - card.i) * step;
       });
     }
 
@@ -193,6 +210,8 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       if (mobile.matches) {
         cards.forEach((card) => {
           card.el.style.opacity = "1";
+          card.el.style.transform = "";
+          card.el.style.zIndex = "";
         });
         frameId = requestAnimationFrame(frame);
         return;
@@ -218,7 +237,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
         }
 
         const intro = t > card.delay ? 1 : 0;
-        const targetY = intro ? -LIFT * infl : 150;
+        const targetY = intro ? -LIFT * infl : -150;
         const targetS = intro ? infl : 0;
         for (let k = 0; k < 4; k += 1) {
           const dh = dt / 4;
@@ -234,7 +253,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
         }
       });
       cards.forEach((card) => {
-        card.el.style.zIndex = inside && card.i === top ? "100" : String(N - card.i);
+        card.el.style.zIndex = inside && card.i === top ? "100" : String(card.i + 1);
       });
       frameId = requestAnimationFrame(frame);
     }
@@ -283,7 +302,6 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
               key={alum.id}
               alum={alum}
               index={index}
-              cardCount={leaders.length}
               setCardRef={(cardIndex, element) => {
                 cardRefs.current[cardIndex] = element;
               }}

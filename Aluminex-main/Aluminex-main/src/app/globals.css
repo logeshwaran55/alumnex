@@ -507,11 +507,10 @@ body {
 
 .home-leaders-stage {
   --cw: 190px;
-  --ch: 300px;
   position: relative;
   z-index: 1;
-  height: 390px;
-  padding-top: 64px;
+  min-height: 390px;
+  padding: 64px 0;
   perspective: 1400px;
   perspective-origin: 50% 30%;
 }
@@ -522,9 +521,8 @@ body {
   left: 0;
   display: flex;
   width: var(--cw);
-  height: var(--ch);
+  height: auto;
   flex-direction: column;
-  overflow: hidden;
   border: 0;
   border-radius: 12px;
   background: #fff;
@@ -544,8 +542,10 @@ body {
 .home-leaders-card__photo {
   position: relative;
   display: grid;
-  height: 55%;
+  height: 150px;
   flex: none;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
   place-items: center;
   color: rgba(255, 255, 255, 0.9);
   font-size: 30px;
@@ -594,20 +594,33 @@ body {
 
 .home-leaders-card__role,
 .home-leaders-card__org {
-  display: -webkit-box;
-  overflow: hidden;
   margin: 5px 0 0;
   color: #5b6385;
   font-size: 13px;
   line-height: 1.35;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
 }
 
 .home-leaders-card__org {
   color: #141b3d;
   font-weight: 600;
-  -webkit-line-clamp: 2;
+}
+
+.home-leaders-card__location {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 5px 0 0;
+  color: #5b6385;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.home-leaders-card__location svg {
+  flex: none;
+  margin-top: 1px;
+  color: #a8570a;
 }
 
 .home-leaders-card__view {
@@ -630,6 +643,7 @@ body {
   background: #0d1229;
   opacity: 0;
   pointer-events: none;
+  border-radius: inherit;
 }
 
 @media (max-width: 760px) {
@@ -639,7 +653,7 @@ body {
     gap: 12px;
     overflow-x: auto;
     margin: 0;
-    padding: 16px 0 10px;
+    padding: 16px 0 24px;
     perspective: none;
     scroll-snap-type: x mandatory;
   }
@@ -649,11 +663,10 @@ body {
     top: 0;
     width: 82%;
     max-width: 300px;
-    height: var(--ch);
+    height: auto;
     flex: 0 0 82%;
     scroll-snap-align: start;
     opacity: 1;
-    transform: none !important;
   }
 
   .home-leaders-card__shade {
@@ -701,6 +714,9 @@ body {
   left: 50%;
   width: clamp(320px, 30vw, 420px);
   height: min(470px, 100%);
+  background: #fff;
+  opacity: 1;
+  filter: none;
   will-change: transform, opacity;
 }
 

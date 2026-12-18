@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
@@ -10,7 +10,7 @@ import styles from "./AlumniShowcase.module.css";
 
 type ShowcaseAlumnus = AlumniProfile & { photo: string };
 
-function ShowcaseCard({ alumnus, done }: { alumnus: ShowcaseAlumnus; done: boolean }) {
+function ShowcaseCard({ alumnus }: { alumnus: ShowcaseAlumnus }) {
   const [imageFailed, setImageFailed] = useState(false);
   const company = alumnus.company?.trim();
   const organisation = company && !["independent", "independent / tech"].includes(company.toLowerCase())
@@ -20,7 +20,7 @@ function ShowcaseCard({ alumnus, done }: { alumnus: ShowcaseAlumnus; done: boole
   return (
     <Link
       href={`/directory/${encodeURIComponent(alumnus.id)}`}
-      className={`${styles.card} ${done ? styles.done : ""}`}
+      className={styles.card}
       data-alx-card
       aria-label={`View profile of ${alumnus.name}`}
     >
@@ -59,82 +59,125 @@ function ShowcaseCard({ alumnus, done }: { alumnus: ShowcaseAlumnus; done: boole
 
 export function AlumniShowcase({ alumni }: { alumni: AlumniProfile[] }) {
   const gridRef = useRef<HTMLDivElement>(null);
-  const hasPlayedRef = useRef(false);
-  const [hasPlayed, setHasPlayed] = useState(false);
   // TODO: Aravind Swaminathan currently shares the existing source avatar URL; replace it when an individual photo is available.
   const showcaseAlumni: ShowcaseAlumnus[] = alumni.map((alumnus) => ({
     ...alumnus,
     photo: alumnus.image || alumnus.avatarUrl || "",
   }));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const grid = gridRef.current;
-    if (!grid || hasPlayedRef.current) return;
-    const cards = () => Array.from(grid.querySelectorAll<HTMLElement>("[data-alx-card]"));
+    if (!grid) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ROW_GAP = 260;
+    const COL_GAP = 110;
+    const DURATION = 800;
+    const EASING = "cubic-bezier(.22,1,.36,1)";
+    const cardSelector = "[data-alx-card]";
+    const pending = new Set<HTMLElement>();
+    const running = new Map<HTMLElement, Animation>();
+    let batchFrame = 0;
     grid.classList.add(styles.armed);
-    const finishImmediately = () => {
-      cards().forEach((card) => card.classList.add(styles.done));
-      hasPlayedRef.current = true;
-      setHasPlayed(true);
+    const hideBelowViewportCard = (card: HTMLElement) => {
+      pending.delete(card);
+      const animation = running.get(card);
+      if (animation) {
+        running.delete(card);
+        animation.onfinish = null;
+        animation.cancel();
+      }
+      card.classList.add(styles.hidden);
     };
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finishImmediately();
-      return;
-    }
+    const revealBatch = () => {
+      batchFrame = 0;
+      const batch = Array.from(pending).filter(
+        (card) => card.isConnected && card.classList.contains(styles.hidden)
+      );
+      pending.clear();
+      const items = batch.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { element, top: rect.top, left: rect.left };
+      }).sort((a, b) => a.top - b.top || a.left - b.left);
+
+      const rows: Array<typeof items> = [];
+      items.forEach((item) => {
+        let row = rows.find((candidate) => Math.abs(candidate[0].top - item.top) <= 20);
+        if (!row) {
+          row = [];
+          rows.push(row);
+        }
+        row.push(item);
+      });
+      rows.sort((a, b) => a[0].top - b[0].top);
+
+      rows.forEach((row, rowIndex) => {
+        row.sort((a, b) => a.left - b.left);
+        row.forEach(({ element }, columnIndex) => {
+          element.classList.remove(styles.hidden);
+          const animation = element.animate(
+            [
+              { opacity: 0, transform: "translateY(56px) scale(.96)", filter: "blur(8px)" },
+              { opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0px)" },
+            ],
+            {
+              duration: DURATION,
+              delay: rowIndex * ROW_GAP + columnIndex * COL_GAP,
+              easing: EASING,
+              fill: "backwards",
+            }
+          );
+          running.set(element, animation);
+          animation.onfinish = () => {
+            if (running.get(element) !== animation) return;
+            running.delete(element);
+            animation.cancel();
+          };
+        });
+      });
+    };
 
     const observer = new IntersectionObserver((entries) => {
-      if (hasPlayedRef.current || !entries.some((entry) => entry.isIntersecting)) return;
-      hasPlayedRef.current = true;
+      entries.forEach((entry) => {
+        const card = entry.target as HTMLElement;
+        if (entry.isIntersecting) {
+          if (card.classList.contains(styles.hidden)) pending.add(card);
+        } else if (entry.boundingClientRect.top > 0) {
+          hideBelowViewportCard(card);
+        }
+      });
+      if (pending.size > 0 && batchFrame === 0) {
+        batchFrame = window.requestAnimationFrame(revealBatch);
+      }
+    }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+
+    const observeCards = () => {
+      grid.querySelectorAll<HTMLElement>(cardSelector).forEach((card) => {
+        if (card.dataset.alxRevealObserved) return;
+        card.dataset.alxRevealObserved = "true";
+        card.classList.add(styles.hidden);
+        observer.observe(card);
+      });
+    };
+    const mutations = new MutationObserver(observeCards);
+    mutations.observe(grid, { childList: true, subtree: true });
+    observeCards();
+
+    return () => {
+      mutations.disconnect();
       observer.disconnect();
-      setHasPlayed(true);
-
-      const gridRect = grid.getBoundingClientRect();
-      const centerX = gridRect.left + gridRect.width / 2;
-      const centerY = gridRect.top + gridRect.height / 2;
-      const positions = cards().map((element) => {
-        const rect = element.getBoundingClientRect();
-        const dx = rect.left + rect.width / 2 - centerX;
-        const dy = rect.top + rect.height / 2 - centerY;
-        return { element, dx, dy, distance: Math.hypot(dx, dy) };
+      if (batchFrame) window.cancelAnimationFrame(batchFrame);
+      running.forEach((animation) => {
+        animation.onfinish = null;
+        animation.cancel();
       });
-      if (!positions.length) return;
-      const hero = positions.reduce((closest, item) =>
-        item.distance < closest.distance ? item : closest
-      );
-      const maxDistance = Math.max(...positions.map((item) => item.distance)) || 1;
-      const easing = "cubic-bezier(.22,1,.36,1)";
-
-      positions.forEach((item) => {
-        const { element, dx, dy, distance } = item;
-        const isHero = item === hero;
-        element.style.zIndex = isHero ? "5" : "1";
-        const keyframes: Keyframe[] = isHero
-          ? [
-              { transform: `translate(${-dx}px,${-dy}px) scale(2.3)`, filter: "blur(8px)", opacity: 0 },
-              { transform: `translate(${-dx}px,${-dy}px) scale(2.3)`, filter: "blur(0px)", opacity: 1, offset: 0.22 },
-              { transform: "translate(0,0) scale(1)", filter: "blur(0px)", opacity: 1 },
-            ]
-          : [
-              { transform: `translate(${dx * 1.9}px,${dy * 1.9}px) scale(1.18)`, filter: "blur(14px)", opacity: 0 },
-              { transform: "translate(0,0) scale(1)", filter: "blur(0px)", opacity: 1 },
-            ];
-        const animation = element.animate(keyframes, {
-          duration: isHero ? 1500 : 1250,
-          delay: isHero ? 0 : 650 + (distance / maxDistance) * 450,
-          easing,
-          fill: "both",
-        });
-        animation.onfinish = () => {
-          element.classList.add(styles.done);
-          animation.cancel();
-          element.style.zIndex = "";
-        };
+      grid.querySelectorAll<HTMLElement>(cardSelector).forEach((card) => {
+        card.classList.remove(styles.hidden);
+        delete card.dataset.alxRevealObserved;
       });
-    }, { threshold: 0.2 });
-
-    observer.observe(grid.firstElementChild || grid);
-    return () => observer.disconnect();
+      grid.classList.remove(styles.armed);
+    };
   }, []);
 
   return (
@@ -143,7 +186,6 @@ export function AlumniShowcase({ alumni }: { alumni: AlumniProfile[] }) {
         <ShowcaseCard
           key={alumnus.id}
           alumnus={alumnus}
-          done={hasPlayed}
         />
       ))}
     </div>

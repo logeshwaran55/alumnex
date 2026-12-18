@@ -409,16 +409,15 @@ export default function Home() {
         0,
         eventMaxProgress
       );
-      const step = Math.min(302, stage.clientWidth * 0.72);
+      const step = (cards[0]?.offsetWidth || 320) + 24;
 
       cards.forEach((card, index) => {
         if (!card) return;
         const distance = Math.abs(index - progress);
-        const scale = distance < 0.01 ? 1 : 0.88;
-        const opacity = distance < 0.01 ? 1 : distance < 1.01 ? 0.45 : 0.2;
-        card.style.transform = `translate3d(calc(-50% + ${(progress - index) * step}px), -50%, 0) scale(${scale})`;
-        card.style.opacity = String(opacity);
-        card.style.zIndex = String(Math.round((1 - distance) * 10));
+        card.style.transform = `translate3d(calc(-50% + ${(progress - index) * step}px), -50%, 0)`;
+        card.style.opacity = "1";
+        card.style.filter = "none";
+        card.style.zIndex = String(homeEventCards.length - index);
         card.setAttribute("aria-hidden", distance > 1.6 ? "true" : "false");
       });
 
