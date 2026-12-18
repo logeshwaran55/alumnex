@@ -8,6 +8,7 @@ import { withBasePath } from "@/lib/basePath";
 import { Footer } from "@/components/layout/Footer";
 import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { HallOfFame } from "@/components/showcase/HallOfFame";
+import { HomeLeadersSection } from "@/components/home/HomeLeadersSection";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { NewsArticleModal } from "@/components/news/NewsArticleModal";
@@ -63,9 +64,6 @@ const getCardAccent = (field: string) => {
   return "#14213D";
 };
 
-const getClassYear = (batchYear: string) =>
-  batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || batchYear.replace(/^Batch of\s*/i, "");
-
 const getDepartmentChip = (department: string) => {
   const value = department.toLowerCase();
   if (value.includes("ece") || (value.includes("electronics") && value.includes("communication"))) return "ECE";
@@ -91,55 +89,6 @@ const HomeCardImage: React.FC<{ src: string; objectPosition?: string }> = ({
     />
   </div>
 );
-
-const AlumniLeaderCard: React.FC<{ alum: AlumniProfile }> = ({ alum }) => {
-  const [imageFailed, setImageFailed] = useState(false);
-  const image = alum.image || alum.avatarUrl;
-  const classYear = getClassYear(alum.batchYear);
-  const accent = getCardAccent(`${alum.domain} ${alum.degree}`);
-
-  return (
-    <Link
-      href={`/directory/${encodeURIComponent(alum.id)}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[14px] border border-[#DDE2EA] bg-white text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
-    >
-      <div
-        className="relative h-[170px] w-full shrink-0"
-        style={{ background: `linear-gradient(135deg, ${accent}, #14213D)` }}
-      >
-        {image && !imageFailed && (
-          <Image
-            src={withBasePath(image)}
-            alt={alum.name}
-            fill
-            loading="lazy"
-            unoptimized
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover object-top"
-            onError={() => setImageFailed(true)}
-          />
-        )}
-        <span className="absolute left-3 top-3 rounded-md bg-white px-[10px] py-[5px] text-[11px] font-bold text-[#14213D]">
-          Class of {classYear}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col gap-[10px] p-[18px]">
-        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A8570A]">
-          {alum.domain || "Engineering"} · CLASS OF {classYear}
-        </span>
-        <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-          {alum.name}
-        </h3>
-        <p className="m-0 text-sm leading-relaxed text-[#4A5568]">
-          {alum.currentRole}{alum.company ? `, ${alum.company}` : ""}
-        </p>
-        <span className="mt-auto pt-1 text-sm font-bold text-[#14213D] group-hover:underline">
-          View profile →
-        </span>
-      </div>
-    </Link>
-  );
-};
 
 const FacultyTributeCard: React.FC<{
   tribute: StaffTributePost;
@@ -198,9 +147,6 @@ export default function Home() {
   // Live data states with instant SSR-safe defaults
   const [news, setNews] = useState<NewsItem[]>(DEFAULT_PPGIT_NEWS);
   const [allAlumni, setAllAlumni] = useState<AlumniProfile[]>(INSTITUTION_ALUMNI_PROFILES);
-  const [alumni, setAlumni] = useState<AlumniProfile[]>(
-    INSTITUTION_ALUMNI_PROFILES.slice(0, HOME_SECTION_CARD_COUNT)
-  );
   const [failedCarouselAvatars, setFailedCarouselAvatars] = useState<Record<string, boolean>>({});
   const [events, setEvents] = useState<EventItem[]>(
     DEFAULT_PPGIT_EVENTS.slice(0, HOME_SECTION_CARD_COUNT)
@@ -255,7 +201,6 @@ export default function Home() {
     if (cachedAlumni.length > 0) {
       const merged = mergeMissingCustomAlumniProfiles(cachedAlumni);
       setAllAlumni(merged);
-      setAlumni(merged.slice(0, HOME_SECTION_CARD_COUNT));
     }
 
     const cachedEvents = getStoredEvents();
@@ -283,7 +228,6 @@ export default function Home() {
         if (live && live.length > 0) {
           const merged = mergeMissingCustomAlumniProfiles(live);
           setAllAlumni(merged);
-          setAlumni(merged.slice(0, HOME_SECTION_CARD_COUNT));
         }
       }).catch(() => {});
     };
@@ -292,7 +236,6 @@ export default function Home() {
       if (cached.length > 0) {
         const merged = mergeMissingCustomAlumniProfiles(cached);
         setAllAlumni(merged);
-        setAlumni(merged.slice(0, HOME_SECTION_CARD_COUNT));
       }
     };
     const refreshAlumni = () => {
@@ -537,22 +480,7 @@ export default function Home() {
         </div>
 
         {/* 3. Alumni Leaders */}
-        <section id="directory" className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
-            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Alumni leaders</h2>
-            <Link href="/directory" className="text-sm font-bold text-[#14213D] hover:underline">
-              View all →
-            </Link>
-          </div>
-          <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
-          >
-            {alumni.map((alum) => (
-              <AlumniLeaderCard key={alum.id} alum={alum} />
-            ))}
-          </div>
-        </section>
+        <HomeLeadersSection alumni={allAlumni} />
 
         {/* 4. Events & Meets */}
         <section id="events" className="flex flex-col gap-4">
