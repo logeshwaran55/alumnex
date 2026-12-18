@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Header } from "@/components/layout/Header";
@@ -47,6 +47,7 @@ import {
 } from "@/services/supabaseSync";
 
 const HOME_SECTION_CARD_COUNT = 4;
+const DIRECTION: "ltr" | "rtl" = "rtl";
 
 const getNewsTimestamp = (date: string) => {
   const timestamp = Date.parse(date);
@@ -151,6 +152,11 @@ export default function Home() {
   const [events, setEvents] = useState<EventItem[]>(
     DEFAULT_PPGIT_EVENTS.slice(0, HOME_SECTION_CARD_COUNT)
   );
+  const eventsSectionRef = useRef<HTMLElement | null>(null);
+  const eventsTrackRef = useRef<HTMLDivElement | null>(null);
+  const eventCardsRef = useRef<(HTMLElement | null)[]>([]);
+  const eventCountRef = useRef<HTMLSpanElement | null>(null);
+  const eventFillRef = useRef<HTMLElement | null>(null);
   const [tributes, setTributes] = useState<StaffTributePost[]>(
     STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(
       0,
@@ -271,6 +277,70 @@ export default function Home() {
       window.removeEventListener("storage", refreshAlumni);
     };
   }, []);
+
+  useEffect(() => {
+    const section = eventsSectionRef.current;
+    const track = eventsTrackRef.current;
+    const count = eventCountRef.current;
+    const fill = eventFillRef.current;
+    if (!section || !track || !count || !fill) return;
+    const cards = eventCardsRef.current
+      .slice(0, events.length)
+      .filter((card): card is HTMLElement => card !== null);
+    if (cards.length !== events.length) return;
+    const sectionElement = section;
+    const trackElement = track;
+    const countElement = count;
+    const fillElement = fill;
+
+    const N = cards.length;
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+    let cur = 0;
+    let target = 0;
+    let animationFrame = 0;
+
+    function readScroll() {
+      const r = sectionElement.getBoundingClientRect();
+      const range = r.height - window.innerHeight;
+      target = range > 0 ? clamp(-r.top / range, 0, 1) : 0;
+    }
+
+    function render() {
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.0002) cur = target;
+      const a = cur * (N - 1);
+      const vw = trackElement.clientWidth;
+      const cw = cards[0].offsetWidth;
+      const gap = 28;
+      const dir = DIRECTION === "ltr" ? -1 : 1;
+      cards.forEach((card, i) => {
+        const d = i - a;
+        const ad = Math.abs(d);
+        const x = (vw - cw) / 2 + dir * d * (cw + gap);
+        const s = 1 - 0.12 * Math.min(1, ad);
+        const o = 1 - 0.55 * Math.min(1, ad);
+        card.style.transform = `translate3d(${x}px,${ad * 8}px,0) scale(${s})`;
+        card.style.opacity = String(o);
+        card.style.zIndex = String(10 - Math.round(ad));
+      });
+      countElement.textContent =
+        String(Math.round(a) + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0");
+      fillElement.style.transform = `scaleX(${cur})`;
+      animationFrame = window.requestAnimationFrame(render);
+    }
+
+    window.addEventListener("scroll", readScroll, { passive: true });
+    window.addEventListener("resize", readScroll);
+    readScroll();
+    cur = target;
+    animationFrame = window.requestAnimationFrame(render);
+
+    return () => {
+      window.removeEventListener("scroll", readScroll);
+      window.removeEventListener("resize", readScroll);
+      window.cancelAnimationFrame(animationFrame);
+    };
+  }, [events.length]);
 
   const topStory = news[0] || DEFAULT_PPGIT_NEWS[0];
   const gazetteItems = news.slice(1, 5);
@@ -483,21 +553,35 @@ export default function Home() {
         <HomeLeadersSection alumni={allAlumni} />
 
         {/* 4. Events & Meets */}
-        <section id="events" className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
-            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
-            <Link href="/events" className="text-sm font-bold text-[#14213D] hover:underline">
-              All events →
-            </Link>
-          </div>
-          <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
-          >
-            {events.map((ev) => (
+        <section
+          id="events"
+          ref={eventsSectionRef}
+          aria-label="Events and meets"
+          className="relative"
+          style={{ height: `calc(100vh + ${(events.length - 1) * 70}vh)` }}
+        >
+          <div className="sticky top-0 flex h-screen flex-col justify-center gap-[34px] overflow-hidden">
+            <div className="mx-auto w-[calc(100%-48px)] max-w-[1100px]">
+              <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
+                <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
+                <Link href="/events" className="text-sm font-bold text-[#14213D] hover:underline">
+                  All events →
+                </Link>
+              </div>
+            </div>
+            <div ref={eventsTrackRef} className="relative h-[370px] w-full">
+              {events.map((ev, index) => (
               <article
                 key={ev.id}
-                className="overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
+                ref={(card) => {
+                  eventCardsRef.current[index] = card;
+                }}
+                className="absolute left-0 top-0 overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
+                style={{
+                  width: "min(380px, 78vw)",
+                  willChange: "transform, opacity",
+                  transformOrigin: "50% 50%",
+                }}
               >
                 <HomeCardImage src={ev.imageUrl || "/images/ppg-tech-campus.jpg"} />
                 <div className="flex flex-col gap-2.5 p-5">
@@ -519,7 +603,21 @@ export default function Home() {
                   </button>
                 </div>
               </article>
-            ))}
+              ))}
+            </div>
+            <div className="mx-auto flex w-[calc(100%-48px)] max-w-[1100px] items-center gap-[14px] text-xs font-bold text-[#4A5568]">
+              <span ref={eventCountRef}>
+                01 / {String(events.length).padStart(2, "0")}
+              </span>
+              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#DDE2EA]">
+                <i
+                  ref={eventFillRef}
+                  className="block h-full w-full origin-left bg-[#14213D]"
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </div>
+              <span>Keep scrolling</span>
+            </div>
           </div>
         </section>
 
