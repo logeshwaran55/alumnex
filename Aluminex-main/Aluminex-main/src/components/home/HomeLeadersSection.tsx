@@ -1,36 +1,35 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AlumniProfile } from "@/types/alumnex";
 import { withBasePath } from "@/lib/basePath";
 
-const LEADER_COUNT = 10;
-
 const getClassYear = (batchYear: string) =>
   batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || batchYear.replace(/^Batch of\s*/i, "");
 
-const getCardAccent = (field: string) => {
+const getCardAccent = (field: string): [string, string] => {
   const value = field.toLowerCase();
-  if (value.includes("health")) return "#A81F52";
-  if (value.includes("ai") || value.includes("deeptech")) return "#5B49C2";
-  if (value.includes("pharma") || value.includes("life sciences")) return "#9A4F08";
-  if (value.includes("ece") || value.includes("electronics") || value.includes("communication")) return "#0B6E69";
-  if (value.includes("cse") || value.includes("computer science")) return "#1F5FBF";
-  if (value.includes("mechanical") || value.includes("mechatronics")) return "#2F7D32";
-  return "#14213D";
+  if (value.includes("health")) return ["#1b2a5e", "#c2185b"];
+  if (value.includes("ai") || value.includes("deeptech")) return ["#14214f", "#6a3fd1"];
+  if (value.includes("pharma") || value.includes("life sciences")) return ["#7a2d0a", "#f5a623"];
+  if (value.includes("education") || value.includes("policy")) return ["#0f3d4a", "#1fa3a3"];
+  if (value.includes("business")) return ["#3a1b5e", "#d1477a"];
+  if (value.includes("tech") || value.includes("computer science") || value.includes("cse")) {
+    return ["#1b2a5e", "#2d86cf"];
+  }
+  return ["#0f3d4a", "#2e9d6b"];
 };
 
 interface LeaderCardProps {
   alum: AlumniProfile;
   index: number;
+  cardCount: number;
   setCardRef: (index: number, element: HTMLAnchorElement | null) => void;
-  onFocus: (index: number) => void;
-  onBlur: () => void;
 }
 
-const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef, onFocus, onBlur }) => {
+const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, cardCount, setCardRef }) => {
   const [imageFailed, setImageFailed] = useState(false);
   const image = alum.image || alum.avatarUrl;
   const classYear = getClassYear(alum.batchYear);
@@ -42,14 +41,12 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef, onFocu
       ref={(element) => setCardRef(index, element)}
       href={`/directory/${encodeURIComponent(alum.id)}`}
       className="home-leaders-card"
-      style={{ zIndex: LEADER_COUNT - index }}
-      aria-label={`View ${alum.name}'s profile: ${alum.currentRole}${alum.company ? ` at ${alum.company}` : ""}`}
-      onFocus={() => onFocus(index)}
-      onBlur={onBlur}
+      style={{ zIndex: cardCount - index }}
+      aria-label={`${alum.name}, ${alum.currentRole}${alum.company ? ` at ${alum.company}` : ""}`}
     >
       <div
         className="home-leaders-card__photo"
-        style={{ background: `linear-gradient(150deg, ${accent}, #14213D)` }}
+        style={{ background: `linear-gradient(150deg, ${accent[0]}, ${accent[1]})` }}
       >
         {image && !imageFailed ? (
           <Image
@@ -58,7 +55,7 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef, onFocu
             fill
             loading="lazy"
             unoptimized
-            sizes="(max-width: 760px) 62vw, 172px"
+            sizes="(max-width: 760px) 62vw, 190px"
             className="object-cover object-top"
             onError={() => setImageFailed(true)}
           />
@@ -79,163 +76,206 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef, onFocu
   );
 };
 
+interface FanCard {
+  el: HTMLAnchorElement;
+  shade: HTMLElement | null;
+  i: number;
+  y: number;
+  v: number;
+  s: number;
+  vs: number;
+  base: number;
+  delay: number;
+  focused: boolean;
+  onFocus: () => void;
+  onBlur: () => void;
+}
+
 export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alumni }) => {
-  const leaders = alumni.slice(0, LEADER_COUNT);
+  const leaders = useMemo(
+    () =>
+      [...alumni]
+        .sort(
+          (first, second) =>
+            second.overallScore - first.overallScore || second.starRating - first.starRating
+        )
+        .slice(0, 9),
+    [alumni]
+  );
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const focusedIndex = useRef<number | null>(null);
-  const count = leaders.length;
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || count === 0) return;
+    const stageElement = stageRef.current;
+    const N = leaders.length;
+    if (!stageElement || N === 0) return;
+    const stage = stageElement;
 
-    const cards = cardRefs.current.slice(0, count);
+    const cards: FanCard[] = cardRefs.current.slice(0, N).flatMap((el, i) =>
+      el
+        ? [{
+            el,
+            shade: el.querySelector<HTMLElement>(".home-leaders-card__shade"),
+            i,
+            y: 0,
+            v: 0,
+            s: 0,
+            vs: 0,
+            base: 0,
+            delay: 0.2 + (N - i) * 0.08,
+            focused: false,
+            onFocus: () => {},
+            onBlur: () => {},
+          }]
+        : []
+    );
     const mobile = window.matchMedia("(max-width: 760px)");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    let stageWidth = 0;
-    let step = 0;
-    let previousTime = performance.now();
-    const startedAt = previousTime;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const K = 90;
+    const C = 14;
+    const LIFT = reduce ? 30 : 64;
+    const SWEEP = reduce ? 0.25 : 0.5;
+    let step = 130;
+    let cw = 172;
+    let sw = 0;
+    let px = 0;
+    let inside = false;
     let lastMove = 0;
-    let pointerX = 0;
-    let pointerInside = false;
+    let prev = performance.now();
+    const t0 = prev;
     let frameId = 0;
 
-    const layout = () => {
-      stageWidth = stage.getBoundingClientRect().width;
-      const cardWidth = Number.parseFloat(
-        getComputedStyle(stage).getPropertyValue("--home-leaders-card-width")
+    function layout() {
+      const rect = stage.getBoundingClientRect();
+      sw = rect.width;
+      cw = Number.parseFloat(
+        getComputedStyle(stage).getPropertyValue("--cw")
       );
-      const pad = 70;
-      step = count > 1
-        ? Math.max(16, Math.min(112, (stageWidth - cardWidth - pad - 20) / (count - 1)))
-        : 0;
-
-      cards.forEach((card, index) => {
-        if (!card) return;
-        if (mobile.matches) {
-          card.style.opacity = "1";
-          card.style.transform = "";
-          return;
-        }
-        const base = stageWidth - cardWidth - pad - index * step;
-        card.style.transform = `translate3d(${base}px, 0, ${-index * 26}px) rotateY(-14deg)`;
+      const padRight = 24;
+      const padLeft = 0;
+      step = N > 1 ? Math.min(150, (sw - cw - padRight - padLeft) / (N - 1)) : 0;
+      cards.forEach((card) => {
+        card.base = sw - cw - padRight - card.i * step;
       });
-    };
+    }
 
-    const handlePointerMove = (event: PointerEvent) => {
+    let disposed = false;
+    function layoutWhenFontsReady() {
+      if (!disposed) layout();
+    }
+
+    function handlePointerMove(event: PointerEvent) {
       if (event.pointerType === "touch") return;
-      const bounds = stage.getBoundingClientRect();
-      pointerX = event.clientX - bounds.left;
-      pointerInside = true;
+      const rect = stage.getBoundingClientRect();
+      px = event.clientX - rect.left;
+      inside = true;
       lastMove = performance.now();
-    };
-    const handlePointerLeave = () => {
-      pointerInside = false;
-    };
+    }
 
-    const indexAt = (x: number) => {
-      for (let index = 0; index < count; index += 1) {
-        const base = stageWidth - 172 - 70 - index * step;
-        if (x >= base) return index;
+    function handlePointerLeave() {
+      inside = false;
+    }
+
+    function indexAt(x: number) {
+      if (x >= cards[0].base) return 0;
+      for (let i = 1; i < N; i += 1) {
+        if (x >= cards[i].base) return i;
       }
-      return count - 1;
-    };
+      return N - 1;
+    }
 
-    const animate = (now: number) => {
-      const delta = Math.min(0.05, (now - previousTime) / 1000);
-      previousTime = now;
-      const elapsed = (now - startedAt) / 1000;
+    cards.forEach((card) => {
+      card.onFocus = () => {
+        card.focused = true;
+        inside = true;
+        lastMove = performance.now();
+      };
+      card.onBlur = () => {
+        card.focused = false;
+        inside = false;
+      };
+      card.el.addEventListener("focus", card.onFocus);
+      card.el.addEventListener("blur", card.onBlur);
+    });
+
+    function frame(now: number) {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      const t = (now - t0) / 1000;
 
       if (mobile.matches) {
         cards.forEach((card) => {
-          if (card) card.style.opacity = "1";
+          card.el.style.opacity = "1";
         });
-        frameId = requestAnimationFrame(animate);
+        frameId = requestAnimationFrame(frame);
         return;
       }
 
-      const isInteracting = pointerInside || focusedIndex.current !== null;
-      const idle = !isInteracting && now - lastMove > 4000;
-      let hoverPosition = -1;
-      if (isInteracting) {
-        hoverPosition = focusedIndex.current ?? indexAt(pointerX);
-      } else if (coarsePointer || idle) {
-        hoverPosition = (Math.sin(elapsed * 0.5) + 1) / 2 * Math.max(1, count - 3) + 1;
+      let h = -99;
+      const idle = !inside && now - lastMove > 4000;
+      if (inside) {
+        const focusedCard = cards.find((card) => card.focused);
+        h = focusedCard ? focusedCard.i : indexAt(px);
+      } else if (coarse || idle) {
+        h = ((Math.sin(t * SWEEP) + 1) / 2) * (N - 3) + 1;
       }
 
-      let topIndex = -1;
-      let strongestInfluence = 0;
-      cards.forEach((card, index) => {
-        if (!card) return;
-        const distance = index - hoverPosition;
-        const influence = Math.exp(-(distance * distance) / (2 * 1.15 * 1.15));
-        if (isInteracting && influence > strongestInfluence) {
-          strongestInfluence = influence;
-          topIndex = index;
+      let top = -1;
+      let best = 0;
+      cards.forEach((card) => {
+        const d = card.i - h;
+        const infl = Math.exp(-(d * d) / (2 * 1.15 * 1.15));
+        if (inside && infl > best) {
+          best = infl;
+          top = card.i;
         }
 
-        const introComplete = elapsed > 0.2 + (count - index) * 0.08;
-        const targetY = introComplete ? -64 * influence : 150;
-        const targetScale = introComplete ? influence : 0;
-        let y = Number(card.dataset.y || 0);
-        let velocity = Number(card.dataset.velocity || 0);
-        let scale = Number(card.dataset.scale || 0);
-        let scaleVelocity = Number(card.dataset.scaleVelocity || 0);
-
-        for (let substep = 0; substep < 4; substep += 1) {
-          const timeStep = delta / 4;
-          velocity += ((targetY - y) * 90 - velocity * 14) * timeStep;
-          y += velocity * timeStep;
-          scaleVelocity += ((targetScale - scale) * 90 - scaleVelocity * 14) * timeStep;
-          scale += scaleVelocity * timeStep;
+        const intro = t > card.delay ? 1 : 0;
+        const targetY = intro ? -LIFT * infl : 150;
+        const targetS = intro ? infl : 0;
+        for (let k = 0; k < 4; k += 1) {
+          const dh = dt / 4;
+          card.v += ((targetY - card.y) * K - card.v * C) * dh;
+          card.y += card.v * dh;
+          card.vs += ((targetS - card.s) * K - card.vs * C) * dh;
+          card.s += card.vs * dh;
         }
-
-        card.dataset.y = String(y);
-        card.dataset.velocity = String(velocity);
-        card.dataset.scale = String(scale);
-        card.dataset.scaleVelocity = String(scaleVelocity);
-
-        const base = stageWidth - 172 - 70 - index * step;
-        const depth = 1 - index * 0.028;
-        const cardScale = depth * (1 + 0.05 * scale);
-        card.style.opacity = introComplete ? "1" : "0";
-        card.style.transform = `translate3d(${base}px, ${y}px, ${-index * 26 + scale * 40}px) rotateY(${-14 + scale * 6}deg) rotateX(${-velocity * 0.02}deg) scale(${cardScale})`;
-        const shade = card.querySelector<HTMLElement>(".home-leaders-card__shade");
-        if (shade) shade.style.opacity = String(Math.max(0, index * 0.045 - scale * 0.35));
-        card.style.zIndex = isInteracting && index === topIndex ? "100" : String(count - index);
+        const depth = 1 - card.i * 0.028;
+        const scale = depth * (1 + 0.05 * card.s);
+        card.el.style.opacity = intro ? "1" : "0";
+        card.el.style.transform = `translate3d(${card.base}px,${card.y}px,${-card.i * 26 + card.s * 40}px) rotateY(${-14 + card.s * 6}deg) rotateX(${-card.v * 0.02}deg) scale(${scale})`;
+        if (card.shade) {
+          card.shade.style.opacity = String(Math.max(0, card.i * 0.045 - card.s * 0.35));
+        }
       });
-
-      frameId = requestAnimationFrame(animate);
-    };
-
-    stage.addEventListener("pointermove", handlePointerMove);
-    stage.addEventListener("pointerleave", handlePointerLeave);
-    layout();
-
-    if (reducedMotion) {
-      cards.forEach((card, index) => {
-        if (!card) return;
-        const base = stageWidth - 172 - 70 - index * step;
-        card.style.opacity = "1";
-        card.style.transform = mobile.matches
-          ? ""
-          : `translate3d(${base}px, 0, ${-index * 26}px) rotateY(-14deg)`;
+      cards.forEach((card) => {
+        card.el.style.zIndex = inside && card.i === top ? "100" : String(N - card.i);
       });
-    } else {
-      frameId = requestAnimationFrame(animate);
+      frameId = requestAnimationFrame(frame);
     }
 
+    layout();
+    stage.addEventListener("pointermove", handlePointerMove);
+    stage.addEventListener("pointerleave", handlePointerLeave);
+    stage.addEventListener("load", layout, true);
     window.addEventListener("resize", layout);
+    document.fonts.ready.then(layoutWhenFontsReady);
+    frameId = requestAnimationFrame(frame);
+
     return () => {
+      disposed = true;
       cancelAnimationFrame(frameId);
-      window.removeEventListener("resize", layout);
       stage.removeEventListener("pointermove", handlePointerMove);
       stage.removeEventListener("pointerleave", handlePointerLeave);
+      stage.removeEventListener("load", layout, true);
+      window.removeEventListener("resize", layout);
+      cards.forEach((card) => {
+        card.el.removeEventListener("focus", card.onFocus);
+        card.el.removeEventListener("blur", card.onBlur);
+      });
     };
-  }, [count]);
+  }, [leaders]);
 
   if (leaders.length === 0) return null;
 
@@ -244,30 +284,25 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       <div className="home-leaders__inner">
         <div className="home-leaders__head">
           <div>
-            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Alumni leaders</h2>
+            <h2 className="home-leaders__title">Alumni Leaders</h2>
             <p className="mt-1 text-[13px] text-[#5B6385]">
               Hover along the row to meet the people who made PPGIT proud.
             </p>
           </div>
-          <Link href="/directory" className="text-xs font-semibold text-[#A8570A] hover:underline">
+          <Link href="/directory" className="home-leaders__all">
             View all →
           </Link>
         </div>
-        <div className="home-leaders__ghost" aria-hidden="true">Leaders</div>
         <div ref={stageRef} className="home-leaders-stage" role="group" aria-label="Featured alumni">
+          <div className="home-leaders__ghost" aria-hidden="true">Leaders</div>
           {leaders.map((alum, index) => (
             <LeaderCard
               key={alum.id}
               alum={alum}
               index={index}
+              cardCount={leaders.length}
               setCardRef={(cardIndex, element) => {
                 cardRefs.current[cardIndex] = element;
-              }}
-              onFocus={(cardIndex) => {
-                focusedIndex.current = cardIndex;
-              }}
-              onBlur={() => {
-                focusedIndex.current = null;
               }}
             />
           ))}
