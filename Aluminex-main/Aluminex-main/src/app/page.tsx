@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Header } from "@/components/layout/Header";
@@ -10,6 +10,7 @@ import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { HallOfFame } from "@/components/showcase/HallOfFame";
 import { HomeLeadersSection } from "@/components/home/HomeLeadersSection";
 import { CampusNews } from "@/components/home/CampusNews";
+import eventStyles from "@/components/home/HomeEvents.module.css";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { NewsArticleModal } from "@/components/news/NewsArticleModal";
@@ -262,7 +263,8 @@ export default function Home() {
   );
   const eventsSectionRef = useRef<HTMLElement | null>(null);
   const eventsStageRef = useRef<HTMLDivElement | null>(null);
-  const eventCardRefs = useRef<Array<HTMLElement | null>>([]);
+  const eventsViewportRef = useRef<HTMLDivElement | null>(null);
+  const eventsTrackRef = useRef<HTMLDivElement | null>(null);
   const [tributes, setTributes] = useState<StaffTributePost[]>(
     STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(
       0,
@@ -389,53 +391,54 @@ export default function Home() {
     const storedEvent = events.find((item) => item.id === event.id);
     return { ...event, imageUrl: storedEvent?.imageUrl || event.imageUrl };
   });
-  const eventMaxProgress = Math.max(0, homeEventCards.length - 1);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = eventsSectionRef.current;
     const stage = eventsStageRef.current;
-    const cards = eventCardRefs.current.slice(0, homeEventCards.length);
-    if (!section || !stage || cards.length !== homeEventCards.length) return;
+    const viewport = eventsViewportRef.current;
+    const track = eventsTrackRef.current;
+    if (!section || !stage || !viewport || !track) return;
 
     let frameId = 0;
+    let maxTranslate = 0;
     const clamp = (value: number, min: number, max: number) =>
       Math.min(max, Math.max(min, value));
     const update = () => {
       frameId = 0;
-      const stickyTop = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-h")) || 0;
-      const travel = Math.max(1, section.offsetHeight - stage.offsetHeight);
+      const stickyTop = Number.parseFloat(getComputedStyle(stage).top) || 0;
       const rect = section.getBoundingClientRect();
-      const progress = clamp(
-        ((stickyTop - rect.top) / travel) * eventMaxProgress,
-        0,
-        eventMaxProgress
-      );
-      const step = (cards[0]?.offsetWidth || 320) + 24;
-
-      cards.forEach((card, index) => {
-        if (!card) return;
-        const distance = Math.abs(index - progress);
-        card.style.transform = `translate3d(calc(-50% + ${(progress - index) * step}px), -50%, 0)`;
-        card.style.opacity = "1";
-        card.style.filter = "none";
-        card.style.zIndex = String(homeEventCards.length - index);
-        card.setAttribute("aria-hidden", distance > 1.6 ? "true" : "false");
-      });
-
+      const progress = maxTranslate > 0
+        ? clamp((stickyTop - rect.top) / maxTranslate, 0, 1)
+        : 0;
+      track.style.transform = `translate3d(${-progress * maxTranslate}px, 0, 0)`;
     };
     const requestUpdate = () => {
       if (!frameId) frameId = window.requestAnimationFrame(update);
     };
+    const measure = () => {
+      maxTranslate = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      section.style.height = `${stage.offsetHeight + maxTranslate}px`;
+      update();
+    };
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(stage);
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(track);
 
     window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-    update();
+    window.addEventListener("resize", measure);
+    section.addEventListener("load", measure, true);
+    measure();
 
     return () => {
       window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
+      window.removeEventListener("resize", measure);
+      section.removeEventListener("load", measure, true);
+      resizeObserver.disconnect();
       if (frameId) window.cancelAnimationFrame(frameId);
+      track.style.transform = "";
+      section.style.height = "";
     };
-  }, [eventMaxProgress, homeEventCards.length]);
+  }, [events, homeEventCards.length]);
   const carouselAlumni = allAlumni.filter((a) => Boolean(a.avatarUrl));
   const hallOfFameHonourees = allAlumni.filter(
     (alumnus) => Number.isFinite(alumnus.starRating) && alumnus.starRating >= 10
@@ -642,26 +645,22 @@ export default function Home() {
         <section
           id="events"
           ref={eventsSectionRef}
-          className="home-events-scroll-section"
-          style={{ height: `calc(100vh + ${eventMaxProgress * 70}vh)` }}
+          className={eventStyles.section}
         >
-          <div ref={eventsStageRef} className="home-events-stage">
-            <div className="page-container home-events-inner">
+          <div ref={eventsStageRef} className={eventStyles.stage}>
+            <div className={`page-container ${eventStyles.inner}`}>
               <div className="flex items-baseline justify-between gap-4 border-b-[3px] border-[#14213D] pb-2.5">
                 <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
                 <Link href="/events" className="shrink-0 text-sm font-bold text-[#14213D] hover:underline">
                   All events →
                 </Link>
               </div>
-              <div className="home-events-viewport" aria-label="Featured events">
+              <div ref={eventsViewportRef} className={eventStyles.viewport} aria-label="Featured events">
+                <div ref={eventsTrackRef} className={eventStyles.track}>
             {homeEventCards.map((ev) => (
               <article
                 key={ev.id}
-                ref={(element) => {
-                  const index = homeEventCards.findIndex((event) => event.id === ev.id);
-                  eventCardRefs.current[index] = element;
-                }}
-                className="home-events-card flex flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
+                className={`${eventStyles.card} flex flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white`}
               >
                 <div className="relative aspect-video w-full shrink-0 bg-[#DDE2EA]">
                   <Image
@@ -693,6 +692,7 @@ export default function Home() {
                 </div>
               </article>
             ))}
+                </div>
               </div>
             </div>
           </div>

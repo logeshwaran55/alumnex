@@ -6,6 +6,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { AlumniProfile } from "@/types/alumnex";
 import { withBasePath } from "@/lib/basePath";
+import styles from "./HomeLeaders.module.css";
 
 const getClassYear = (batchYear: string) =>
   batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || batchYear.replace(/^Batch of\s*/i, "");
@@ -40,12 +41,13 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef }) => {
     <Link
       ref={(element) => setCardRef(index, element)}
       href={`/directory/${encodeURIComponent(alum.id)}`}
-      className="home-leaders-card"
+      className={styles.card}
       style={{ zIndex: index + 1 }}
       aria-label={`${alum.name}, ${alum.currentRole}${alum.company ? ` at ${alum.company}` : ""}`}
     >
+      <div className={styles.surface}>
       <div
-        className="home-leaders-card__photo"
+        className={styles.photo}
         style={{ background: `linear-gradient(150deg, ${accent[0]}, ${accent[1]})` }}
       >
         {image && !imageFailed ? (
@@ -62,22 +64,23 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, setCardRef }) => {
         ) : (
           <span aria-hidden="true">{initials}</span>
         )}
-        <span className="home-leaders-card__chip">Class of {classYear}</span>
+        <span className={styles.chip}>Class of {classYear}</span>
       </div>
-      <div className="home-leaders-card__body">
-        <span className="home-leaders-card__field">{alum.domain || "Engineering"}</span>
-        <h3 className="home-leaders-card__name">{alum.name}</h3>
-        <p className="home-leaders-card__role">{alum.currentRole}</p>
-        {alum.company && <p className="home-leaders-card__org">{alum.company}</p>}
+      <div className={styles.body}>
+        <span className={styles.field}>{alum.domain || "Engineering"}</span>
+        <h3 className={styles.name}>{alum.name}</h3>
+        <p className={styles.role}>{alum.currentRole}</p>
+        {alum.company && <p className={styles.organisation}>{alum.company}</p>}
         {alum.location && (
-          <p className="home-leaders-card__location">
+          <p className={styles.location}>
             <MapPin size={13} aria-hidden="true" />
             <span>{alum.location}</span>
           </p>
         )}
-        <span className="home-leaders-card__view">View profile →</span>
+        <span className={styles.view}>View profile →</span>
       </div>
-      <span className="home-leaders-card__shade" aria-hidden="true" />
+      <span className={styles.shade} aria-hidden="true" />
+      </div>
     </Link>
   );
 };
@@ -112,7 +115,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       el
         ? [{
             el,
-            shade: el.querySelector<HTMLElement>(".home-leaders-card__shade"),
+            shade: el.querySelector<HTMLElement>(`.${styles.shade}`),
             i,
             y: -150,
             v: 0,
@@ -131,7 +134,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const K = 90;
     const C = 14;
-    const LIFT = reduce ? 30 : 36;
+    const LIFT = reduce ? 0 : 36;
     const SWEEP = reduce ? 0.25 : 0.5;
     let step = 90;
     let cw = 190;
@@ -157,7 +160,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       if (mobile.matches) {
         stage.style.height = "";
       } else {
-        stage.style.height = `${64 + cardHeight + 64}px`;
+        stage.style.height = `${112 + cardHeight + 64}px`;
       }
       step = N > 1 ? Math.max(90, Math.min(150, (sw - cw - 48) / (N - 1))) : 0;
       const totalFanWidth = cw + (N - 1) * step;
@@ -247,13 +250,16 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
           card.s += card.vs * dh;
         }
         card.el.style.opacity = intro ? "1" : "0";
-        card.el.style.transform = `translate3d(${card.base}px,${card.y}px,0) rotateY(${-10 * card.s}deg)`;
+        const fanOffset = inside && !reduce && card.i !== top
+          ? (card.i < h ? 1 : -1) * 60 * Math.exp(-((card.i - h) ** 2) / (2 * 1.15 * 1.15))
+          : 0;
+        card.el.style.transform = `translate3d(${card.base + fanOffset}px,${card.y}px,0) rotateY(${-10 * card.s}deg)`;
         if (card.shade) {
           card.shade.style.opacity = String(Math.max(0, card.i * 0.045 - card.s * 0.35));
         }
       });
       cards.forEach((card) => {
-        card.el.style.zIndex = inside && card.i === top ? "100" : String(card.i + 1);
+        card.el.style.zIndex = inside && card.i === top ? "100" : String(N - card.i);
       });
       frameId = requestAnimationFrame(frame);
     }
@@ -283,20 +289,20 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
   if (leaders.length === 0) return null;
 
   return (
-    <section id="directory" className="home-leaders" aria-label="Alumni leaders">
-      <div className="home-leaders__inner">
-        <div className="home-leaders__head">
+    <section id="directory" className={styles.section} aria-label="Alumni leaders">
+      <div className={styles.inner}>
+        <div className={styles.head}>
           <div>
-            <h2 className="home-leaders__title">Alumni Leaders</h2>
+            <h2 className={styles.title}>Alumni Leaders</h2>
             <p className="mt-1 text-[13px] text-[#5B6385]">
               Hover along the row to meet the people who made PPGIT proud.
             </p>
           </div>
-          <Link href="/directory" className="home-leaders__all">
+          <Link href="/directory" className={styles.all}>
             View all →
           </Link>
         </div>
-        <div ref={stageRef} className="home-leaders-stage" role="group" aria-label="Featured alumni">
+        <div ref={stageRef} className={styles.stage} role="group" aria-label="Featured alumni">
           {leaders.map((alum, index) => (
             <LeaderCard
               key={alum.id}

@@ -1,0 +1,241 @@
+.section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: visible;
+  border-radius: 16px;
+  background: #fff;
+  color: #141b3d;
+  padding: 16px 0;
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+}
+
+.head {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.title {
+  margin: 0;
+  color: #14213d;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.all {
+  color: #b7790b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.all:hover {
+  text-decoration: underline;
+}
+
+.stage {
+  --card-width: 190px;
+  position: relative;
+  z-index: 1;
+  min-height: 390px;
+  overflow: visible;
+  padding: 112px 0 64px;
+  perspective: 1400px;
+  perspective-origin: 50% 30%;
+}
+
+.card {
+  position: absolute;
+  top: 112px;
+  left: 0;
+  display: block;
+  width: var(--card-width);
+  height: auto;
+  color: #141b3d;
+  text-decoration: none;
+  transform-origin: 0% 100%;
+  transform-style: preserve-3d;
+  outline-offset: 4px;
+}
+
+.surface {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 100%;
+  flex-direction: column;
+  overflow: visible;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: -14px 10px 28px rgba(20, 27, 61, 0.22), 0 0 0 1px #e3e6f0;
+  pointer-events: none;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  height: 150px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  border-radius: 4px;
+  background: rgba(13, 18, 41, 0.65);
+  padding: 2px 6px;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+.field {
+  color: #b7790b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 5px 0 0;
+  color: #141b3d;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.role,
+.organisation {
+  margin: 5px 0 0;
+  color: #5b6385;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.organisation {
+  color: #141b3d;
+  font-weight: 600;
+}
+
+.location {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 5px 0 0;
+  color: #5b6385;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.location svg {
+  flex: none;
+  margin-top: 1px;
+  color: #a8570a;
+}
+
+.view {
+  margin-top: auto;
+  border-top: 1px solid #e3e6f0;
+  padding-top: 8px;
+  color: #141b3d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0d1229;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid #f5a623;
+}
+
+@media (max-width: 760px) {
+  .stage {
+    display: flex;
+    height: auto;
+    gap: 12px;
+    overflow-x: auto;
+    margin: 0;
+    padding: 16px 0 24px;
+    perspective: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .card {
+    position: relative;
+    top: auto;
+    width: 82%;
+    max-width: 300px;
+    height: auto;
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+
+  .shade {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .surface,
+  .card:focus-visible .surface {
+    transform: translateY(-20px) scale(1.18);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .view,
+  .card:focus-visible .view {
+    color: #b7790b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface {
+    transition: none;
+  }
+
+  .card:hover .surface,
+  .card:focus-visible .surface {
+    transform: none;
+    box-shadow: 0 1px 2px rgba(15, 27, 61, 0.12), 0 0 0 2px #fca311;
+  }
+}
