@@ -147,9 +147,9 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       cw = Number.parseFloat(
         getComputedStyle(stage).getPropertyValue("--cw")
       );
-      const padRight = 24;
+      const padRight = 0;
       const padLeft = 0;
-      step = N > 1 ? Math.min(150, (sw - cw - padRight - padLeft) / (N - 1)) : 0;
+      step = N > 1 ? (sw - cw - padRight - padLeft) / (N - 1) : 0;
       cards.forEach((card) => {
         card.base = padLeft + card.i * step;
       });

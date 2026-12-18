@@ -83,7 +83,7 @@ export function HallOfFame({ honourees }: HallOfFameProps) {
     <section
       id="alumni-hall-of-fame"
       aria-labelledby="alumni-hall-of-fame-title"
-      className="mx-auto w-full max-w-[1152px] px-4 sm:px-6"
+      className="w-full"
     >
       <div className="flex flex-col gap-5 rounded-2xl bg-[#14213D] p-4 text-white sm:p-7">
         <header className="flex flex-wrap items-end justify-between gap-4">

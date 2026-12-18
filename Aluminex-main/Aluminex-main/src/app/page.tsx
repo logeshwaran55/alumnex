@@ -9,6 +9,7 @@ import { Footer } from "@/components/layout/Footer";
 import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { HallOfFame } from "@/components/showcase/HallOfFame";
 import { HomeLeadersSection } from "@/components/home/HomeLeadersSection";
+import { CampusNews } from "@/components/home/CampusNews";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { NewsArticleModal } from "@/components/news/NewsArticleModal";
@@ -47,12 +48,119 @@ import {
 } from "@/services/supabaseSync";
 
 const HOME_SECTION_CARD_COUNT = 4;
-const DIRECTION: "ltr" | "rtl" = "rtl";
-
-const getNewsTimestamp = (date: string) => {
-  const timestamp = Date.parse(date);
-  return Number.isNaN(timestamp) ? 0 : timestamp;
+type HomeEventCard = EventItem & {
+  category: string;
+  cta: "Event recap →" | "Register →";
+  imageUrl: string;
 };
+
+const createHomeEvent = (
+  id: string,
+  title: string,
+  category: string,
+  date: string,
+  location: string,
+  imageUrl: string,
+  type: EventItem["type"],
+  cta: HomeEventCard["cta"]
+): HomeEventCard => ({
+  id,
+  title,
+  category,
+  date,
+  location,
+  imageUrl,
+  type,
+  time: "",
+  organizer: "PPG Institute of Technology Alumni Association",
+  attendeesCount: 0,
+  featuredGuest: "",
+  description: title,
+  cta,
+});
+
+const HOME_EVENT_CARDS: HomeEventCard[] = [
+  createHomeEvent(
+    "evt-1",
+    "PPGIT Annual Alumni Grand Homecoming",
+    "Reunion",
+    "Oct 24, 2026",
+    "PPGIT Main Auditorium, Saravanampatti",
+    "/images/ppg-tech-entrance.jpg",
+    "Reunion",
+    "Event recap →"
+  ),
+  createHomeEvent(
+    "evt-2",
+    "Silicon to SaaS: Building Global Tech Giants from PPGIT",
+    "Tech Talk / Webinar",
+    "Nov 12, 2026",
+    "Alumnex Live Broadcast Studio",
+    "/images/ppg-tech-campus.jpg",
+    "Tech Talk / Webinar",
+    "Event recap →"
+  ),
+  createHomeEvent(
+    "evt-3",
+    "PPGIT Bay Area Alumni Chapter Dinner",
+    "Chapter Meet",
+    "Dec 5, 2026",
+    "San Jose, California",
+    "/images/hero-grad-hall.jpg",
+    "City Meet",
+    "Event recap →"
+  ),
+  createHomeEvent(
+    "evt-4",
+    "Pongal Alumni Celebration",
+    "Celebration",
+    "Jan 11, 2027",
+    "PPGIT Campus",
+    "/images/ppg-arts-group.jpg",
+    "Reunion",
+    "Register →"
+  ),
+  createHomeEvent(
+    "evt-5",
+    "Alumni Recruiter Connect and Placement Drive",
+    "Career Fair",
+    "Jan 25, 2027",
+    "PPGIT Placement Cell",
+    "/images/ppg-tech-campus.jpg",
+    "Tech Talk / Webinar",
+    "Register →"
+  ),
+  createHomeEvent(
+    "evt-6",
+    "PPGIT Alumni x Students Innovation Hackathon",
+    "Hackathon",
+    "Feb 14, 2027",
+    "Innovation Lab",
+    "/images/hero-campus.jpg",
+    "Tech Talk / Webinar",
+    "Register →"
+  ),
+  createHomeEvent(
+    "evt-7",
+    "Women's Day Alumni Leadership Panel",
+    "Women in Tech",
+    "Mar 8, 2027",
+    "Seminar Hall",
+    "/images/hero-grad-sunset.jpg",
+    "Tech Talk / Webinar",
+    "Register →"
+  ),
+  createHomeEvent(
+    "evt-8",
+    "Alumni Blood Donation and Health Camp",
+    "Social Service",
+    "Mar 20, 2027",
+    "NSS Unit, PPGIT",
+    "/images/ppg-arts-group.jpg",
+    "City Meet",
+    "Register →"
+  ),
+];
 
 const getCardAccent = (field: string) => {
   const value = field.toLowerCase();
@@ -152,11 +260,7 @@ export default function Home() {
   const [events, setEvents] = useState<EventItem[]>(
     DEFAULT_PPGIT_EVENTS.slice(0, HOME_SECTION_CARD_COUNT)
   );
-  const eventsSectionRef = useRef<HTMLElement | null>(null);
   const eventsTrackRef = useRef<HTMLDivElement | null>(null);
-  const eventCardsRef = useRef<(HTMLElement | null)[]>([]);
-  const eventCountRef = useRef<HTMLSpanElement | null>(null);
-  const eventFillRef = useRef<HTMLElement | null>(null);
   const [tributes, setTributes] = useState<StaffTributePost[]>(
     STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(
       0,
@@ -278,76 +382,12 @@ export default function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    const section = eventsSectionRef.current;
-    const track = eventsTrackRef.current;
-    const count = eventCountRef.current;
-    const fill = eventFillRef.current;
-    if (!section || !track || !count || !fill) return;
-    const cards = eventCardsRef.current
-      .slice(0, events.length)
-      .filter((card): card is HTMLElement => card !== null);
-    if (cards.length !== events.length) return;
-    const sectionElement = section;
-    const trackElement = track;
-    const countElement = count;
-    const fillElement = fill;
-
-    const N = cards.length;
-    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-    let cur = 0;
-    let target = 0;
-    let animationFrame = 0;
-
-    function readScroll() {
-      const r = sectionElement.getBoundingClientRect();
-      const range = r.height - window.innerHeight;
-      target = range > 0 ? clamp(-r.top / range, 0, 1) : 0;
-    }
-
-    function render() {
-      cur += (target - cur) * 0.12;
-      if (Math.abs(target - cur) < 0.0002) cur = target;
-      const a = cur * (N - 1);
-      const vw = trackElement.clientWidth;
-      const cw = cards[0].offsetWidth;
-      const gap = 28;
-      const dir = DIRECTION === "ltr" ? -1 : 1;
-      cards.forEach((card, i) => {
-        const d = i - a;
-        const ad = Math.abs(d);
-        const x = (vw - cw) / 2 + dir * d * (cw + gap);
-        const s = 1 - 0.12 * Math.min(1, ad);
-        const o = 1 - 0.55 * Math.min(1, ad);
-        card.style.transform = `translate3d(${x}px,${ad * 8}px,0) scale(${s})`;
-        card.style.opacity = String(o);
-        card.style.zIndex = String(10 - Math.round(ad));
-      });
-      countElement.textContent =
-        String(Math.round(a) + 1).padStart(2, "0") + " / " + String(N).padStart(2, "0");
-      fillElement.style.transform = `scaleX(${cur})`;
-      animationFrame = window.requestAnimationFrame(render);
-    }
-
-    window.addEventListener("scroll", readScroll, { passive: true });
-    window.addEventListener("resize", readScroll);
-    readScroll();
-    cur = target;
-    animationFrame = window.requestAnimationFrame(render);
-
-    return () => {
-      window.removeEventListener("scroll", readScroll);
-      window.removeEventListener("resize", readScroll);
-      window.cancelAnimationFrame(animationFrame);
-    };
-  }, [events.length]);
-
   const topStory = news[0] || DEFAULT_PPGIT_NEWS[0];
   const gazetteItems = news.slice(1, 5);
-  const latestCampusNews = [...news]
-    .filter((item) => item.status !== "draft")
-    .sort((first, second) => getNewsTimestamp(second.date) - getNewsTimestamp(first.date))
-    .slice(0, HOME_SECTION_CARD_COUNT);
+  const homeEventCards = HOME_EVENT_CARDS.map((event) => {
+    const storedEvent = events.find((item) => item.id === event.id);
+    return { ...event, imageUrl: storedEvent?.imageUrl || event.imageUrl };
+  });
   const carouselAlumni = allAlumni.filter((a) => Boolean(a.avatarUrl));
   const hallOfFameHonourees = allAlumni.filter(
     (alumnus) => Number.isFinite(alumnus.starRating) && alumnus.starRating >= 10
@@ -360,6 +400,17 @@ export default function Home() {
     saveStoredTributes(all.map((t) => (t.id === updated.id ? updated : t)));
   };
 
+  const scrollHomeEvents = (direction: -1 | 1) => {
+    const track = eventsTrackRef.current;
+    const firstCard = track?.querySelector<HTMLElement>("[data-home-event-card]");
+    if (!track || !firstCard) return;
+
+    track.scrollBy({
+      left: direction * (firstCard.offsetWidth + 20),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F6F8] text-[#14213D] font-sans">
       <Header
@@ -368,9 +419,9 @@ export default function Home() {
         onOpenJoinModal={() => setIsJoinModalOpen(true)}
       />
 
-      <main className="home-main flex-1 w-full max-w-[1152px] mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col gap-9">
+      <main className="page-container home-main flex-1 w-full py-7 flex flex-col gap-8">
         {/* Welcome hero */}
-        <section className="relative isolate -mx-4 flex h-[420px] items-center overflow-hidden bg-[#1E2A44] px-7 text-white sm:-mx-6 sm:h-[480px] sm:px-10 lg:-mx-8">
+        <section className="home-hero relative isolate flex h-[420px] items-center overflow-hidden bg-[#1E2A44] text-white sm:h-[480px]">
           <HeroSlideshow />
           <div
             aria-hidden="true"
@@ -545,79 +596,74 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="-mx-4 sm:-mx-6 lg:-mx-8">
-          <HallOfFame honourees={hallOfFameHonourees} />
-        </div>
+        <HallOfFame honourees={hallOfFameHonourees} />
 
         {/* 3. Alumni Leaders */}
         <HomeLeadersSection alumni={allAlumni} />
 
         {/* 4. Events & Meets */}
-        <section
-          id="events"
-          ref={eventsSectionRef}
-          aria-label="Events and meets"
-          className="relative"
-          style={{ height: `calc(100vh + ${(events.length - 1) * 70}vh)` }}
-        >
-          <div className="sticky top-0 flex h-screen flex-col justify-center gap-[34px] overflow-hidden">
-            <div className="mx-auto w-[calc(100%-48px)] max-w-[1100px]">
-              <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
-                <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
-                <Link href="/events" className="text-sm font-bold text-[#14213D] hover:underline">
-                  All events →
-                </Link>
-              </div>
+        <section id="events" className="flex w-full flex-col gap-4">
+          <div className="flex items-baseline justify-between gap-4 border-b-[3px] border-[#14213D] pb-2.5">
+            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
+            <div className="flex shrink-0 items-center gap-2">
+              <Link href="/events" className="mr-1 text-sm font-bold text-[#14213D] hover:underline">
+                All events →
+              </Link>
+              <button
+                type="button"
+                onClick={() => scrollHomeEvents(-1)}
+                aria-label="Previous events"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE2EA] bg-white text-[#14213D] transition-colors hover:border-[#FCA311] hover:text-[#A8570A]"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollHomeEvents(1)}
+                aria-label="Next events"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE2EA] bg-white text-[#14213D] transition-colors hover:border-[#FCA311] hover:text-[#A8570A]"
+              >
+                →
+              </button>
             </div>
-            <div ref={eventsTrackRef} className="relative h-[370px] w-full">
-              {events.map((ev, index) => (
+          </div>
+          <div ref={eventsTrackRef} className="home-events-track">
+            {homeEventCards.map((ev) => (
               <article
                 key={ev.id}
-                ref={(card) => {
-                  eventCardsRef.current[index] = card;
-                }}
-                className="absolute left-0 top-0 overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
-                style={{
-                  width: "min(380px, 78vw)",
-                  willChange: "transform, opacity",
-                  transformOrigin: "50% 50%",
-                }}
+                data-home-event-card
+                className="home-events-card flex min-h-[480px] flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
               >
-                <HomeCardImage src={ev.imageUrl || "/images/ppg-tech-campus.jpg"} />
-                <div className="flex flex-col gap-2.5 p-5">
+                <div className="relative aspect-video w-full shrink-0 bg-[#DDE2EA]">
+                  <Image
+                    src={withBasePath(ev.imageUrl)}
+                    alt={ev.title}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-3 p-5">
                   <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                    {ev.date} · {ev.type}
+                    {ev.date} · {ev.category}
                   </span>
-                  <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
+                  <h3 className="m-0 line-clamp-3 min-h-[4.5rem] text-[19px] font-bold leading-[1.3] text-[#14213D]">
                     {ev.title}
                   </h3>
-                  <p className="m-0 flex-1 text-sm leading-relaxed text-[#4A5568]">
+                  <p className="m-0 line-clamp-2 min-h-[3rem] text-sm leading-relaxed text-[#4A5568]">
                     {ev.location}
                   </p>
                   <button
                     type="button"
                     onClick={() => setSelectedEvent(ev)}
-                    className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
+                    className="mt-auto self-start py-2 text-sm font-bold text-[#14213D] hover:underline"
                   >
-                    Event recap →
+                    {ev.cta}
                   </button>
                 </div>
               </article>
-              ))}
-            </div>
-            <div className="mx-auto flex w-[calc(100%-48px)] max-w-[1100px] items-center gap-[14px] text-xs font-bold text-[#4A5568]">
-              <span ref={eventCountRef}>
-                01 / {String(events.length).padStart(2, "0")}
-              </span>
-              <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#DDE2EA]">
-                <i
-                  ref={eventFillRef}
-                  className="block h-full w-full origin-left bg-[#14213D]"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </div>
-              <span>Keep scrolling</span>
-            </div>
+            ))}
           </div>
         </section>
 
@@ -643,7 +689,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 6. Alumni Articles */}
+        {/* 6. Latest Campus News */}
+        <CampusNews newsItems={news} onSelectNews={setSelectedNews} />
+
+        {/* 7. Alumni Articles */}
         <section id="articles" className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
             <h2 className="m-0 text-2xl font-bold text-[#14213D]">Alumni articles</h2>
@@ -680,47 +729,6 @@ export default function Home() {
                     className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
                   >
                     Read article →
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* 7. Latest Campus News */}
-        <section id="campus-news" className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between border-b-[3px] border-[#14213D] pb-2.5">
-            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Latest campus news</h2>
-            <Link href="/news" className="text-sm font-bold text-[#14213D] hover:underline">
-              All news →
-            </Link>
-          </div>
-          <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
-          >
-            {latestCampusNews.map((item) => (
-              <article
-                key={item.id}
-                className="overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
-              >
-                <HomeCardImage src={item.imageUrl || "/images/ppg-tech-campus.jpg"} />
-                <div className="flex flex-col gap-2.5 p-5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                    {item.category} · {item.date}
-                  </span>
-                  <h3 className="m-0 line-clamp-3 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                    {item.title}
-                  </h3>
-                  <p className="m-0 line-clamp-3 flex-1 text-sm leading-relaxed text-[#4A5568]">
-                    {item.summary}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNews(item)}
-                    className="self-start py-2 text-sm font-bold text-[#14213D] hover:underline"
-                  >
-                    Read story →
                   </button>
                 </div>
               </article>
