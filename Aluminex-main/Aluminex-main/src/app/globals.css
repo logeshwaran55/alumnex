@@ -76,7 +76,7 @@ body {
   overflow: hidden;
   background: #fff;
   color: #141b3d;
-  padding: 28px 0 36px;
+  padding: 18px 0 20px;
 }
 
 .home-leaders__inner {
@@ -115,7 +115,7 @@ body {
   --home-leaders-card-width: 172px;
   position: relative;
   z-index: 2;
-  height: 380px;
+  height: 360px;
   margin-top: 8px;
   perspective: 1400px;
   perspective-origin: 75% 30%;

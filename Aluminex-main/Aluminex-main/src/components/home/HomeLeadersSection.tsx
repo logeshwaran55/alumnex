@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AlumniProfile } from "@/types/alumnex";
 import { withBasePath } from "@/lib/basePath";
 
-const LEADER_COUNT = 8;
+const LEADER_COUNT = 10;
 
 const getClassYear = (batchYear: string) =>
   batchYear.match(/\b(?:19|20)\d{2}\b/)?.[0] || batchYear.replace(/^Batch of\s*/i, "");
