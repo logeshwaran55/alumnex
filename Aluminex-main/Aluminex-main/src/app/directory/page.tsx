@@ -7,7 +7,8 @@ import { AlumniDetailModal } from "@/components/modals/AlumniDetailModal";
 import { GlobalSearchModal } from "@/components/modals/GlobalSearchModal";
 import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { SubmitTributeModal } from "@/components/modals/SubmitTributeModal";
-import { AlumniCard } from "@/components/showcase/AlumniCard";
+import { AlumniShowcase } from "@/components/showcase/AlumniShowcase";
+import showcaseStyles from "@/components/showcase/AlumniShowcase.module.css";
 import { AlumniHeroSpotlight } from "@/components/showcase/AlumniHeroSpotlight";
 import { HallOfFame } from "@/components/showcase/HallOfFame";
 import { getAllAlumniProfiles, mergeMissingCustomAlumniProfiles } from "@/lib/alumniStorage";
@@ -352,7 +353,7 @@ export default function DirectoryPage() {
       </div>
 
       {/* Grid of Alumni */}
-      <section className="mx-auto w-full max-w-[1152px] flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <section className={`${showcaseStyles.alx} mx-auto w-full max-w-[1152px] flex-1 px-4 py-8 sm:px-6 sm:py-10`}>
         <div className="mb-5 flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-[#4A5568]">
             {filteredAlumni.length} ranked alumni {filteredAlumni.length === 1 ? "profile" : "profiles"}
@@ -396,17 +397,7 @@ export default function DirectoryPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 min-[768px]:grid-cols-3 min-[1024px]:grid-cols-4 min-[1200px]:grid-cols-5 min-[1600px]:grid-cols-6">
-              {paginatedAlumni.map((alumnus, index) => (
-                <AlumniCard
-                  key={alumnus.id}
-                  alumni={alumnus}
-                  priority={index < 4}
-                  variant="directory"
-                  onSelect={(alumni) => setSelectedAlumniForModal(alumni)}
-                />
-              ))}
-            </div>
+            <AlumniShowcase alumni={paginatedAlumni} />
 
             {/* Pagination Controls */}
             {totalPages > 1 && (

@@ -1,15 +1,11 @@
 .cn-news {
-  --cn-header-offset: 72px;
   --cn-peek: 12px;
   width: 100%;
   padding: 6px 0 28px;
-  scroll-margin-top: var(--cn-header-offset);
 }
 
 .cn-head {
-  position: sticky;
-  top: var(--cn-header-offset);
-  z-index: 60;
+  position: static;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -38,7 +34,11 @@
 }
 
 .cn-stack {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   padding-top: 16px;
+  margin-bottom: 48px;
 }
 
 .cn-item {

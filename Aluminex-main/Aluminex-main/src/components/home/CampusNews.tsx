@@ -162,7 +162,7 @@ export const CampusNews: React.FC<CampusNewsProps> = ({ newsItems, onSelectNews 
             }}
             className={styles["cn-item"]}
             style={{
-              top: `calc(var(--cn-header-offset) + var(--cn-peek) + ${index * 12}px)`,
+              top: `calc(var(--site-header-h, 132px) + 16px + ${index * 12}px)`,
               zIndex: index + 1,
             }}
           >
@@ -173,7 +173,7 @@ export const CampusNews: React.FC<CampusNewsProps> = ({ newsItems, onSelectNews 
                   alt={story.title}
                   fill
                   unoptimized
-                  sizes="(max-width: 760px) 100vw, 42vw"
+                  sizes="(max-width: 760px) 34vw, 34vw"
                   className={styles["cn-image"]}
                 />
                 <span className={styles["cn-no"]}>

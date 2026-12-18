@@ -125,10 +125,10 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const K = 90;
     const C = 14;
-    const LIFT = reduce ? 30 : 40;
+    const LIFT = reduce ? 30 : 36;
     const SWEEP = reduce ? 0.25 : 0.5;
-    let step = 130;
-    let cw = 200;
+    let step = 90;
+    let cw = 190;
     let sw = 0;
     let px = 0;
     let inside = false;
@@ -140,10 +140,8 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
     function layout() {
       const rect = stage.getBoundingClientRect();
       sw = rect.width;
-      cw = Number.parseFloat(
-        getComputedStyle(stage).getPropertyValue("--cw")
-      );
-      step = N > 1 ? Math.min(96, (sw - cw) / (N - 1)) : 0;
+      cw = 190;
+      step = N > 1 ? Math.max(90, Math.min(150, (sw - cw - 48) / (N - 1))) : 0;
       const totalFanWidth = cw + (N - 1) * step;
       cards.forEach((card) => {
         card.base =
@@ -169,9 +167,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
     }
 
     function indexAt(x: number) {
-      for (let i = 0; i < N - 1; i += 1) {
-        if (x < cards[i].base + cw) return i;
-      }
+      for (let i = 0; i < N; i += 1) if (x >= cards[i].base) return i;
       return N - 1;
     }
 
@@ -232,7 +228,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
           card.s += card.vs * dh;
         }
         card.el.style.opacity = intro ? "1" : "0";
-        card.el.style.transform = `translate3d(${card.base}px,${card.y}px,0) rotateY(${6 - card.s * 4}deg)`;
+        card.el.style.transform = `translate3d(${card.base}px,${card.y}px,0) rotateY(${-10 * card.s}deg)`;
         if (card.shade) {
           card.shade.style.opacity = String(Math.max(0, card.i * 0.045 - card.s * 0.35));
         }
@@ -282,7 +278,6 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
           </Link>
         </div>
         <div ref={stageRef} className="home-leaders-stage" role="group" aria-label="Featured alumni">
-          <div className="home-leaders__ghost" aria-hidden="true">Leaders</div>
           {leaders.map((alum, index) => (
             <LeaderCard
               key={alum.id}

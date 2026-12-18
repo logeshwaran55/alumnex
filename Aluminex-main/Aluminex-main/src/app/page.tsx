@@ -263,7 +263,6 @@ export default function Home() {
   const eventsSectionRef = useRef<HTMLElement | null>(null);
   const eventsStageRef = useRef<HTMLDivElement | null>(null);
   const eventCardRefs = useRef<Array<HTMLElement | null>>([]);
-  const [eventScrollProgress, setEventScrollProgress] = useState(0);
   const [tributes, setTributes] = useState<StaffTributePost[]>(
     STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(
       0,
@@ -402,10 +401,7 @@ export default function Home() {
       Math.min(max, Math.max(min, value));
     const update = () => {
       frameId = 0;
-      const stickyTop =
-        Number.parseFloat(
-          getComputedStyle(section).getPropertyValue("--events-sticky-top")
-        ) || 0;
+      const stickyTop = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-h")) || 0;
       const travel = Math.max(1, section.offsetHeight - stage.offsetHeight);
       const rect = section.getBoundingClientRect();
       const progress = clamp(
@@ -413,22 +409,19 @@ export default function Home() {
         0,
         eventMaxProgress
       );
-      const step = Math.min(stage.clientWidth * 0.72, 560);
+      const step = Math.min(302, stage.clientWidth * 0.72);
 
       cards.forEach((card, index) => {
         if (!card) return;
         const distance = Math.abs(index - progress);
-        const scale = Math.max(0.82, 1 - distance * 0.13);
-        const opacity = Math.max(0.32, 1 - distance * 0.36);
-        card.style.transform = `translate3d(calc(-50% + ${(index - progress) * step}px), -50%, 0) scale(${scale})`;
+        const scale = distance < 0.01 ? 1 : 0.88;
+        const opacity = distance < 0.01 ? 1 : distance < 1.01 ? 0.45 : 0.2;
+        card.style.transform = `translate3d(calc(-50% + ${(progress - index) * step}px), -50%, 0) scale(${scale})`;
         card.style.opacity = String(opacity);
         card.style.zIndex = String(Math.round((1 - distance) * 10));
         card.setAttribute("aria-hidden", distance > 1.6 ? "true" : "false");
       });
 
-      setEventScrollProgress((previous) =>
-        Math.abs(previous - progress) > 0.015 ? progress : previous
-      );
     };
     const requestUpdate = () => {
       if (!frameId) frameId = window.requestAnimationFrame(update);
@@ -654,7 +647,7 @@ export default function Home() {
           style={{ height: `calc(100vh + ${eventMaxProgress * 70}vh)` }}
         >
           <div ref={eventsStageRef} className="home-events-stage">
-            <div className="home-events-inner">
+            <div className="page-container home-events-inner">
               <div className="flex items-baseline justify-between gap-4 border-b-[3px] border-[#14213D] pb-2.5">
                 <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
                 <Link href="/events" className="shrink-0 text-sm font-bold text-[#14213D] hover:underline">
@@ -701,27 +694,6 @@ export default function Home() {
                 </div>
               </article>
             ))}
-              </div>
-              <div className="home-events-progress">
-                <span className="text-xs font-bold tabular-nums text-[#4A5568]">
-                  {String(Math.round(eventScrollProgress) + 1).padStart(2, "0")} /{" "}
-                  {String(homeEventCards.length).padStart(2, "0")}
-                </span>
-                <div
-                  className="home-events-progress__track"
-                  role="progressbar"
-                  aria-label="Events scroll progress"
-                  aria-valuemin={1}
-                  aria-valuemax={homeEventCards.length}
-                  aria-valuenow={Math.round(eventScrollProgress) + 1}
-                >
-                  <span
-                    className="home-events-progress__fill"
-                    style={{
-                      transform: `scaleX(${eventMaxProgress ? eventScrollProgress / eventMaxProgress : 1})`,
-                    }}
-                  />
-                </div>
               </div>
             </div>
           </div>

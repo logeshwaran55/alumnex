@@ -108,7 +108,18 @@ export const Header: React.FC<HeaderProps> = ({
     INSTITUTION_ALUMNI_PROFILES
   );
   const navRef = useRef<HTMLElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const updateHeaderHeight = () => document.documentElement.style.setProperty("--site-header-h", `${header.offsetHeight}px`);
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    updateHeaderHeight();
+    return () => observer.disconnect();
+  }, []);
 
   const alumniSearchResults = useMemo(() => {
     const query = alumniSearchQuery.trim().toLowerCase();
@@ -272,8 +283,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   const headerIconButtons = (
     <div className="flex shrink-0 items-center gap-2">
-      <a href={PPGIT_WEBSITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Visit PPGIT website" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="globe" /></a>
       <button type="button" aria-label="Search alumni" aria-expanded={isAlumniSearchOpen} onClick={() => { setAlumniSearchQuery(""); setActiveSearchIndex(0); setIsAlumniSearchOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="search" /></button>
+      <a href={PPGIT_WEBSITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Visit PPGIT website" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="globe" /></a>
       <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="instagram" /></a>
       <a href={X_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="x" /></a>
     </div>
@@ -287,7 +298,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       {/* White Top Brand & Action Header (Matches AlumNex Design) */}
-      <header className={`site-header ${isScrolled ? "site-header--scrolled" : ""}`}>
+      <header ref={headerRef} className={`site-header ${isScrolled ? "site-header--scrolled" : ""}`}>
         <div className="site-header__top w-full border-b border-[#DDE2EA] bg-white">
           <div className="site-header__content max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-4">
             <Link href="/" className="site-brand focus:outline-none" aria-label="Alumnex home">
