@@ -270,6 +270,15 @@ export const Header: React.FC<HeaderProps> = ({
       .join("")
       .toUpperCase();
 
+  const headerIconButtons = (
+    <div className="flex shrink-0 items-center gap-2">
+      <a href={PPGIT_WEBSITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Visit PPGIT website" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="globe" /></a>
+      <button type="button" aria-label="Search alumni" aria-expanded={isAlumniSearchOpen} onClick={() => { setAlumniSearchQuery(""); setActiveSearchIndex(0); setIsAlumniSearchOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="search" /></button>
+      <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="instagram" /></a>
+      <a href={X_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-[#FCA311] hover:text-[#14213D]"><HeaderIcon name="x" /></a>
+    </div>
+  );
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/" || pathname === "/alumnex";
     return pathname.startsWith(href);
@@ -433,8 +442,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Horizontal Midnight Navy Navigation Bar */}
-        <nav aria-label="Primary Navigation" className="site-header__nav bg-[#14213D] text-white">
-          <div className="site-header__nav-content max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 hidden md:flex flex-wrap items-center gap-8">
+        <nav ref={navRef} aria-label="Primary Navigation" className="site-header__nav relative bg-[#14213D] text-white">
+          <div className="site-header__nav-content max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 hidden md:flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-8">
             {ALUMNI_NAV_LINKS.map((item) => {
               const active = isActive(item.href);
               return (
@@ -451,7 +461,40 @@ export const Header: React.FC<HeaderProps> = ({
                 </Link>
               );
             })}
+            </div>
+            {headerIconButtons}
           </div>
+
+          <div className="flex items-center justify-end px-3 py-1 md:hidden">{headerIconButtons}</div>
+
+          <AnimatePresence>
+            {isAlumniSearchOpen && (
+              <motion.div
+                role="dialog"
+                aria-label="Search alumni"
+                initial={{ opacity: 0, scaleX: 0.1, scaleY: 0.85 }}
+                animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
+                exit={{ opacity: 0, scaleX: 0.1, scaleY: 0.85 }}
+                transition={{ duration: 0.2 }}
+                style={{ transformOrigin: "right top" }}
+                className="absolute right-3 top-full z-[80] mt-2 w-[min(440px,calc(100vw-24px))] rounded-2xl border border-[#DDE2EA] bg-white p-3 text-[#14213D] shadow-xl md:right-8"
+              >
+                <div className="flex items-center gap-2 rounded-full border border-[#DDE2EA] bg-[#F5F6F8] px-4">
+                  <input ref={searchInputRef} value={alumniSearchQuery} onChange={(event) => { setAlumniSearchQuery(event.target.value); setActiveSearchIndex(0); }} onKeyDown={handleSearchInputKeyDown} placeholder="Search alumni by name, batch, company" aria-label="Search alumni by name, batch, company" className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" />
+                  <button type="button" onClick={() => setIsAlumniSearchOpen(false)} aria-label="Close search" className="rounded-full px-2 py-1 text-lg text-[#4A5568] hover:bg-white">×</button>
+                </div>
+                <div className="mt-2 max-h-[min(60vh,360px)] overflow-y-auto" role="listbox">
+                  {alumniSearchResults.map((profile, index) => (
+                    <button key={profile.id} type="button" role="option" aria-selected={index === activeSearchIndex} onMouseEnter={() => setActiveSearchIndex(index)} onClick={() => selectSearchProfile(profile)} className={`flex w-full items-center gap-3 rounded-xl p-2 text-left ${index === activeSearchIndex ? "bg-[#F5F6F8]" : "hover:bg-[#F5F6F8]"}`}>
+                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#14213D] text-xs font-bold text-white">{profile.avatarUrl ? <Image src={withBasePath(profile.avatarUrl)} alt="" fill unoptimized sizes="40px" className="object-cover" /> : getProfileInitials(profile)}</span>
+                      <span className="min-w-0"><span className="block truncate text-sm font-bold">{profile.name}</span><span className="block truncate text-xs text-[#4A5568]">{profile.batchYear} · {profile.degree}</span><span className="block truncate text-xs text-[#4A5568]">{profile.currentRole}{profile.company ? ` · ${profile.company}` : ""}</span></span>
+                    </button>
+                  ))}
+                  {alumniSearchResults.length === 0 && <p className="px-3 py-4 text-sm text-[#4A5568]">No alumni found.</p>}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Mobile Collapsible Nav */}
           <AnimatePresence>
