@@ -15,9 +15,9 @@ import { JoinAlumnexModal } from "@/components/modals/JoinAlumnexModal";
 import { NewsArticleModal } from "@/components/news/NewsArticleModal";
 import { EventRsvpModal } from "@/components/modals/EventRsvpModal";
 import { TributeDetailModal } from "@/components/modals/TributeDetailModal";
-import { ArticleReaderModal } from "@/components/modals/ArticleReaderModal";
 import { HeroSlideshow } from "@/components/hero/HeroSlideshow";
 import { AlumniProfile, StaffTributePost } from "@/types/alumnex";
+import { ALUMNI_ARTICLE_SHOWCASE } from "@/data/alumniArticleShowcase";
 import {
   NewsItem,
   EventItem,
@@ -260,7 +260,10 @@ export default function Home() {
   const [events, setEvents] = useState<EventItem[]>(
     DEFAULT_PPGIT_EVENTS.slice(0, HOME_SECTION_CARD_COUNT)
   );
-  const eventsTrackRef = useRef<HTMLDivElement | null>(null);
+  const eventsSectionRef = useRef<HTMLElement | null>(null);
+  const eventsStageRef = useRef<HTMLDivElement | null>(null);
+  const eventCardRefs = useRef<Array<HTMLElement | null>>([]);
+  const [eventScrollProgress, setEventScrollProgress] = useState(0);
   const [tributes, setTributes] = useState<StaffTributePost[]>(
     STAFF_TRIBUTES.filter((t) => !t.approvalStatus || t.approvalStatus === "approved").slice(
       0,
@@ -280,7 +283,6 @@ export default function Home() {
   const [selectedAlumni, setSelectedAlumni] = useState<AlumniProfile | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [selectedTribute, setSelectedTribute] = useState<StaffTributePost | null>(null);
-  const [selectedArticle, setSelectedArticle] = useState<AlumniArticle | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
 
@@ -388,6 +390,60 @@ export default function Home() {
     const storedEvent = events.find((item) => item.id === event.id);
     return { ...event, imageUrl: storedEvent?.imageUrl || event.imageUrl };
   });
+  const eventMaxProgress = Math.max(0, homeEventCards.length - 1);
+  useEffect(() => {
+    const section = eventsSectionRef.current;
+    const stage = eventsStageRef.current;
+    const cards = eventCardRefs.current.slice(0, homeEventCards.length);
+    if (!section || !stage || cards.length !== homeEventCards.length) return;
+
+    let frameId = 0;
+    const clamp = (value: number, min: number, max: number) =>
+      Math.min(max, Math.max(min, value));
+    const update = () => {
+      frameId = 0;
+      const stickyTop =
+        Number.parseFloat(
+          getComputedStyle(section).getPropertyValue("--events-sticky-top")
+        ) || 0;
+      const travel = Math.max(1, section.offsetHeight - stage.offsetHeight);
+      const rect = section.getBoundingClientRect();
+      const progress = clamp(
+        ((stickyTop - rect.top) / travel) * eventMaxProgress,
+        0,
+        eventMaxProgress
+      );
+      const step = Math.min(stage.clientWidth * 0.72, 560);
+
+      cards.forEach((card, index) => {
+        if (!card) return;
+        const distance = Math.abs(index - progress);
+        const scale = Math.max(0.82, 1 - distance * 0.13);
+        const opacity = Math.max(0.32, 1 - distance * 0.36);
+        card.style.transform = `translate3d(calc(-50% + ${(index - progress) * step}px), -50%, 0) scale(${scale})`;
+        card.style.opacity = String(opacity);
+        card.style.zIndex = String(Math.round((1 - distance) * 10));
+        card.setAttribute("aria-hidden", distance > 1.6 ? "true" : "false");
+      });
+
+      setEventScrollProgress((previous) =>
+        Math.abs(previous - progress) > 0.015 ? progress : previous
+      );
+    };
+    const requestUpdate = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    update();
+
+    return () => {
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, [eventMaxProgress, homeEventCards.length]);
   const carouselAlumni = allAlumni.filter((a) => Boolean(a.avatarUrl));
   const hallOfFameHonourees = allAlumni.filter(
     (alumnus) => Number.isFinite(alumnus.starRating) && alumnus.starRating >= 10
@@ -398,17 +454,6 @@ export default function Home() {
     setTributes((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
     const all = getStoredTributes();
     saveStoredTributes(all.map((t) => (t.id === updated.id ? updated : t)));
-  };
-
-  const scrollHomeEvents = (direction: -1 | 1) => {
-    const track = eventsTrackRef.current;
-    const firstCard = track?.querySelector<HTMLElement>("[data-home-event-card]");
-    if (!track || !firstCard) return;
-
-    track.scrollBy({
-      left: direction * (firstCard.offsetWidth + 20),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
   };
 
   return (
@@ -602,37 +647,29 @@ export default function Home() {
         <HomeLeadersSection alumni={allAlumni} />
 
         {/* 4. Events & Meets */}
-        <section id="events" className="flex w-full flex-col gap-4">
-          <div className="flex items-baseline justify-between gap-4 border-b-[3px] border-[#14213D] pb-2.5">
-            <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
-            <div className="flex shrink-0 items-center gap-2">
-              <Link href="/events" className="mr-1 text-sm font-bold text-[#14213D] hover:underline">
-                All events →
-              </Link>
-              <button
-                type="button"
-                onClick={() => scrollHomeEvents(-1)}
-                aria-label="Previous events"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE2EA] bg-white text-[#14213D] transition-colors hover:border-[#FCA311] hover:text-[#A8570A]"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollHomeEvents(1)}
-                aria-label="Next events"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DDE2EA] bg-white text-[#14213D] transition-colors hover:border-[#FCA311] hover:text-[#A8570A]"
-              >
-                →
-              </button>
-            </div>
-          </div>
-          <div ref={eventsTrackRef} className="home-events-track">
+        <section
+          id="events"
+          ref={eventsSectionRef}
+          className="home-events-scroll-section"
+          style={{ height: `calc(100vh + ${eventMaxProgress * 70}vh)` }}
+        >
+          <div ref={eventsStageRef} className="home-events-stage">
+            <div className="home-events-inner">
+              <div className="flex items-baseline justify-between gap-4 border-b-[3px] border-[#14213D] pb-2.5">
+                <h2 className="m-0 text-2xl font-bold text-[#14213D]">Events &amp; meets</h2>
+                <Link href="/events" className="shrink-0 text-sm font-bold text-[#14213D] hover:underline">
+                  All events →
+                </Link>
+              </div>
+              <div className="home-events-viewport" aria-label="Featured events">
             {homeEventCards.map((ev) => (
               <article
                 key={ev.id}
-                data-home-event-card
-                className="home-events-card flex min-h-[480px] flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
+                ref={(element) => {
+                  const index = homeEventCards.findIndex((event) => event.id === ev.id);
+                  eventCardRefs.current[index] = element;
+                }}
+                className="home-events-card flex flex-col overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
               >
                 <div className="relative aspect-video w-full shrink-0 bg-[#DDE2EA]">
                   <Image
@@ -664,6 +701,29 @@ export default function Home() {
                 </div>
               </article>
             ))}
+              </div>
+              <div className="home-events-progress">
+                <span className="text-xs font-bold tabular-nums text-[#4A5568]">
+                  {String(Math.round(eventScrollProgress) + 1).padStart(2, "0")} /{" "}
+                  {String(homeEventCards.length).padStart(2, "0")}
+                </span>
+                <div
+                  className="home-events-progress__track"
+                  role="progressbar"
+                  aria-label="Events scroll progress"
+                  aria-valuemin={1}
+                  aria-valuemax={homeEventCards.length}
+                  aria-valuenow={Math.round(eventScrollProgress) + 1}
+                >
+                  <span
+                    className="home-events-progress__fill"
+                    style={{
+                      transform: `scaleX(${eventMaxProgress ? eventScrollProgress / eventMaxProgress : 1})`,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -700,38 +760,41 @@ export default function Home() {
               All articles →
             </Link>
           </div>
-          <div
-            className="grid gap-5"
-            style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))" }}
-          >
-            {articles.map((art) => (
-              <article
-                key={art.id}
-                className="overflow-hidden rounded-xl border border-[#DDE2EA] bg-white"
+          <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {ALUMNI_ARTICLE_SHOWCASE.map((article) => (
+              <Link
+                key={article.slug}
+                href={`/articles/${article.slug}`}
+                className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[#DDE2EA] bg-white text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157A4] focus-visible:ring-offset-2"
               >
-                <HomeCardImage
-                  src={art.authorAvatar || "/images/hero-campus.jpg"}
-                  objectPosition="center 30%"
-                />
-                <div className="flex flex-col gap-2.5 p-5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-[#A8570A]">
-                    {(art.tags && art.tags[0]) || "RESEARCH"} · {art.readTime || "5 MIN"}
+                <div className="relative h-[170px] w-full shrink-0 bg-[#14213D]">
+                  <Image
+                    src={withBasePath(article.coverImage)}
+                    alt={article.title}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute left-3 top-3 rounded-md bg-white px-[10px] py-[5px] text-[11px] font-bold text-[#14213D]">
+                    {article.topic}
                   </span>
-                  <h3 className="m-0 text-[19px] font-bold leading-[1.3] text-[#14213D]">
-                    {art.title}
-                  </h3>
-                  <p className="m-0 flex-1 text-sm leading-relaxed text-[#4A5568]">
-                    {art.authorName}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArticle(art)}
-                    className="self-start py-2 font-bold text-sm text-[#14213D] hover:underline cursor-pointer"
-                  >
-                    Read article →
-                  </button>
                 </div>
-              </article>
+                <div className="flex flex-1 flex-col gap-[10px] p-[18px]">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A8570A]">
+                    {article.topic} · {article.readTime}
+                  </span>
+                  <h3 className="m-0 line-clamp-2 text-[19px] font-bold leading-[1.3] text-[#14213D] group-hover:text-[#3157A4]">
+                    {article.title}
+                  </h3>
+                  <p className="m-0 text-sm leading-relaxed text-[#4A5568]">
+                    {article.author} · Class of {article.batch}
+                  </p>
+                  <span className="mt-auto pt-1 text-sm font-bold text-[#14213D] group-hover:underline">
+                    Read article →
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -762,11 +825,6 @@ export default function Home() {
         isOpen={Boolean(selectedTribute)}
         onClose={() => setSelectedTribute(null)}
         onTributeUpdated={handleTributeUpdated}
-      />
-
-      <ArticleReaderModal
-        article={selectedArticle}
-        onClose={() => setSelectedArticle(null)}
       />
 
       <GlobalSearchModal

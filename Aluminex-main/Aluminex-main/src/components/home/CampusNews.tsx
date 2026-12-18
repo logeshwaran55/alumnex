@@ -162,7 +162,7 @@ export const CampusNews: React.FC<CampusNewsProps> = ({ newsItems, onSelectNews 
             }}
             className={styles["cn-item"]}
             style={{
-              top: `calc(var(--cn-header-offset) + 72px + ${index * 18}px)`,
+              top: `calc(var(--cn-header-offset) + var(--cn-peek) + ${index * 12}px)`,
               zIndex: index + 1,
             }}
           >

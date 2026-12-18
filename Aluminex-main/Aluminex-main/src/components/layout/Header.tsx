@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -19,6 +19,56 @@ import { UserLoginModal, ActiveUser } from "@/components/modals/UserLoginModal";
 import { clearUserToken, OPEN_LOGIN_EVENT } from "@/lib/userContent";
 import { EventAttendanceSubmissionModal } from "@/components/modals/EventAttendanceSubmissionModal";
 import { withBasePath } from "@/lib/basePath";
+import { getAllAlumniProfiles } from "@/lib/alumniStorage";
+import { INSTITUTION_ALUMNI_PROFILES } from "@/data/institutionAlumni";
+import { AlumniProfile } from "@/types/alumnex";
+
+const PPGIT_WEBSITE_URL = "https://www.ppgit.edu.in/";
+const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/";
+const X_PROFILE_URL = "https://x.com/";
+
+type HeaderIconName = "globe" | "search" | "instagram" | "x";
+
+const HeaderIcon: React.FC<{ name: HeaderIconName }> = ({ name }) => {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    strokeWidth: 1.8,
+  };
+
+  if (name === "globe") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+        <circle cx="12" cy="12" r="9" {...common} />
+        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" {...common} />
+      </svg>
+    );
+  }
+  if (name === "search") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+        <circle cx="10.8" cy="10.8" r="6.8" {...common} />
+        <path d="m16 16 4.5 4.5" {...common} />
+      </svg>
+    );
+  }
+  if (name === "instagram") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+        <rect x="3" y="3" width="18" height="18" rx="5" {...common} />
+        <circle cx="12" cy="12" r="4" {...common} />
+        <circle cx="17.5" cy="6.5" r=".7" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+      <path d="M18.8 3H21l-7.1 8.1L22.2 21h-6.4l-5-6.5L5.1 21H2.9l7.6-8.7L2.4 3h6.6l4.5 5.9L18.8 3Zm-1.1 16.3h1.2L7 4.6H5.7l12 14.7Z" fill="currentColor" />
+    </svg>
+  );
+};
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -51,6 +101,60 @@ export const Header: React.FC<HeaderProps> = ({
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isAlumniSearchOpen, setIsAlumniSearchOpen] = useState(false);
+  const [alumniSearchQuery, setAlumniSearchQuery] = useState("");
+  const [activeSearchIndex, setActiveSearchIndex] = useState(0);
+  const [alumniProfiles, setAlumniProfiles] = useState<AlumniProfile[]>(
+    INSTITUTION_ALUMNI_PROFILES
+  );
+  const navRef = useRef<HTMLElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const alumniSearchResults = useMemo(() => {
+    const query = alumniSearchQuery.trim().toLowerCase();
+    if (!query) return alumniProfiles.slice(0, 6);
+    return alumniProfiles
+      .filter((profile) =>
+        [
+          profile.name,
+          profile.batchYear,
+          profile.degree,
+          profile.domain,
+          profile.currentRole,
+          profile.company,
+        ].some((value) => value?.toLowerCase().includes(query))
+      )
+      .slice(0, 8);
+  }, [alumniProfiles, alumniSearchQuery]);
+
+  useEffect(() => {
+    const refreshProfiles = () => setAlumniProfiles(getAllAlumniProfiles());
+    refreshProfiles();
+    window.addEventListener("storage", refreshProfiles);
+    window.addEventListener("alumnex_directory_updated", refreshProfiles);
+    window.addEventListener("alumnex_data_sync", refreshProfiles);
+    return () => {
+      window.removeEventListener("storage", refreshProfiles);
+      window.removeEventListener("alumnex_directory_updated", refreshProfiles);
+      window.removeEventListener("alumnex_data_sync", refreshProfiles);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isAlumniSearchOpen) return;
+    const frameId = window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => window.cancelAnimationFrame(frameId);
+  }, [isAlumniSearchOpen]);
+
+  useEffect(() => {
+    const handleOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) {
+        setIsAlumniSearchOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutsidePointer);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer);
+  }, []);
 
   // Read auth session from storage
   useEffect(() => {
@@ -129,11 +233,42 @@ export const Header: React.FC<HeaderProps> = ({
       if (e.key === "Escape") {
         setIsProfileMenuOpen(false);
         setIsMobileNavOpen(false);
+        setIsAlumniSearchOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onOpenSearch]);
+
+  const selectSearchProfile = (profile: AlumniProfile) => {
+    setIsAlumniSearchOpen(false);
+    setAlumniSearchQuery("");
+    router.push(`/directory/${encodeURIComponent(profile.id)}`);
+  };
+
+  const handleSearchInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "ArrowDown" && alumniSearchResults.length > 0) {
+      event.preventDefault();
+      setActiveSearchIndex((index) => (index + 1) % alumniSearchResults.length);
+    } else if (event.key === "ArrowUp" && alumniSearchResults.length > 0) {
+      event.preventDefault();
+      setActiveSearchIndex(
+        (index) => (index - 1 + alumniSearchResults.length) % alumniSearchResults.length
+      );
+    } else if (event.key === "Enter" && alumniSearchResults[activeSearchIndex]) {
+      event.preventDefault();
+      selectSearchProfile(alumniSearchResults[activeSearchIndex]);
+    }
+  };
+
+  const getProfileInitials = (profile: AlumniProfile) =>
+    profile.fallbackInitials ||
+    profile.name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0] || "")
+      .join("")
+      .toUpperCase();
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/" || pathname === "/alumnex";

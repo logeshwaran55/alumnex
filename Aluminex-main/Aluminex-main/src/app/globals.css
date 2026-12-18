@@ -476,11 +476,14 @@ body {
 .home-leaders__inner {
   position: relative;
   width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 16px;
 }
 
 .home-leaders__head {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -528,14 +531,15 @@ body {
   --ch: 450px;
   position: relative;
   z-index: 2;
-  height: 500px;
+  height: 540px;
+  padding-top: 64px;
   perspective: 1400px;
   perspective-origin: 25% 30%;
 }
 
 .home-leaders-card {
   position: absolute;
-  top: 34px;
+  top: 64px;
   left: 0;
   display: flex;
   width: var(--cw);
@@ -679,31 +683,100 @@ body {
 
 }
 
-.home-events-track {
+.home-events-scroll-section {
+  --events-sticky-top: 132px;
+  position: relative;
+  width: 100%;
+}
+
+.home-events-stage {
+  position: sticky;
+  top: var(--events-sticky-top);
   display: flex;
-  gap: 20px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
+  height: calc(100vh - var(--events-sticky-top));
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.home-events-inner {
+  display: grid;
+  width: min(100%, 1180px);
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.home-events-viewport {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .home-events-card {
-  min-width: 0;
-  flex: 0 0 100%;
-  scroll-snap-align: start;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(520px, calc(100vw - 32px));
+  height: min(470px, 100%);
+  will-change: transform, opacity;
 }
 
-@media (min-width: 640px) {
+.home-events-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.home-events-progress__track {
+  position: relative;
+  height: 3px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #DDE2EA;
+}
+
+.home-events-progress__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: right center;
+  border-radius: inherit;
+  background: #FCA311;
+}
+
+@media (max-width: 760px) {
+  .home-leaders-stage {
+    padding-top: 16px;
+  }
+
+  .home-leaders-card {
+    top: 0;
+  }
+
+  .home-events-scroll-section {
+    --events-sticky-top: 174px;
+  }
+
+  .home-events-inner {
+    gap: 10px;
+    padding: 12px;
+  }
+
   .home-events-card {
-    flex-basis: calc((100% - 20px) / 2);
+    height: min(420px, 100%);
   }
 }
 
-@media (min-width: 1024px) {
+@media (max-width: 380px) {
+  .home-events-scroll-section {
+    --events-sticky-top: 164px;
+  }
+
   .home-events-card {
-    flex-basis: calc((100% - 40px) / 3);
+    height: min(380px, 100%);
   }
 }
 

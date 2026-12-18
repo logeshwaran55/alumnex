@@ -1,15 +1,15 @@
 .cn-news {
-  --cn-header-offset: 150px;
-  --cn-peek: 18px;
+  --cn-header-offset: 72px;
+  --cn-peek: 12px;
   width: 100%;
-  padding: 10px 0 42px;
+  padding: 6px 0 28px;
   scroll-margin-top: var(--cn-header-offset);
 }
 
 .cn-head {
   position: sticky;
   top: var(--cn-header-offset);
-  z-index: 55;
+  z-index: 60;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -38,13 +38,13 @@
 }
 
 .cn-stack {
-  padding-top: 26px;
+  padding-top: 16px;
 }
 
 .cn-item {
   position: sticky;
-  margin-bottom: 34px;
-  height: 320px;
+  margin-bottom: 20px;
+  height: 200px;
   will-change: transform;
 }
 
@@ -52,7 +52,7 @@
   position: relative;
   display: grid;
   height: 100%;
-  grid-template-columns: 42% 1fr;
+  grid-template-columns: 34% 1fr;
   overflow: hidden;
   transform-origin: 50% 0;
   border: 1px solid #dfe3ee;
@@ -90,7 +90,7 @@
 .cn-info {
   display: flex;
   flex-direction: column;
-  padding: 28px 34px;
+  padding: 18px 24px;
 }
 
 .cn-meta {
@@ -104,7 +104,7 @@
 .cn-title {
   margin: 12px 0 0;
   color: #141b3d;
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -117,7 +117,7 @@
   font-size: 15px;
   line-height: 1.6;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 .cn-read {
@@ -137,56 +137,41 @@
 
 @media (max-width: 760px) {
   .cn-news {
-    --cn-header-offset: 112px;
-    --cn-peek: 12px;
-    padding: 4px 0 24px;
+    padding: 4px 0 20px;
   }
 
   .cn-head {
-    position: relative;
-    top: auto;
-    z-index: auto;
     padding-top: 8px;
   }
 
   .cn-head h2 {
-    font-size: 22px;
+    font-size: 18px;
   }
 
   .cn-stack {
-    padding-top: 20px;
+    padding-top: 12px;
   }
 
   .cn-item {
-    position: relative;
-    top: auto !important;
-    height: auto;
-    margin-bottom: 24px;
+    height: 200px;
+    margin-bottom: 20px;
   }
 
   .cn-card {
-    height: auto;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    height: 100%;
+    grid-template-columns: 34% 1fr;
   }
 
   .cn-pic {
-    aspect-ratio: 16 / 9;
+    height: 100%;
+    aspect-ratio: auto;
   }
 
   .cn-info {
-    padding: 18px 20px 20px;
-  }
-
-  .cn-title {
-    font-size: 19px;
+    padding: 18px 24px;
   }
 
   .cn-desc {
-    font-size: 14px;
-  }
-
-  .cn-read {
-    margin-top: 14px;
+    font-size: 13px;
   }
 }
