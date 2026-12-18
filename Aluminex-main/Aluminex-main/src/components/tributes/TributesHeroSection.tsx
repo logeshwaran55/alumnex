@@ -154,7 +154,7 @@ export const TributesHeroSection: React.FC<TributesHeroSectionProps> = ({
       <div className="absolute top-1/2 -right-32 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
           
           {/* ============================================================ */}
           {/* LEFT COLUMN: EDITORIAL STORYTELLING & ACTION HUB             */}

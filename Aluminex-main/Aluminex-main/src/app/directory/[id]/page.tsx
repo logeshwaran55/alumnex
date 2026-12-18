@@ -176,7 +176,7 @@ export default function AlumniIndividualProfilePage() {
         <div className="absolute bottom-0 left-10 w-96 h-96 bg-gradient-to-tr from-sky-100/40 via-amber-100/30 to-transparent blur-3xl pointer-events-none -z-10 rounded-full" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
             
             {/* LEFT COLUMN: Headline & Identity */}
             <div className="lg:col-span-7 flex flex-col items-start text-left z-10">

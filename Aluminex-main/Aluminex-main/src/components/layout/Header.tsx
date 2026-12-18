@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,6 +18,7 @@ import {
 import { UserLoginModal, ActiveUser } from "@/components/modals/UserLoginModal";
 import { clearUserToken, OPEN_LOGIN_EVENT } from "@/lib/userContent";
 import { EventAttendanceSubmissionModal } from "@/components/modals/EventAttendanceSubmissionModal";
+import { withBasePath } from "@/lib/basePath";
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -48,6 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [activeUser, setActiveUser] = useState<ActiveUser | null>(null);
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   // Read auth session from storage
   useEffect(() => {
@@ -83,6 +86,13 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener("alumnex_auth_changed", handleAuthChange);
       window.removeEventListener(OPEN_LOGIN_EVENT, handleOpenLogin);
     };
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 40);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleLogout = () => {
@@ -133,18 +143,29 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       {/* White Top Brand & Action Header (Matches AlumNex Design) */}
-      <header className="w-full bg-white border-b border-[#DDE2EA] z-40">
-        <div className="max-w-[1152px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
-          <Link href="/" className="focus:outline-none">
-            <div className="text-[28px] sm:text-[30px] font-bold tracking-tight text-[#14213D] leading-none">
-              Alum<span className="text-[#A8570A]">nex</span>
-            </div>
-            <div className="text-[12.5px] sm:text-[13px] text-[#4A5568] mt-1">
+      <header className={`site-header ${isScrolled ? "site-header--scrolled" : ""}`}>
+        <div className="site-header__top w-full border-b border-[#DDE2EA] bg-white">
+          <div className="site-header__content max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-4">
+            <Link href="/" className="site-brand focus:outline-none" aria-label="Alumnex home">
+              <span className="site-brand__mark" aria-hidden="true">
+                <Image
+                  src={withBasePath("/images/alumnex-logo-brand.png")}
+                  alt=""
+                  width={90}
+                  height={68}
+                  priority
+                  className="site-brand__mark-image"
+                />
+              </span>
+              <span className="site-brand__name">
+                Alum<span>nex</span>
+              </span>
+              <span className="site-brand__tagline">
               PPG Institute of Technology · Where journeys connect
-            </div>
-          </Link>
+              </span>
+            </Link>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Log in / User Profile */}
             {!isAuthChecked ? (
               <div className="h-11 px-5 invisible" aria-hidden="true">
@@ -272,12 +293,13 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {isMobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
+            </div>
           </div>
         </div>
 
         {/* Horizontal Midnight Navy Navigation Bar */}
-        <nav aria-label="Primary Navigation" className="bg-[#14213D] text-white">
-          <div className="max-w-[1152px] mx-auto px-4 sm:px-6 hidden md:flex flex-wrap items-center gap-8">
+        <nav aria-label="Primary Navigation" className="site-header__nav bg-[#14213D] text-white">
+          <div className="site-header__nav-content max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 hidden md:flex flex-wrap items-center gap-8">
             {ALUMNI_NAV_LINKS.map((item) => {
               const active = isActive(item.href);
               return (

@@ -55,7 +55,7 @@ const LeaderCard: React.FC<LeaderCardProps> = ({ alum, index, cardCount, setCard
             fill
             loading="lazy"
             unoptimized
-            sizes="(max-width: 760px) 62vw, 190px"
+            sizes="(max-width: 760px) 62vw, 200px"
             className="object-cover object-top"
             onError={() => setImageFailed(true)}
           />
@@ -84,6 +84,8 @@ interface FanCard {
   v: number;
   s: number;
   vs: number;
+  dx: number;
+  vx: number;
   base: number;
   delay: number;
   focused: boolean;
@@ -92,16 +94,7 @@ interface FanCard {
 }
 
 export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alumni }) => {
-  const leaders = useMemo(
-    () =>
-      [...alumni]
-        .sort(
-          (first, second) =>
-            second.overallScore - first.overallScore || second.starRating - first.starRating
-        )
-        .slice(0, 9),
-    [alumni]
-  );
+  const leaders = useMemo(() => alumni.slice(0, 9), [alumni]);
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
@@ -121,6 +114,8 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
             v: 0,
             s: 0,
             vs: 0,
+            dx: 0,
+            vx: 0,
             base: 0,
             delay: 0.2 + (N - i) * 0.08,
             focused: false,
@@ -137,7 +132,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
     const LIFT = reduce ? 30 : 64;
     const SWEEP = reduce ? 0.25 : 0.5;
     let step = 130;
-    let cw = 172;
+    let cw = 200;
     let sw = 0;
     let px = 0;
     let inside = false;
@@ -156,7 +151,7 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
       const padLeft = 0;
       step = N > 1 ? Math.min(150, (sw - cw - padRight - padLeft) / (N - 1)) : 0;
       cards.forEach((card) => {
-        card.base = sw - cw - padRight - card.i * step;
+        card.base = padLeft + card.i * step;
       });
     }
 
@@ -178,9 +173,8 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
     }
 
     function indexAt(x: number) {
-      if (x >= cards[0].base) return 0;
-      for (let i = 1; i < N; i += 1) {
-        if (x >= cards[i].base) return i;
+      for (let i = 0; i < N - 1; i += 1) {
+        if (x < cards[i].base + cw) return i;
       }
       return N - 1;
     }
@@ -234,17 +228,20 @@ export const HomeLeadersSection: React.FC<{ alumni: AlumniProfile[] }> = ({ alum
         const intro = t > card.delay ? 1 : 0;
         const targetY = intro ? -LIFT * infl : 150;
         const targetS = intro ? infl : 0;
+        const targetX = inside && card.i > h ? 24 : 0;
         for (let k = 0; k < 4; k += 1) {
           const dh = dt / 4;
           card.v += ((targetY - card.y) * K - card.v * C) * dh;
           card.y += card.v * dh;
           card.vs += ((targetS - card.s) * K - card.vs * C) * dh;
           card.s += card.vs * dh;
+          card.vx += ((targetX - card.dx) * K - card.vx * C) * dh;
+          card.dx += card.vx * dh;
         }
         const depth = 1 - card.i * 0.028;
         const scale = depth * (1 + 0.05 * card.s);
         card.el.style.opacity = intro ? "1" : "0";
-        card.el.style.transform = `translate3d(${card.base}px,${card.y}px,${-card.i * 26 + card.s * 40}px) rotateY(${-14 + card.s * 6}deg) rotateX(${-card.v * 0.02}deg) scale(${scale})`;
+        card.el.style.transform = `translate3d(${card.base + card.dx}px,${card.y}px,${-card.i * 26 + card.s * 40}px) rotateY(${14 - card.s * 6}deg) rotateX(${-card.v * 0.02}deg) scale(${scale})`;
         if (card.shade) {
           card.shade.style.opacity = String(Math.max(0, card.i * 0.045 - card.s * 0.35));
         }

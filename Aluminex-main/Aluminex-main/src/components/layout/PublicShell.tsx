@@ -15,7 +15,7 @@ export const PublicShell: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <>
-      <div className="min-h-screen flex flex-col bg-[#F5F6F8] text-[#14213D]">
+      <div className="public-shell min-h-screen flex flex-col bg-[#F5F6F8] text-[#14213D]">
         {children}
       </div>
       <EventAttendanceSubmissionModal

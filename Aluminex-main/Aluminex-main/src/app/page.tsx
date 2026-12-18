@@ -298,9 +298,9 @@ export default function Home() {
         onOpenJoinModal={() => setIsJoinModalOpen(true)}
       />
 
-      <main className="flex-1 w-full max-w-[1152px] mx-auto px-4 sm:px-6 py-7 flex flex-col gap-9">
+      <main className="home-main flex-1 w-full max-w-[1152px] mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col gap-9">
         {/* Welcome hero */}
-        <section className="relative isolate flex h-[420px] items-center overflow-hidden rounded-2xl bg-[#1E2A44] px-7 text-white sm:h-[480px] sm:px-10">
+        <section className="relative isolate -mx-4 flex h-[420px] items-center overflow-hidden bg-[#1E2A44] px-7 text-white sm:-mx-6 sm:h-[480px] sm:px-10 lg:-mx-8">
           <HeroSlideshow />
           <div
             aria-hidden="true"
@@ -342,7 +342,7 @@ export default function Home() {
         </section>
 
         {/* 1. Top Story Hero + Campus Gazette Aside */}
-        <div className="flex flex-wrap gap-5">
+        <div className="flex flex-wrap gap-4">
           <div className="flex-[2_1_520px] bg-[#14213D] text-white rounded-2xl p-7 sm:p-10 flex flex-col gap-4.5">
             <span className="text-[13px] font-bold tracking-wide uppercase text-[#FCA311]">
               TOP STORY · {topStory.date?.toUpperCase() || "MARCH 5, 2026"}
@@ -475,7 +475,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="-mx-4 sm:-mx-6">
+        <div className="-mx-4 sm:-mx-6 lg:-mx-8">
           <HallOfFame honourees={hallOfFameHonourees} />
         </div>
 
